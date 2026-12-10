@@ -1939,7 +1939,7 @@ $('#bio-toggle').onclick = async () => {
    - Có mã khôi phục (in/ghi ra giấy) để dùng khi mất email hoặc số điện thoại.
    ========================================================= */
 const TRUST_DAYS = 30, TRUST_KEY = 'ketmk.trust', FBCFG = 'ketmk.fbcfg';
-const TF_PAGE = NATIVE || !/^https?:$/.test(location.protocol) ? 'https://btdocong-ai.github.io/ket-mat-khau/xac-minh.html' : new URL('xac-minh.html', location.href).href;
+const TF_PAGE = NATIVE || !/^https?:$/.test(location.protocol) ? 'https://btdocong-ai.github.io/xac-minh.html' : new URL('xac-minh.html', location.href).href;
 const TF = {cache:null};
 class TFError extends Error { constructor(code, msg){ super(msg); this.code = code; } }
 
@@ -2403,7 +2403,7 @@ async function qrScan(){
 const NB_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#64748b'];
 const CARD_TYPES = {text:{name:'Văn bản', icon:'text', key:'N'}, image:{name:'Hình ảnh', icon:'image', key:'P'}, file:{name:'Tập tin', icon:'file', key:'F'}, check:{name:'Việc cần làm', icon:'checklist', key:'C'}};
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
