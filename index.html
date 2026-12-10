@@ -40,6 +40,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.ghost:hover{background:var(--hover)}
 .btn.sm{padding:6px 10px;font-size:13px}
 .btn.block{width:100%}
+.lock-now{justify-content:center;font-weight:600}
+.lock-now:hover{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
+.lock-mini{color:var(--text)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
 .icon-btn:hover{background:var(--hover);color:var(--text)}
@@ -359,6 +362,7 @@ dialog.dlg[open]{animation:pop .18s ease-out}
     <button class="btn primary block" id="btn-new"></button>
     <nav class="nav" id="nav"></nav>
     <button class="sync-box" id="sync-box" style="margin-top:auto" title="Đồng bộ Google Drive"><span class="sd" id="sync-dot"></span><span class="st"><b id="sync-t">Google Drive</b><span id="sync-s">Chưa kết nối</span></span></button>
+    <button class="btn block lock-now" id="btn-lock-now" title="Khoá ngay (Ctrl+L)"></button>
     <div class="side-foot" style="margin-top:0">
       <button class="icon-btn" id="btn-gen" title="Tạo mật khẩu"></button>
       <button class="icon-btn" id="btn-theme" title="Đổi giao diện sáng/tối"></button>
@@ -370,7 +374,7 @@ dialog.dlg[open]{animation:pop .18s ease-out}
   <section class="listpane">
     <div class="list-head">
       <button class="icon-btn menu-btn" id="btn-menu" title="Menu"></button>
-      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span><span id="list-acts" class="list-acts"></span>
+      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span><span id="list-acts" class="list-acts"></span><button class="icon-btn lock-mini" id="btn-lock-mini" title="Khoá ngay (Ctrl+L)" aria-label="Khoá ngay"></button>
     </div>
     <div class="search"><span id="search-ic"></span><input type="search" id="q" placeholder="Tìm tên, email, website…"><kbd>Ctrl K</kbd></div>
     <div class="list-tools">
@@ -476,10 +480,11 @@ dialog.dlg[open]{animation:pop .18s ease-out}
         <h4>Bảo mật phiên</h4>
         <div class="row2">
           <div class="field"><label for="st-lock">Tự khoá sau khi không dùng</label>
-            <select id="st-lock"><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="0">Không tự khoá</option></select></div>
+            <select id="st-lock"><option value="-1">Tức thì</option><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="0">Không tự khoá</option></select></div>
           <div class="field"><label for="st-clip">Tự xoá bộ nhớ tạm sau</label>
             <select id="st-clip"><option value="15">15 giây</option><option value="30">30 giây</option><option value="60">60 giây</option><option value="0">Không xoá</option></select></div>
         </div>
+        <div class="hint" id="st-lock-hint" style="font-size:12px;margin:-4px 0 0"></div>
       </div>
       <div class="sect">
         <h4>Đổi mật khẩu chính</h4>
@@ -571,8 +576,15 @@ const $ = s => document.querySelector(s);
 const enc = new TextEncoder(), dec = new TextDecoder();
 /* Chạy trong ứng dụng Android (Capacitor) hay trình duyệt? */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-const nat = (method, opts = {}) => window.Capacitor.nativePromise('KetNative', method, opts);
+const nat = (method, opts = {}) => {
+  const p = window.Capacitor.nativePromise('KetNative', method, opts);
+  /* các màn hình hệ thống do chính app mở (lưu tệp, đăng nhập Google, vân tay) không tính là rời app */
+  return /^(saveFile|bioEnable|bioUnlock|authorize)$/.test(method) ? whileAway(p) : p;
+};
 const GCLIENT = 'ketmk.gclient';
+/* theo dõi lúc app mở màn hình khác (chọn tệp, Google, vân tay) để không tự khoá nhầm */
+const Away = {expect:0, pending:0, gone:false};
+async function whileAway(p){ Away.pending++; try { return await p; } finally { setTimeout(() => { Away.pending = Math.max(0, Away.pending - 1); }, 1500); } }
 
 /* ---------------- icons ---------------- */
 const P = {
@@ -678,12 +690,14 @@ const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' &&
 const S = {oldKeys:[], key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sort:'name', nsort:'updated', sel:null, reveal:false, cardSel:new Set(), lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
 const NOTE_DEFAULTS = {showTime:true, checkBottom:true, linkPhones:true, linkUrls:true, linkPreview:true, spell:true};
 const TRASH_DAYS = 30;
-const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{autoLock:5, clipClear:30, sync:{on:false}, notes:Object.assign({}, NOTE_DEFAULTS)}});
+const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{autoLock:-1, lockV:2, clipClear:30, sync:{on:false}, notes:Object.assign({}, NOTE_DEFAULTS)}});
 function normalizeVault(){
   const d = defaultVault(), v = S.vault;
   for (const c of ['entries', 'notes', 'notebooks']) v[c] = Array.isArray(v[c]) ? v[c] : [];
   v.deleted = v.deleted || {};
+  const had = v.settings && v.settings.lockV;
   v.settings = Object.assign(d.settings, v.settings || {});
+  if (!had) { v.settings.autoLock = -1; v.settings.lockV = 2; }   // 1.3.1: mặc định khoá tức thì khi rời ứng dụng
   v.settings.notes = Object.assign({}, NOTE_DEFAULTS, v.settings.notes || {});
 }
 const liveEntries = () => S.vault.entries.filter(e => !e.trashed);
@@ -736,6 +750,7 @@ async function loadBlob(){
 let saveChain = Promise.resolve();
 async function save(opts = {}){
   clearTimeout(S.saveTimer); S.saveTimer = null;
+  if (opts.sync !== false && S.vault?.settings.sync.on) Sync.dirty = true;
   const sealed = seal(S.key, S.salt, S.iter, S.vault);   // khoá + dữ liệu được chốt ngay lúc gọi
   saveChain = saveChain.catch(() => {}).then(async () => writeBlob(await sealed));
   await saveChain;
@@ -943,17 +958,48 @@ $('#forgot-btn').onclick = async () => {
   const ok = await ask({title:'Quên mật khẩu chính', msg:'Rất tiếc, mật khẩu chính không thể khôi phục vì dữ liệu được mã hoá bằng chính nó. Cách duy nhất là xoá két hiện tại và tạo két mới (toàn bộ mật khẩu đã lưu sẽ mất). Nếu có file sao lưu, bạn có thể khôi phục sau khi tạo két mới.', ok:'Xoá két & tạo mới', danger:true});
   if (!ok) return;
   const sure = await ask({title:'Xác nhận lần cuối', msg:'Gõ XOA để xác nhận xoá vĩnh viễn.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); toast('Đã xoá két', 'trash'); showLock(); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); toast('Đã xoá két', 'trash'); showLock(); }
 };
 
 function lock(){
   if (S.vault && S.key && S.saveTimer) flushSave();
+  const pending = S.vault && S.key && S.vault.settings.sync.on && (Sync.dirty || Sync.timer || Sync.busy) && !S.vault.settings.sync.pushKey;
+  const ctx = pending && Sync.token ? {key:S.key, salt:S.salt, iter:S.iter, vault:S.vault} : null;
+  if (!ctx) Sync.token = null;
   S.view = 'pw'; S.cardSel.clear();
-  clearTimeout(Sync.timer); Sync.token = null; Sync.again = false; S.oldKeys = [];
+  clearTimeout(Sync.timer); Sync.timer = null; Sync.again = false; S.oldKeys = [];
   S.key = null; S.vault = null; S.salt = null; S.sel = null; S.reveal = false;
   $('#detail').innerHTML = ''; $('#list').innerHTML = '';
   document.body.classList.remove('show-detail', 'nav-open');
   showLock();
+  if (ctx) pushOnLock(ctx);
+}
+
+/* Khoá ngay lập tức (giao diện + dữ liệu đã giải mã bị xoá khỏi màn hình), nhưng nếu còn thay đổi
+   chưa kịp lên Google Drive thì đẩy nốt ở chế độ nền bằng bản sao khoá giữ tạm, xong là xoá. */
+async function pushOnLock(ctx){
+  try {
+    for (let i = 0; Sync.busy && i < 150; i++) await new Promise(r => setTimeout(r, 100));
+    if (S.vault) return;                       // đã mở khoá lại → phiên mới tự đồng bộ
+    Sync.busy = true;
+    const meta = await driveFind();
+    let out = ctx.vault;
+    if (meta) {
+      const rb = await driveDownload(meta.id);
+      if (!validBlob(rb) || rb.salt !== toB64(ctx.salt) || rb.iter !== ctx.iter) return;   // khác mật khẩu chính → để lần mở khoá sau xử lý
+      const remote = JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(rb.iv)}, ctx.key, fromB64(rb.data))));
+      out = mergeVaults(ctx.vault, remote);
+      if (canon(out) === canon(remote)) { Sync.dirty = false; Sync.remoteMod = meta.modifiedTime || ''; return; }
+    }
+    const blob = await seal(ctx.key, ctx.salt, ctx.iter, out);
+    Sync.remoteMod = (await driveUpload(blob, meta && meta.id)).modifiedTime || '';
+    Sync.dirty = false; Sync.last = Date.now();
+    if (!S.vault && canon(out) !== canon(ctx.vault)) { await saveChain.catch(() => {}); if (!S.vault) await writeBlob(blob); }
+  } catch {} finally {
+    ctx.key = ctx.vault = null; Sync.busy = false;
+    if (!S.vault) Sync.token = null;
+    else if (Sync.again || Sync.dirty) { Sync.again = false; syncNow(false); }
+  }
 }
 
 /* =========================================================
@@ -964,7 +1010,7 @@ function enterApp(){
   S.lastAct = Date.now(); S.view = 'pw'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';
   if (purgeOldTrash()) save();
   render(); renderSyncUI();
-  if (S.vault.settings.sync.on) syncNow(false);
+  if (S.vault.settings.sync.on) loadWebToken().then(() => { storeWebToken(); syncNow(false); });
 }
 function render(){
   const a = analyze(); renderNav(a); renderList(a);
@@ -1242,12 +1288,17 @@ $('#bk-export').innerHTML = ic('down', 16) + ' Xuất bản sao lưu';
 $('#bk-import').innerHTML = ic('up', 16) + ' Khôi phục từ bản sao lưu';
 $('#csv-import').innerHTML = ic('file', 16) + ' Nhập CSV từ trình duyệt';
 function openSettings(focusSync){
-  $('#st-lock').value = String(S.vault.settings.autoLock); $('#st-clip').value = String(S.vault.settings.clipClear);
+  $('#st-lock').value = String(S.vault.settings.autoLock); lockHint(); $('#st-clip').value = String(S.vault.settings.clipClear);
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
   renderSyncUI(); renderSyncSetup(); renderNoteSettings(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
   $('#dlg-settings').showModal();
 }
-$('#st-lock').onchange = async e => { S.vault.settings.autoLock = +e.target.value; await save(); toast('Đã lưu cài đặt'); };
+function lockHint(){
+  const m = +$('#st-lock').value;
+  $('#st-lock-hint').textContent = m === -1 ? (NATIVE ? 'Khoá ngay khi thoát ra màn hình chính, chuyển ứng dụng hoặc tắt màn hình.' : 'Khoá ngay khi chuyển sang tab khác, thu nhỏ trình duyệt hoặc khoá màn hình máy tính.') + ' Để yên 5 phút cũng tự khoá.'
+    : m > 0 ? `Khoá khi không dùng ${m} phút (kể cả lúc đang ở ứng dụng/tab khác).` : 'Chỉ khoá khi bấm “Khoá ngay”. Không khuyến khích.';
+}
+$('#st-lock').onchange = async e => { S.vault.settings.autoLock = +e.target.value; lockHint(); await save({sync:false}); toast('Đã lưu cài đặt'); };
 $('#st-clip').onchange = async e => { S.vault.settings.clipClear = +e.target.value; await save(); toast('Đã lưu cài đặt'); };
 
 $('#cp-btn').onclick = async () => {
@@ -1336,7 +1387,7 @@ $('#file-csv').onchange = async e => {
 
 $('#wipe-btn').onclick = async () => {
   const sure = await ask({title:'Xoá toàn bộ dữ liệu?', msg:'Toàn bộ mật khẩu sẽ bị xoá vĩnh viễn khỏi trình duyệt này. Gõ XOA để xác nhận.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
 };
 
 /* =========================================================
@@ -1349,8 +1400,14 @@ const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const SYNC_NAME = 'ket-mat-khau-vault.json';
 class SyncError extends Error { constructor(code, msg){ super(msg); this.code = code; } }
 const Sync = {
-  token:null, exp:0, busy:false, again:false, timer:null, state:'off', msg:'', last:0,
-  schedule(){ if (!S.vault?.settings.sync.on) return; clearTimeout(this.timer); this.timer = setTimeout(() => syncNow(false), 2500); },
+  token:null, exp:0, busy:false, again:false, timer:null, state:'off', msg:'', last:0, dirty:false, remoteMod:'', first:0,
+  /* Đồng bộ gần như ngay sau mỗi lần sửa: chờ 0,8 giây sau lần gõ cuối, nhưng không quá 3 giây khi gõ liên tục */
+  schedule(){
+    if (!S.vault?.settings.sync.on) return;
+    if (!this.timer) this.first = Date.now();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { this.timer = null; syncNow(false); }, Math.max(0, Math.min(800, this.first + 3000 - Date.now())));
+  },
 };
 const timeStr = t => new Date(t).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
 
@@ -1367,16 +1424,38 @@ async function webToken(interactive){
   const cid = localStorage.getItem(GCLIENT);
   if (!/^https?:$/.test(location.protocol)) throw new SyncError('NO_ORIGIN', 'Trên máy tính, cần mở ứng dụng qua http://localhost hoặc một trang https để đăng nhập Google (xem hướng dẫn trong Cài đặt).');
   if (!cid) throw new SyncError('NO_CLIENT', 'Chưa nhập Google Client ID (Cài đặt → Đồng bộ Google Drive).');
-  if (!interactive) throw new SyncError('NEED_CONSENT', 'Phiên Google đã hết hạn — bấm để đăng nhập lại');
+  const email = S.vault?.settings.sync.email || '';
+  /* Gia hạn ngầm: chỉ khi vừa có thao tác của người dùng (trình duyệt mới cho mở cửa sổ Google)
+     và đã biết tài khoản → cửa sổ Google tự đóng ngay, không phải chọn tài khoản. */
+  const silent = !interactive && !!email && !!navigator.userActivation?.isActive;
+  if (!interactive && !silent) throw new SyncError('NEED_CONSENT', 'Phiên Google đã hết hạn — bấm để kết nối lại');
   await loadGIS();
-  return new Promise((res, rej) => {
+  return whileAway(new Promise((res, rej) => {
     const tc = google.accounts.oauth2.initTokenClient({
-      client_id:cid, scope:DRIVE_SCOPE,
-      callback: r => r.error ? rej(new SyncError('AUTH', 'Google từ chối: ' + r.error)) : res(r.access_token),
-      error_callback: e => rej(new SyncError(e.type === 'popup_closed' ? 'CANCELED' : 'AUTH', e.type === 'popup_failed_to_open' ? 'Trình duyệt chặn cửa sổ đăng nhập Google' : 'Đã huỷ đăng nhập Google')),
+      client_id:cid, scope:DRIVE_SCOPE, ...(email ? {login_hint:email} : {}),
+      callback: r => r.error ? rej(new SyncError(silent ? 'NEED_CONSENT' : 'AUTH', silent ? 'Phiên Google đã hết hạn — bấm để kết nối lại' : 'Google từ chối: ' + r.error)) : res({t:r.access_token, sec:+r.expires_in || 3600}),
+      error_callback: e => rej(new SyncError(silent ? 'NEED_CONSENT' : e.type === 'popup_closed' ? 'CANCELED' : 'AUTH', silent ? 'Phiên Google đã hết hạn — bấm để kết nối lại' : e.type === 'popup_failed_to_open' ? 'Trình duyệt chặn cửa sổ đăng nhập Google' : 'Đã huỷ đăng nhập Google')),
     });
-    tc.requestAccessToken({prompt:''});
-  });
+    tc.requestAccessToken({prompt:silent ? 'none' : ''});
+  }));
+}
+/* Lưu phiên Google (access token, hạn ~1 giờ) trên máy, mã hoá bằng khoá của két,
+   để mở khoá lại / tải lại trang không phải đăng nhập Google từ đầu. */
+const GTOK = 'ketmk.gtok';
+async function storeWebToken(){
+  if (NATIVE || !S.key || !Sync.token) return;
+  try {
+    const iv = rnd(12), ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, S.key, enc.encode(JSON.stringify({t:Sync.token, exp:Sync.exp})));
+    localStorage.setItem(GTOK, JSON.stringify({iv:toB64(iv), d:toB64(ct)}));
+  } catch {}
+}
+async function loadWebToken(){
+  if (NATIVE || !S.key || (Sync.token && Date.now() < Sync.exp)) return;
+  try {
+    const o = JSON.parse(localStorage.getItem(GTOK) || 'null'); if (!o) return;
+    const v = JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(o.iv)}, S.key, fromB64(o.d))));
+    if (v.exp > Date.now() + 60000) { Sync.token = v.t; Sync.exp = v.exp; }
+  } catch {}
 }
 async function getToken(interactive){
   if (Sync.token && Date.now() < Sync.exp) return Sync.token;
@@ -1384,8 +1463,12 @@ async function getToken(interactive){
   if (NATIVE) {
     try { tok = (await nat('authorize', {interactive})).accessToken; }
     catch (e) { throw new SyncError(e.code || 'AUTH', e.message || 'Đăng nhập Google thất bại'); }
-  } else tok = await webToken(interactive);
-  Sync.token = tok; Sync.exp = Date.now() + 45 * 60000;
+    Sync.token = tok; Sync.exp = Date.now() + 45 * 60000;
+  } else {
+    const r = await webToken(interactive);
+    tok = r.t; Sync.token = tok; Sync.exp = Date.now() + Math.max(300, r.sec - 120) * 1000;
+    storeWebToken();
+  }
   return tok;
 }
 async function gapi(path, o = {}, retry = true){
@@ -1417,11 +1500,11 @@ async function driveDownload(id){
 }
 async function driveUpload(blobObj, id){
   const body = JSON.stringify(blobObj);
-  if (id) return gapi(`files/${id}?uploadType=media&fields=id`, {method:'PATCH', upload:true, body, headers:{'Content-Type':'application/json'}});
+  if (id) return gapi(`files/${id}?uploadType=media&fields=id,modifiedTime`, {method:'PATCH', upload:true, body, headers:{'Content-Type':'application/json'}});
   const b = 'ketmk' + uid();
   const meta = JSON.stringify({name:SYNC_NAME, parents:['appDataFolder'], mimeType:'application/json'});
   const multi = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
-  return gapi('files?uploadType=multipart&fields=id', {method:'POST', upload:true, body:multi, headers:{'Content-Type':`multipart/related; boundary=${b}`}});
+  return gapi('files?uploadType=multipart&fields=id,modifiedTime', {method:'POST', upload:true, body:multi, headers:{'Content-Type':`multipart/related; boundary=${b}`}});
 }
 async function driveEmail(){ try { return (await gapi('about?fields=user(emailAddress)')).user.emailAddress || ''; } catch { return ''; } }
 
@@ -1452,12 +1535,16 @@ async function syncNow(interactive){
   if (!S.vault || !S.vault.settings.sync.on) return;
   if (Sync.busy) { Sync.again = true; return; }
   Sync.busy = true; setSync('busy');
+  clearTimeout(Sync.timer); Sync.timer = null;
+  const wasDirty = Sync.dirty; Sync.dirty = false;
   const alive = () => { if (!S.vault) throw new SyncError('LOCKED', 'Két đã khoá'); };
   try {
     await getToken(interactive); alive();
     const meta = await driveFind(); alive();
     if (!meta) {
-      await driveUpload(stored());
+      Sync.remoteMod = (await driveUpload(stored())).modifiedTime || '';
+    } else if (!wasDirty && !interactive && meta.modifiedTime && meta.modifiedTime === Sync.remoteMod && !S.vault.settings.sync.pushKey) {
+      /* không có gì mới ở cả hai phía → khỏi tải về */
     } else {
       const rb = await driveDownload(meta.id); alive();
       if (!validBlob(rb)) throw new SyncError('BAD_REMOTE', 'File trên Google Drive không hợp lệ');
@@ -1487,7 +1574,8 @@ async function syncNow(interactive){
       const before = canon(S.vault), merged = mergeVaults(S.vault, remote), m = canon(merged);
       S.vault = merged;
       if (keyChanged || m !== before) await save({sync:false});
-      if (m !== canon(remote) || forceUpload) { await driveUpload(stored(), meta.id); alive(); }
+      Sync.remoteMod = meta.modifiedTime || '';
+      if (m !== canon(remote) || forceUpload) { Sync.remoteMod = (await driveUpload(stored(), meta.id)).modifiedTime || ''; alive(); }
       if (m !== before) { render(); toast('Đã cập nhật dữ liệu từ Google Drive', 'cloud'); }
       if (keyChanged) { toast('Máy này giờ dùng mật khẩu chính của bản trên Google', 'key'); if (Bio.enrolled) await bioEnable('Xác nhận vân tay để dùng với mật khẩu chính mới'); }
     }
@@ -1496,6 +1584,7 @@ async function syncNow(interactive){
     if (!cfg.email) { cfg.email = await driveEmail(); alive(); if (cfg.email) await save({sync:false}); }
     Sync.last = Date.now(); setSync('ok');
   } catch (e) {
+    Sync.dirty = Sync.dirty || wasDirty;
     if (e.code === 'LOCKED') return;
     if (/^HTTP_401/.test(e.code)) Sync.token = null;
     setSync('err', e.code === 'CANCELED' ? 'Đã huỷ đăng nhập — bấm để thử lại' : e.message || 'Lỗi đồng bộ');
@@ -1503,6 +1592,7 @@ async function syncNow(interactive){
   } finally {
     Sync.busy = false;
     if (Sync.again && S.vault) { Sync.again = false; setTimeout(() => syncNow(false), 300); }
+    else if (Sync.dirty && S.vault && !Sync.timer) Sync.schedule();
   }
 }
 function setSync(state, msg = ''){ Sync.state = state; Sync.msg = msg; renderSyncUI(); }
@@ -1557,7 +1647,7 @@ async function connectGoogle(){
 }
 async function disconnectGoogle(){
   if (!(await ask({title:'Ngắt kết nối Google Drive?', msg:'Máy này sẽ ngừng đồng bộ. Bản đã mã hoá trên Google Drive vẫn được giữ lại (có thể xoá trong Google Drive → Cài đặt → Quản lý ứng dụng).', ok:'Ngắt kết nối'}))) return;
-  const t = Sync.token; Sync.token = null; clearTimeout(Sync.timer);
+  const t = Sync.token; Sync.token = null; clearTimeout(Sync.timer); localStorage.removeItem(GTOK);
   S.vault.settings.sync = {on:false}; await save({sync:false});
   if (t) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), {method:'POST'}).catch(() => {});
   if (t && NATIVE) nat('clearToken', {token:t}).catch(() => {});
@@ -1715,7 +1805,7 @@ $('#bio-toggle').onclick = async () => {
 const NB_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#64748b'];
 const CARD_TYPES = {text:{name:'Văn bản', icon:'text', key:'N'}, image:{name:'Hình ảnh', icon:'image', key:'P'}, file:{name:'Tập tin', icon:'file', key:'F'}, check:{name:'Việc cần làm', icon:'checklist', key:'C'}};
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -2451,7 +2541,10 @@ $('#btn-new').onclick = newItem;
 $('#fab-new').innerHTML = ic('plus', 26); $('#fab-new').onclick = newItem;
 $('#btn-gen').onclick = () => openGen();
 $('#btn-settings').onclick = () => openSettings();
-$('#btn-lock').onclick = () => { lock(); toast('Đã khoá két', 'lock'); };
+const lockNow = () => { lock(); toast('Đã khoá két', 'lock'); };
+$('#btn-lock').onclick = lockNow;
+$('#btn-lock-now').innerHTML = ic('lock', 16) + ' Khoá ngay'; $('#btn-lock-now').onclick = lockNow;
+$('#btn-lock-mini').innerHTML = ic('lock', 19); $('#btn-lock-mini').onclick = lockNow;
 $('#btn-theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 $('#btn-menu').onclick = () => document.body.classList.toggle('nav-open');
 document.querySelectorAll('[data-close]').forEach(b => { if (!b.textContent.trim()) b.innerHTML = ic('x'); });
@@ -2516,16 +2609,45 @@ document.addEventListener('keydown', e => {
 ['mousemove','keydown','mousedown','touchstart','scroll','wheel'].forEach(ev => addEventListener(ev, () => S.lastAct = Date.now(), {passive:true, capture:true}));
 function checkAutoLock(){
   if (!S.vault) return;
-  const m = S.vault.settings.autoLock;
-  if (m && Date.now() - S.lastAct > m * 60000) { lock(); toast('Đã tự khoá do không hoạt động', 'lock'); }
+  const m = S.vault.settings.autoLock, mins = m === -1 ? 5 : m;
+  if (mins > 0 && Date.now() - S.lastAct > mins * 60000) { lock(); toast('Đã tự khoá do không hoạt động', 'lock'); }
 }
 setInterval(checkAutoLock, 5000);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
+
+/* Khoá khi rời ứng dụng:
+   - Android: về màn hình chính, chuyển ứng dụng, tắt màn hình (sự kiện appStateChange của Capacitor)
+   - Web: chuyển tab, thu nhỏ cửa sổ, khoá màn hình máy tính (visibilitychange)
+   Bỏ qua khi chính ứng dụng mở màn hình khác: chọn ảnh/tệp, lưu tệp, đăng nhập Google, vân tay. */
+document.addEventListener('click', e => { if (e.target instanceof HTMLInputElement && e.target.type === 'file') Away.expect = Date.now(); }, true);
+document.addEventListener('change', e => { if (e.target instanceof HTMLInputElement && e.target.type === 'file') Away.expect = 0; }, true);
+document.addEventListener('cancel', e => { if (e.target instanceof HTMLInputElement && e.target.type === 'file') Away.expect = 0; }, true);
+addEventListener('focus', () => { if (!Away.gone) Away.expect = 0; });
+function appLeft(){
+  if (Away.gone) return;
+  Away.gone = true;
+  if (!S.vault) return;
+  if (Away.pending > 0 || Date.now() - Away.expect < 10 * 60000) return;
+  if (S.vault.settings.autoLock === -1) lock();
+}
+function appBack(){
+  if (!Away.gone) return;
+  Away.gone = false; Away.expect = 0;
   checkAutoLock();
   if (NATIVE && !S.vault && !$('#lock').hidden && Bio.enrolled && Bio.available && Date.now() - Bio.lastCancel > 3000 && !document.querySelector('dialog[open]')) bioUnlock();
-  if (S.vault?.settings.sync.on && Date.now() - Sync.last > 20000) syncNow(false);
-});
+  if (S.vault?.settings.sync.on && Date.now() - Sync.last > 5000) syncNow(false);
+}
+document.addEventListener('visibilitychange', () => document.hidden ? appLeft() : appBack());
+addEventListener('pagehide', appLeft);
+addEventListener('pageshow', e => { if (e.persisted) appBack(); });
+if (NATIVE) window.Capacitor.nativeCallback('App', 'addListener', {eventName:'appStateChange'}, r => { if (r && typeof r.isActive === 'boolean') r.isActive ? appBack() : appLeft(); });
+
+/* Nhận thay đổi từ máy khác gần như tức thì: kiểm tra Google Drive mỗi 15 giây khi đang mở két
+   (chỉ hỏi ngày sửa của file; chỉ tải về khi có thay đổi). */
+setInterval(() => {
+  if (!S.vault?.settings.sync.on || document.hidden || Away.gone || Sync.busy || Sync.timer || Sync.state === 'err') return;
+  if (document.querySelector('dialog[open]') || Date.now() - Sync.last < 12000) return;
+  syncNow(false);
+}, 15000);
 /* sync across tabs: if another tab changes the vault, lock this one to avoid overwriting */
 if (chan) chan.onmessage = async () => {
   if (S.vault) { lock(); toast('Két đã thay đổi ở tab khác — vui lòng mở khoá lại', 'lock'); }
