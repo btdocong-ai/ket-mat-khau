@@ -6,3 +6,4 @@ Trình quản lý mật khẩu và ghi chú bảo mật cá nhân, chạy hoàn 
 - Dữ liệu chỉ nằm trong trình duyệt của người dùng (IndexedDB, đã mã hoá); repo này chỉ chứa mã giao diện, không chứa dữ liệu hay mật khẩu nào.
 - Ghi chú bảo mật: sổ ghi chú, thẻ văn bản / hình ảnh / tập tin / việc cần làm, nhóm thẻ, thùng rác 30 ngày, phím tắt (Ctrl + /).
 - Tuỳ chọn đồng bộ qua Google Drive (thư mục ẩn `appDataFolder`); chỉ bản đã mã hoá được tải lên.
+- Tuỳ chọn xác minh 2 lớp (email + SMS qua Firebase của chính người dùng): `xac-minh.html` là trang phê duyệt; nó không bao giờ hỏi mật khẩu chính. `xac-minh.js` là Firebase JS SDK đóng gói sẵn, chạy cùng domain.

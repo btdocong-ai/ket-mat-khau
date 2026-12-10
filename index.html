@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/ https://identitytoolkit.googleapis.com https://firestore.googleapis.com; frame-src https://accounts.google.com/gsi/; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Két Mật Khẩu</title>
 <style>
@@ -206,6 +206,14 @@ dialog.dlg[open]{animation:pop .18s ease-out}
 .kv code{flex:1;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
 .sync-status{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);margin-bottom:12px}
 .hint{color:var(--muted)}
+
+/* ---------- xác minh 2 lớp ---------- */
+.tf-status{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);margin-bottom:12px;font-size:13.5px}
+.tf-status:empty{display:none}
+.tf-status.err{color:var(--danger);background:var(--danger-soft)}
+.tf-rules{font:11.5px/1.45 ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;overflow:auto;max-height:220px;white-space:pre}
+.rec-code{font:600 17px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em;background:var(--panel2);border:1px dashed var(--border);border-radius:12px;padding:14px;text-align:center;word-break:break-word;user-select:all}
+textarea{width:100%;font:12.5px ui-monospace,Consolas,monospace;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--panel);color:var(--text);resize:vertical}
 
 /* ---------- ghi chú ---------- */
 .list-acts{display:flex;gap:2px}
@@ -479,6 +487,10 @@ dialog.dlg[open]{animation:pop .18s ease-out}
         <div id="note-settings" class="tgls"></div>
       </div>
       <div class="sect">
+        <h4>Xác minh 2 lớp (email + SMS)</h4>
+        <div id="tf-body"></div>
+      </div>
+      <div class="sect">
         <h4>Bảo mật phiên</h4>
         <div class="row2">
           <div class="field"><label for="st-lock">Tự khoá khi không thao tác</label>
@@ -517,6 +529,33 @@ dialog.dlg[open]{animation:pop .18s ease-out}
       </div>
     </div>
     <footer><button type="button" class="btn primary" data-close>Xong</button></footer>
+  </form>
+</dialog>
+
+<!-- ================= 2FA DIALOGS ================= -->
+<dialog id="dlg-2fa" class="dlg" style="width:min(480px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3 id="tf-title">Xác minh 2 lớp</h3></header>
+    <div class="dlg-body">
+      <p id="tf-intro"></p>
+      <div class="tf-status" id="tf-status"></div>
+      <div id="tf-rec-wrap"><details><summary class="hint" style="cursor:pointer;font-size:13px">Mất email hoặc số điện thoại? Dùng mã khôi phục</summary>
+        <div class="field" style="margin:10px 0 8px"><input type="text" id="tf-rec" placeholder="XXXX-XXXX-XXXX-…" spellcheck="false" autocomplete="off" style="font-family:ui-monospace,Consolas,monospace"></div>
+        <button type="button" class="btn sm" id="tf-rec-btn">Dùng mã khôi phục</button></details></div>
+    </div>
+    <footer><button type="button" class="btn ghost" id="tf-cancel">Huỷ</button><button type="button" class="btn" id="tf-resend">Gửi lại email</button></footer>
+  </form>
+</dialog>
+<dialog id="dlg-rec" class="dlg" style="width:min(480px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3>Mã khôi phục</h3></header>
+    <div class="dlg-body">
+      <p>Dùng mã này để mở két nếu mất email hoặc số điện thoại. <b>Ghi ra giấy và cất ở nơi an toàn</b> — không lưu trong két, không chụp màn hình gửi qua mạng.</p>
+      <div class="rec-code" id="rec-code"></div>
+      <div class="btn-row" style="margin:10px 0"><button type="button" class="btn sm" id="rec-copy">Sao chép</button></div>
+      <label id="rec-first" class="tgl" style="border:0"><span>Tôi đã ghi lại mã khôi phục</span><input type="checkbox" id="rec-chk"><i></i></label>
+    </div>
+    <footer><button type="button" class="btn primary" id="rec-ok">Xong</button></footer>
   </form>
 </dialog>
 
@@ -672,25 +711,36 @@ function fromB64(s){ const bin = atob(s), b = new Uint8Array(bin.length); for (l
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
 function randInt(n){ const max = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= max); return a[0] % n; }
 
-async function deriveKey(pw, salt, iter){
-  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+async function deriveKey(pw, salt, iter, share = null){
+  if (!share) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+  }
+  /* xác minh 2 lớp: khoá = SHA-256( PBKDF2(mật khẩu chính) ‖ phần khoá thứ hai ‖ nhãn ) */
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, 256));
+  const h = await crypto.subtle.digest('SHA-256', concatBytes(bits, share, enc.encode('ketmk-2fa-v1')));
+  return crypto.subtle.importKey('raw', h, {name:'AES-GCM'}, true, ['encrypt','decrypt']);
 }
-async function seal(key, salt, iter, obj){
+async function seal(key, salt, iter, obj, mfa = null){
   const iv = rnd(12);
   const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(JSON.stringify(obj)));
-  return {app:'ket-mat-khau', v:1, kdf:'PBKDF2-SHA256', iter, salt:toB64(salt), iv:toB64(iv), data:toB64(ct), savedAt:Date.now()};
+  const b = {app:'ket-mat-khau', v:1, kdf:'PBKDF2-SHA256', iter, salt:toB64(salt), iv:toB64(iv), data:toB64(ct), savedAt:Date.now()};
+  if (mfa) b.mfa = mfa;   // thông tin công khai: két cần phần khoá thứ hai (email + SMS)
+  return b;
 }
-async function unseal(blob, pw){
-  const salt = fromB64(blob.salt);
-  const key = await deriveKey(pw, salt, blob.iter);
+/* share: phần khoá thứ hai nếu đã có; nếu két cần mà chưa có → lấy từ thiết bị tin cậy hoặc xin phê duyệt */
+async function unseal(blob, pw, share = null){
+  const salt = fromB64(blob.salt), mfa = blob.mfa || null;
+  if (mfa && !share) share = await getShare(mfa);
+  const key = await deriveKey(pw, salt, blob.iter, mfa ? share : null);
   const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, key, fromB64(blob.data));
-  return {key, salt, iter:blob.iter, vault:JSON.parse(dec.decode(pt))};
+  return {key, salt, iter:blob.iter, vault:JSON.parse(dec.decode(pt)), mfa, share:mfa ? share : null};
 }
 const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' && typeof b.salt === 'string' && typeof b.iv === 'string' && typeof b.data === 'string' && Number.isInteger(b.iter) && b.iter >= 100000;
 
 /* ---------------- state ---------------- */
-const S = {oldKeys:[], key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sort:'name', nsort:'updated', sel:null, reveal:false, cardSel:new Set(), lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
+const S = {oldKeys:[], mfa:null, share:null, key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sort:'name', nsort:'updated', sel:null, reveal:false, cardSel:new Set(), lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
 const NOTE_DEFAULTS = {showTime:true, checkBottom:true, linkPhones:true, linkUrls:true, linkPreview:true, spell:true};
 const TRASH_DAYS = 30;
 const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{lock:{leave:true, screen:true, idle:5, at:0}, clipClear:30, sync:{on:false}, notes:Object.assign({}, NOTE_DEFAULTS)}});
@@ -759,7 +809,7 @@ let saveChain = Promise.resolve();
 async function save(opts = {}){
   clearTimeout(S.saveTimer); S.saveTimer = null;
   if (opts.sync !== false && S.vault?.settings.sync.on) Sync.dirty = true;
-  const sealed = seal(S.key, S.salt, S.iter, S.vault);   // khoá + dữ liệu được chốt ngay lúc gọi
+  const sealed = seal(S.key, S.salt, S.iter, S.vault, S.mfa);   // khoá + dữ liệu được chốt ngay lúc gọi
   saveChain = saveChain.catch(() => {}).then(async () => writeBlob(await sealed));
   await saveChain;
   if (opts.sync !== false) Sync.schedule();
@@ -894,7 +944,7 @@ function ask({title, msg, ok = 'Đồng ý', danger = false, input = false, plac
     const finish = v => { if (done) return; done = true; d.close(); resolve(v); };
     $('#form-ask').onsubmit = ev => { ev.preventDefault(); finish(input ? inp.value : true); };
     $('#ask-cancel').onclick = () => finish(input ? null : false);
-    d.onclose = () => finish(input ? null : false);
+    d.onclose = () => { if (!d.open) finish(input ? null : false); };   // sự kiện close của hộp hỏi trước đến muộn → bỏ qua khi hộp đang mở lại
     d.showModal(); if (input) inp.focus();
   });
 }
@@ -912,7 +962,9 @@ function showLock(autoBio = false){
   $('#lock-sub').textContent = has ? 'Nhập mật khẩu chính để mở két' : 'Tạo mật khẩu chính để bắt đầu';
   $('#lock-btn').innerHTML = has ? ic('key', 16) + ' Mở khoá' : ic('shield', 16) + ' Tạo két mật khẩu';
   $('#mp1').autocomplete = has ? 'current-password' : 'new-password';
-  $('#lock-note').innerHTML = has
+  const mfa = has && stored().mfa;
+  $('#lock-note').innerHTML = mfa ? `🔐 Két có <b>xác minh 2 lớp</b>. Trên thiết bị mới hoặc sau ${TRUST_DAYS} ngày, sau khi nhập mật khẩu chính sẽ cần phê duyệt qua email và mã SMS.`
+    : has
     ? (NATIVE ? '🔒 Dữ liệu được mã hoá AES‑256 trên điện thoại này. Nếu bật đồng bộ, chỉ bản đã mã hoá được gửi lên Google Drive.' : '🔒 Dữ liệu được mã hoá AES‑256 và chỉ lưu trên trình duyệt này. Không có gì được gửi lên mạng.')
     : '⚠️ <b>Hãy ghi nhớ mật khẩu chính.</b> Đây là chìa khoá duy nhất — nếu quên, không ai (kể cả ứng dụng) có thể khôi phục dữ liệu.';
   $('#mp1').value = ''; $('#mp2').value = ''; $('#lock-err').textContent = '';
@@ -947,17 +999,20 @@ $('#lock-form').addEventListener('submit', async ev => {
       await save(); toast('Đã tạo két mật khẩu');
     } else {
       const r = await unseal(blob, pw);
-      Object.assign(S, {key:r.key, salt:r.salt, iter:r.iter, vault:r.vault});
+      Object.assign(S, {key:r.key, salt:r.salt, iter:r.iter, vault:r.vault, mfa:r.mfa, share:r.share});
       normalizeVault();
+      await confirmShare(r.mfa);
       S.fails = 0;
     }
     $('#mp1').value = $('#mp2').value = '';
     enterApp();
     bioOffer();
   } catch (e) {
+    if (e instanceof TFError) { err.textContent = e.code === 'CANCELED' ? 'Đã huỷ xác minh 2 lớp.' : e.message; return; }
     S.fails++;
     if (S.fails >= 3) S.waitUntil = Date.now() + Math.min(30, 2 ** (S.fails - 3)) * 1000;
-    err.textContent = 'Mật khẩu chính không đúng.';
+    err.textContent = blob && blob.mfa && TF.cache ? 'Mật khẩu chính không đúng (hoặc mã khôi phục sai).' : 'Mật khẩu chính không đúng.';
+    if (TF.cache && TF.cache.recovery) TF.cache = null;
     $('#mp1').select();
   } finally { btn.disabled = false; btn.innerHTML = old; }
 });
@@ -966,17 +1021,17 @@ $('#forgot-btn').onclick = async () => {
   const ok = await ask({title:'Quên mật khẩu chính', msg:'Rất tiếc, mật khẩu chính không thể khôi phục vì dữ liệu được mã hoá bằng chính nó. Cách duy nhất là xoá két hiện tại và tạo két mới (toàn bộ mật khẩu đã lưu sẽ mất). Nếu có file sao lưu, bạn có thể khôi phục sau khi tạo két mới.', ok:'Xoá két & tạo mới', danger:true});
   if (!ok) return;
   const sure = await ask({title:'Xác nhận lần cuối', msg:'Gõ XOA để xác nhận xoá vĩnh viễn.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); toast('Đã xoá két', 'trash'); showLock(); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); clearTrust(); toast('Đã xoá két', 'trash'); showLock(); }
 };
 
 function lock(){
   if (S.vault && S.key && S.saveTimer) flushSave();
   const pending = S.vault && S.key && S.vault.settings.sync.on && (Sync.dirty || Sync.timer || Sync.busy) && !S.vault.settings.sync.pushKey;
-  const ctx = pending && Sync.token ? {key:S.key, salt:S.salt, iter:S.iter, vault:S.vault} : null;
+  const ctx = pending && Sync.token ? {key:S.key, salt:S.salt, iter:S.iter, vault:S.vault, mfa:S.mfa} : null;
   if (!ctx) Sync.token = null;
   S.view = 'pw'; S.cardSel.clear();
   clearTimeout(Sync.timer); Sync.timer = null; Sync.again = false; S.oldKeys = [];
-  S.key = null; S.vault = null; S.salt = null; S.sel = null; S.reveal = false;
+  S.key = null; S.vault = null; S.salt = null; S.mfa = null; S.share = null; S.sel = null; S.reveal = false;
   $('#detail').innerHTML = ''; $('#list').innerHTML = '';
   document.body.classList.remove('show-detail', 'nav-open');
   showLock();
@@ -999,7 +1054,7 @@ async function pushOnLock(ctx){
       out = mergeVaults(ctx.vault, remote);
       if (canon(out) === canon(remote)) { Sync.dirty = false; Sync.remoteMod = meta.modifiedTime || ''; return; }
     }
-    const blob = await seal(ctx.key, ctx.salt, ctx.iter, out);
+    const blob = await seal(ctx.key, ctx.salt, ctx.iter, out, ctx.mfa);
     Sync.remoteMod = (await driveUpload(blob, meta && meta.id)).modifiedTime || '';
     Sync.dirty = false; Sync.last = Date.now();
     if (!S.vault && canon(out) !== canon(ctx.vault)) { await saveChain.catch(() => {}); if (!S.vault) await writeBlob(blob); }
@@ -1297,7 +1352,7 @@ $('#bk-export').innerHTML = ic('down', 16) + ' Xuất bản sao lưu';
 $('#bk-import').innerHTML = ic('up', 16) + ' Khôi phục từ bản sao lưu';
 $('#csv-import').innerHTML = ic('file', 16) + ' Nhập CSV từ trình duyệt';
 function openSettings(focusSync){
-  renderLockOpts(); $('#st-clip').value = String(S.vault.settings.clipClear);
+  renderLockOpts(); renderTF(); $('#st-clip').value = String(S.vault.settings.clipClear);
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
   renderSyncUI(); renderSyncSetup(); renderNoteSettings(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
   $('#dlg-settings').showModal();
@@ -1329,13 +1384,13 @@ $('#st-clip').onchange = async e => { S.vault.settings.clipClear = +e.target.val
 
 $('#cp-btn').onclick = async () => {
   const o = $('#cp-old').value, n = $('#cp-new').value, n2 = $('#cp-new2').value;
-  try { await unseal(stored(), o); } catch { return toast('Mật khẩu chính hiện tại không đúng', 'alert'); }
+  try { await unseal(stored(), o, S.share); } catch { return toast('Mật khẩu chính hiện tại không đúng', 'alert'); }
   if (n.length < 8) return toast('Mật khẩu mới cần ít nhất 8 ký tự', 'alert');
   if (n !== n2) return toast('Hai mật khẩu mới không khớp', 'alert');
   const b = $('#cp-btn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Đang mã hoá lại…';
   S.oldKeys.push({salt:toB64(S.salt), iter:S.iter, key:S.key});
   if (S.vault.settings.sync.on) S.vault.settings.sync.pushKey = true;
-  S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(n, S.salt, S.iter); await save();
+  S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(n, S.salt, S.iter, S.share); await save();
   b.disabled = false; b.textContent = 'Đổi mật khẩu chính';
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
   toast('Đã đổi mật khẩu chính');
@@ -1363,7 +1418,7 @@ $('#file-backup').onchange = async e => {
   if (!validBlob(blob)) return toast('File không phải bản sao lưu hợp lệ', 'alert');
   const pw = await ask({title:'Khôi phục bản sao lưu', msg:'Nhập mật khẩu chính của bản sao lưu này. Các mục trong bản sao lưu sẽ được gộp vào két hiện tại (mục trùng sẽ được bỏ qua).', ok:'Khôi phục', input:true, placeholder:'Mật khẩu chính của bản sao lưu'});
   if (pw == null) return;
-  let r; try { r = await unseal(blob, pw); } catch { return toast('Sai mật khẩu hoặc file bị hỏng', 'alert'); }
+  let r; try { r = await unseal(blob, pw, shareFor(blob)); await confirmShare(r.mfa); } catch (e) { return toast(e instanceof TFError ? e.message : 'Sai mật khẩu hoặc file bị hỏng', 'alert'); }
   const before = new Set([...S.vault.entries, ...S.vault.notes, ...S.vault.notebooks].map(x => x.id));
   S.vault = mergeVaults(S.vault, Object.assign({}, r.vault, {deleted:{}}));
   normalizeVault();
@@ -1413,7 +1468,7 @@ $('#file-csv').onchange = async e => {
 
 $('#wipe-btn').onclick = async () => {
   const sure = await ask({title:'Xoá toàn bộ dữ liệu?', msg:'Toàn bộ mật khẩu sẽ bị xoá vĩnh viễn khỏi trình duyệt này. Gõ XOA để xác nhận.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); clearTrust(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
 };
 
 /* =========================================================
@@ -1587,17 +1642,19 @@ async function syncNow(interactive){
         try { remote = await decryptWith(old.key); } catch { throw new SyncError('DECRYPT', 'Không giải mã được bản trên Google Drive'); }
         forceUpload = true;
       } else {
+        if (!interactive && !!rb.mfa !== !!S.mfa && !pushKey) throw new SyncError('NEED_PASSWORD', rb.mfa ? 'Xác minh 2 lớp vừa được bật ở máy khác — bấm để xác minh' : 'Xác minh 2 lớp vừa được tắt ở máy khác — bấm để nhập mật khẩu chính');
         if (!interactive) throw new SyncError('NEED_PASSWORD', pushKey ? 'Cần mật khẩu chính cũ để cập nhật bản trên Google — bấm để nhập' : 'Bản trên Google dùng mật khẩu chính khác — bấm để nhập');
         const pw = await ask(pushKey
           ? {title:'Nhập mật khẩu chính CŨ', msg:'Anh/chị vừa đổi mật khẩu chính trên máy này, nhưng bản trên Google Drive vẫn dùng mật khẩu cũ. Nhập mật khẩu chính cũ để gộp dữ liệu, sau đó bản trên Google sẽ chuyển sang mật khẩu mới.', ok:'Gộp dữ liệu', input:true, placeholder:'Mật khẩu chính cũ'}
           : {title:'Mật khẩu chính trên Google Drive', msg:'Bản két trên Google Drive đang dùng một mật khẩu chính khác (có thể đã được tạo hoặc đổi trên máy khác). Nhập mật khẩu chính đó để gộp dữ liệu. Sau khi gộp, máy này cũng dùng mật khẩu chính đó.', ok:'Gộp dữ liệu', input:true, placeholder:'Mật khẩu chính của bản trên Google'});
         alive();
         if (pw == null) throw new SyncError('NEED_PASSWORD', 'Chưa nhập mật khẩu chính của bản trên Google');
-        let r; try { r = await unseal(rb, pw); } catch { throw new SyncError('NEED_PASSWORD', 'Sai mật khẩu chính của bản trên Google'); }
+        let r; try { r = await unseal(rb, pw, shareFor(rb)); } catch (e) { throw new SyncError('NEED_PASSWORD', e instanceof TFError ? e.message : 'Sai mật khẩu chính của bản trên Google'); }
+        await confirmShare(r.mfa);
         alive();
         remote = r.vault;
         if (pushKey) forceUpload = true;
-        else { S.key = r.key; S.salt = r.salt; S.iter = r.iter; keyChanged = true; }
+        else { S.key = r.key; S.salt = r.salt; S.iter = r.iter; S.mfa = r.mfa; S.share = r.share; keyChanged = true; }
       }
       const before = canon(S.vault), merged = mergeVaults(S.vault, remote), m = canon(merged);
       S.vault = merged;
@@ -1675,7 +1732,7 @@ async function connectGoogle(){
 }
 async function disconnectGoogle(){
   if (!(await ask({title:'Ngắt kết nối Google Drive?', msg:'Máy này sẽ ngừng đồng bộ. Bản đã mã hoá trên Google Drive vẫn được giữ lại (có thể xoá trong Google Drive → Cài đặt → Quản lý ứng dụng).', ok:'Ngắt kết nối'}))) return;
-  const t = Sync.token; Sync.token = null; clearTimeout(Sync.timer); localStorage.removeItem(GTOK);
+  const t = Sync.token; Sync.token = null; clearTimeout(Sync.timer); localStorage.removeItem(GTOK); clearTrust();
   S.vault.settings.sync = {on:false}; await save({sync:false});
   if (t) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), {method:'POST'}).catch(() => {});
   if (t && NATIVE) nat('clearToken', {token:t}).catch(() => {});
@@ -1696,8 +1753,9 @@ async function restoreFromGoogle(){
     if (!validBlob(blob)) throw new SyncError('BAD_REMOTE', 'File trên Google Drive không hợp lệ');
     const pw = await ask({title:'Khôi phục từ Google Drive', msg:'Nhập mật khẩu chính của két đang lưu trên Google Drive.', ok:'Mở két', input:true, placeholder:'Mật khẩu chính'});
     if (pw == null) return;
-    let r; try { r = await unseal(blob, pw); } catch { return toast('Sai mật khẩu chính', 'alert'); }
-    Object.assign(S, {key:r.key, salt:r.salt, iter:r.iter, vault:r.vault});
+    let r; try { r = await unseal(blob, pw); } catch (e) { return toast(e instanceof TFError ? e.message : 'Sai mật khẩu chính', 'alert'); }
+    Object.assign(S, {key:r.key, salt:r.salt, iter:r.iter, vault:r.vault, mfa:r.mfa, share:r.share});
+    await confirmShare(r.mfa);
     normalizeVault();
     S.vault.settings.sync = {on:true, email:await driveEmail()};
     await save({sync:false});
@@ -1791,9 +1849,15 @@ async function bioUnlock(){
       $('#mp1').focus();
       return;
     }
+    let share = null;
+    if (blob.mfa) {   // xác minh 2 lớp: vân tay chỉ dùng được khi thiết bị còn trong hạn tin cậy 30 ngày
+      const t = await trustFor(blob.mfa);
+      if (!t) { $('#lock-err').textContent = `Đã quá ${TRUST_DAYS} ngày kể từ lần xác minh 2 lớp trên máy này. Hãy nhập mật khẩu chính rồi phê duyệt qua email + SMS.`; $('#mp1').focus(); return; }
+      share = fromB64(t.s);
+    }
     const key = await crypto.subtle.importKey('raw', fromB64(sec.k), {name:'AES-GCM'}, true, ['encrypt','decrypt']);
     const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, key, fromB64(blob.data));
-    Object.assign(S, {key, salt:fromB64(blob.salt), iter:blob.iter, vault:JSON.parse(dec.decode(pt))});
+    Object.assign(S, {key, salt:fromB64(blob.salt), iter:blob.iter, vault:JSON.parse(dec.decode(pt)), mfa:blob.mfa || null, share});
     normalizeVault(); S.fails = 0;
     enterApp();
   } catch (e) {
@@ -1826,6 +1890,289 @@ $('#bio-toggle').onclick = async () => {
 };
 
 /* =========================================================
+   XÁC MINH 2 LỚP (email + SMS) qua Firebase
+   - Khoá két = SHA-256( PBKDF2(mật khẩu chính) ‖ "phần khoá thứ hai" 32 byte ).
+   - Phần khoá thứ hai nằm trên Firestore (shares/{uid}), chỉ đọc được khi đã đăng nhập
+     bằng link trong email VÀ mã SMS (Firebase Identity Platform, đa yếu tố).
+   - Thiết bị mới (hoặc sau 30 ngày) gửi yêu cầu → anh bấm link phê duyệt trong email,
+     nhập mã SMS trên trang xác minh → trang mã hoá phần khoá bằng khoá công khai
+     dùng một lần của thiết bị (ECDH P-256) rồi trả về qua Firestore.
+   - Có mã khôi phục (in/ghi ra giấy) để dùng khi mất email hoặc số điện thoại.
+   ========================================================= */
+const TRUST_DAYS = 30, TRUST_KEY = 'ketmk.trust', FBCFG = 'ketmk.fbcfg';
+const TF_PAGE = NATIVE || !/^https?:$/.test(location.protocol) ? 'https://btdocong-ai.github.io/ket-mat-khau/xac-minh.html' : new URL('xac-minh.html', location.href).href;
+const TF = {cache:null};
+class TFError extends Error { constructor(code, msg){ super(msg); this.code = code; } }
+
+function parseFbConfig(txt){
+  const get = k => { const m = String(txt || '').match(new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']')); return m ? m[1].trim() : ''; };
+  const c = {apiKey:get('apiKey'), authDomain:get('authDomain'), projectId:get('projectId'), appId:get('appId')};
+  return /^AIza[\w-]{20,}$/.test(c.apiKey) && /^[a-z0-9-]{4,}$/.test(c.projectId) && /^[\w.-]+$/.test(c.authDomain) ? c : null;
+}
+const maskEmail = e => String(e || '').replace(/^(.)(.*)(.@.*)$/, (m, a, b, c) => a + '•'.repeat(Math.min(b.length, 6)) + c);
+function concatBytes(...xs){ const out = new Uint8Array(xs.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of xs) { out.set(x, o); o += x.length; } return out; }
+
+/* ---------- mã khôi phục: 32 byte → 52 ký tự base32 (Crockford), nhóm 4 ---------- */
+const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function recoveryCode(bytes){
+  let bits = 0, val = 0, s = '';
+  for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { s += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits) s += B32[(val << (5 - bits)) & 31];
+  return s.match(/.{1,4}/g).join('-');
+}
+function parseRecovery(code){
+  const s = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+  if (s.length !== 52) return null;
+  const out = []; let bits = 0, val = 0;
+  for (const ch of s) { const i = B32.indexOf(ch); if (i < 0) return null; val = ((val << 5) | i) & 0xffff; bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  return out.length >= 32 ? new Uint8Array(out.slice(0, 32)) : null;
+}
+
+/* ---------- thiết bị tin cậy (30 ngày) ---------- */
+async function getTrust(){ try { const t = await DB.get(TRUST_KEY); return t && t.uid && t.s ? t : null; } catch { return null; } }
+async function trustFor(mfa){ const t = await getTrust(); return t && mfa && t.uid === mfa.uid && t.exp > Date.now() ? t : null; }
+async function writeTrust(uid, share){ await DB.set(TRUST_KEY, {uid, s:toB64(share), exp:Date.now() + TRUST_DAYS * 864e5}).catch(() => {}); }
+async function clearTrust(){ await DB.del(TRUST_KEY).catch(() => {}); }
+
+/* ---------- Firebase qua REST (không cần thư viện) ---------- */
+async function idt(cfg, method, body){
+  let r;
+  try { r = await fetch(`https://identitytoolkit.googleapis.com/v1/${method}?key=${encodeURIComponent(cfg.apiKey)}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); }
+  catch { throw new TFError('NET', 'Không có kết nối mạng'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (j.error && j.error.message) || String(r.status);
+    const vi = /ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(m) && method === 'accounts:signUp' ? 'Firebase chưa bật đăng nhập ẩn danh (Authentication → Sign-in method → Anonymous).'
+      : /OPERATION_NOT_ALLOWED/.test(m) ? 'Firebase chưa bật đăng nhập bằng link email (Authentication → Email/Password → Email link).'
+      : /UNAUTHORIZED_DOMAIN|INVALID_CONTINUE_URI|DOMAIN/.test(m) ? 'Chưa thêm btdocong-ai.github.io vào Authentication → Settings → Authorized domains.'
+      : /API_KEY|API key/i.test(m) ? 'Cấu hình Firebase (apiKey) không đúng.'
+      : /QUOTA|TOO_MANY/.test(m) ? 'Gửi quá nhiều lần, hãy thử lại sau ít phút.'
+      : /INVALID_EMAIL/.test(m) ? 'Địa chỉ email không hợp lệ.'
+      : 'Firebase báo lỗi: ' + m;
+    throw new TFError('FB', vi);
+  }
+  return j;
+}
+const fsBase = cfg => `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/`;
+async function fsReq(cfg, tok, method, path, body){
+  let r;
+  try { r = await fetch(fsBase(cfg) + path, {method, headers:Object.assign({Authorization:'Bearer ' + tok}, body ? {'Content-Type':'application/json'} : {}), body:body ? JSON.stringify(body) : undefined}); }
+  catch { throw new TFError('NET', 'Không có kết nối mạng'); }
+  if (r.status === 404 && method === 'GET') return null;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (j.error && j.error.message) || String(r.status);
+    throw new TFError('FS', r.status === 403 ? 'Firestore từ chối — hãy dán đúng “Quy tắc Firestore” trong phần hướng dẫn.' : /database .* does not exist|NOT_FOUND/i.test(m) ? 'Chưa tạo Firestore Database trong Firebase.' : 'Firestore báo lỗi: ' + m);
+  }
+  return j;
+}
+const fv = v => typeof v === 'number' ? {integerValue:String(v)} : {stringValue:String(v)};
+const unf = f => !f ? undefined : 'stringValue' in f ? f.stringValue : 'integerValue' in f ? +f.integerValue : 'mapValue' in f ? Object.fromEntries(Object.entries(f.mapValue.fields || {}).map(([k, v]) => [k, unf(v)])) : undefined;
+const fromDoc = d => d && d.fields ? Object.fromEntries(Object.entries(d.fields).map(([k, v]) => [k, unf(v)])) : null;
+
+/* Giải mã phần khoá mà trang xác minh đã mã hoá cho thiết bị này (ECDH P-256 → SHA-256 → AES-GCM) */
+async function openBox(box, priv){
+  const peer = await crypto.subtle.importKey('raw', fromB64(box.epk), {name:'ECDH', namedCurve:'P-256'}, false, []);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH', public:peer}, priv, 256));
+  const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', concatBytes(bits, enc.encode('ketmk-box-v1'))), {name:'AES-GCM'}, false, ['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(box.iv)}, k, fromB64(box.ct)));
+}
+
+/* Gửi yêu cầu phê duyệt và chờ. mode: 'enroll' (bật) | 'unlock' (thiết bị mới / hết 30 ngày) */
+async function tfRequest(cfg, email, mode, onStatus, signal){
+  email = email.trim().toLowerCase();
+  const kp = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, false, ['deriveBits']);
+  const pub = toB64(await crypto.subtle.exportKey('raw', kp.publicKey));
+  onStatus('Đang kết nối Firebase…');
+  const a = await idt(cfg, 'accounts:signUp', {returnSecureToken:true});
+  const rid = uid() + uid();
+  const device = NATIVE ? 'Ứng dụng Android' : ((navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\//) || [, 'Trình duyệt'])[1].replace('Edg', 'Edge') + (/Windows/.test(navigator.userAgent) ? ' trên Windows' : /Mac OS/.test(navigator.userAgent) ? ' trên Mac' : /Android/.test(navigator.userAgent) ? ' trên Android' : /iPhone|iPad/.test(navigator.userAgent) ? ' trên iPhone/iPad' : ''));
+  const fields = {owner:a.localId, pub, status:'pending', mode, email, created:Date.now(), device};
+  const cleanup = () => { fsReq(cfg, a.idToken, 'DELETE', 'requests/' + rid).catch(() => {}); idt(cfg, 'accounts:delete', {idToken:a.idToken}).catch(() => {}); };
+  try {
+    await fsReq(cfg, a.idToken, 'POST', 'requests?documentId=' + rid, {fields:Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fv(v)]))});
+    const c = btoa(JSON.stringify(cfg)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const url = `${TF_PAGE}?rid=${rid}&m=${mode}&e=${encodeURIComponent(email)}&c=${c}`;
+    onStatus('Đang gửi email…');
+    await idt(cfg, 'accounts:sendOobCode', {requestType:'EMAIL_SIGNIN', email, continueUrl:url, canHandleCodeInApp:true});
+    onStatus('sent');
+    const t0 = Date.now();
+    while (true) {
+      if (signal.aborted) throw new TFError('CANCELED', 'Đã huỷ');
+      if (Date.now() - t0 > 20 * 60000) throw new TFError('TIMEOUT', 'Hết thời gian chờ phê duyệt (20 phút). Hãy gửi lại.');
+      await new Promise(r => setTimeout(r, 2500));
+      if (signal.aborted) throw new TFError('CANCELED', 'Đã huỷ');
+      const d = fromDoc(await fsReq(cfg, a.idToken, 'GET', 'requests/' + rid).catch(e => { if (e.code === 'NET') return {}; throw e; }));
+      if (!d || !d.status || d.status === 'pending') continue;
+      if (d.status === 'rejected') throw new TFError('REJECTED', 'Yêu cầu đã bị từ chối trên trang xác minh.');
+      if (d.status !== 'approved' || !d.box || !d.uid) throw new TFError('BAD', 'Phản hồi phê duyệt không hợp lệ');
+      let share; try { share = await openBox(d.box, kp.privateKey); } catch { throw new TFError('BAD', 'Không giải mã được phần khoá nhận về'); }
+      if (share.length !== 32) throw new TFError('BAD', 'Phần khoá nhận về không hợp lệ');
+      return {share, uid:d.uid, phone:d.phone || ''};
+    }
+  } finally { cleanup(); }
+}
+
+/* Hộp thoại chờ phê duyệt */
+function approveDialog(mode, info){
+  return new Promise((resolve, reject) => {
+    const d = $('#dlg-2fa'), st = $('#tf-status'), rec = $('#tf-rec-wrap');
+    let ctrl = null, done = false;
+    const fin = (err, val) => { if (done) return; done = true; ctrl?.abort(); d.close(); err ? reject(err) : resolve(val); };
+    $('#tf-title').textContent = mode === 'enroll' ? 'Bật xác minh 2 lớp' : 'Xác minh 2 lớp';
+    $('#tf-intro').innerHTML = mode === 'enroll'
+      ? `Đã gửi email tới <b>${esc(info.email)}</b>. Mở email (trên điện thoại hoặc máy tính đều được), bấm link đăng nhập, rồi <b>nhập số điện thoại chính chủ và mã SMS</b> trên trang mở ra. Xong bấm <b>Phê duyệt</b>.`
+      : `Thiết bị này cần phê duyệt (thiết bị mới hoặc đã quá ${TRUST_DAYS} ngày). Đã gửi email tới <b>${esc(maskEmail(info.email))}</b>: bấm link trong email, nhập <b>mã SMS gửi tới ${esc(info.phone || 'số điện thoại đã đăng ký')}</b>, rồi bấm <b>Phê duyệt</b>.`;
+    rec.hidden = mode === 'enroll'; $('#tf-rec').value = '';
+    const run = async () => {
+      ctrl?.abort(); ctrl = new AbortController();
+      st.className = 'tf-status'; st.innerHTML = '<span class="spin"></span> Đang gửi…';
+      try {
+        const r = await tfRequest(info.fb, info.email, mode, s => {
+          st.innerHTML = s === 'sent' ? `${ic('mail', 16)} Đã gửi email — đang chờ anh/chị phê duyệt… <span class="spin"></span>` : `<span class="spin"></span> ${esc(s)}`;
+        }, ctrl.signal);
+        if (mode === 'unlock' && r.uid !== info.uid) throw new TFError('BAD', 'Phê duyệt đến từ tài khoản khác với tài khoản đã đăng ký cho két này.');
+        fin(null, r);
+      } catch (e) {
+        if (e.code === 'CANCELED' || done) return;
+        st.className = 'tf-status err'; st.textContent = e.message || 'Lỗi xác minh';
+      }
+    };
+    $('#tf-resend').onclick = run;
+    $('#tf-cancel').onclick = () => fin(new TFError('CANCELED', 'Đã huỷ xác minh'));
+    d.oncancel = e => { e.preventDefault(); fin(new TFError('CANCELED', 'Đã huỷ xác minh')); };
+    $('#tf-rec-btn').onclick = () => {
+      const share = parseRecovery($('#tf-rec').value);
+      if (!share) { st.className = 'tf-status err'; st.textContent = 'Mã khôi phục không đúng định dạng (52 ký tự).'; return; }
+      fin(null, {share, uid:info.uid, phone:info.phone, recovery:true});
+    };
+    whileAway(new Promise(r => { const t = setInterval(() => { if (done) { clearInterval(t); r(); } }, 500); }));   // không tự khoá khi rời app để mở email
+    d.showModal(); run();
+  });
+}
+
+/* Lấy phần khoá thứ hai cho két có bật xác minh 2 lớp */
+async function getShare(mfa){
+  if (!mfa || !mfa.uid || !mfa.fb) throw new TFError('BAD', 'Thông tin xác minh 2 lớp của két bị hỏng');
+  if (TF.cache && TF.cache.uid === mfa.uid) return TF.cache.share;
+  const t = await trustFor(mfa); if (t) return fromB64(t.s);
+  const r = await approveDialog('unlock', mfa);
+  TF.cache = {uid:mfa.uid, share:r.share, fresh:true, recovery:!!r.recovery};
+  return r.share;
+}
+/* sau khi mở két thành công bằng phần khoá vừa được phê duyệt → tin cậy thiết bị này 30 ngày */
+async function confirmShare(mfa){
+  if (mfa && TF.cache && TF.cache.uid === mfa.uid && TF.cache.fresh) await writeTrust(mfa.uid, TF.cache.share);
+  TF.cache = null;
+}
+const shareFor = blob => blob && blob.mfa && S.mfa && S.share && blob.mfa.uid === S.mfa.uid ? S.share : null;
+
+/* ---------- Cài đặt ---------- */
+async function renderTF(){
+  const box = $('#tf-body'); if (!box || !S.vault) return;
+  if (S.mfa) {
+    const t = await trustFor(S.mfa);
+    box.innerHTML = `<div class="sync-status"><span style="color:var(--ok)">${ic('shield', 20)}</span><div style="flex:1;min-width:0"><b>Đang bật</b>
+      <div class="hint" style="font-size:12.5px">Email ${esc(maskEmail(S.mfa.email))} · SMS ${esc(S.mfa.phone || '—')}<br>${t ? 'Thiết bị này được tin cậy đến ' + new Date(t.exp).toLocaleDateString('vi-VN') : 'Thiết bị này chưa được tin cậy'}</div></div></div>
+      <div class="btn-row"><button type="button" class="btn" id="tf-showrec">${ic('key', 15)} Xem mã khôi phục</button><button type="button" class="btn" id="tf-untrust">${ic('x', 15)} Thôi tin cậy thiết bị này</button><button type="button" class="btn" id="tf-off" style="color:var(--danger)">Tắt xác minh 2 lớp</button></div>`;
+    $('#tf-showrec').onclick = async () => { if (await askMaster('Xem mã khôi phục')) showRecovery(S.share, false); };
+    $('#tf-untrust').onclick = async () => { await clearTrust(); toast('Lần mở khoá sau trên thiết bị này sẽ cần phê duyệt qua email + SMS'); renderTF(); };
+    $('#tf-off').onclick = disableTF;
+  } else {
+    const cfgTxt = localStorage.getItem(FBCFG) || '';
+    box.innerHTML = `<p class="hint">Khi mở két trên <b>thiết bị mới</b> hoặc sau <b>${TRUST_DAYS} ngày</b>, ngoài mật khẩu chính cần bấm link phê duyệt trong <b>email</b> và nhập <b>mã SMS</b> gửi tới số điện thoại chính chủ. Người biết mật khẩu chính nhưng không có email + điện thoại của anh/chị sẽ không mở được két.</p>
+      <div class="field"><label for="tf-email">Email nhận phê duyệt</label><input type="email" id="tf-email" placeholder="email@gmail.com" value="${esc(S.vault.settings.sync.email || '')}" autocomplete="off"></div>
+      <div class="field"><label for="tf-cfg">Cấu hình Firebase (dán đoạn <code>firebaseConfig</code>)</label><textarea id="tf-cfg" rows="4" spellcheck="false" placeholder='const firebaseConfig = { apiKey: "AIza…", authDomain: "…firebaseapp.com", projectId: "…", appId: "…" };'>${esc(cfgTxt)}</textarea></div>
+      <button type="button" class="btn primary" id="tf-on">${ic('shield', 15)} Bật xác minh 2 lớp</button>
+      <details style="margin-top:12px"><summary class="hint" style="cursor:pointer;font-size:13px">Hướng dẫn cài đặt Firebase (làm một lần)</summary><div style="margin-top:10px">${tfGuide()}</div></details>`;
+    $('#tf-cfg').onchange = e => localStorage.setItem(FBCFG, e.target.value);
+    $('#tf-on').onclick = enableTF;
+    box.querySelectorAll('[data-copyrules]').forEach(b => b.onclick = () => copyText(TF_RULES, 'quy tắc'));
+  }
+}
+const TF_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function twoFactor() {
+      return request.auth != null && request.auth.token.firebase.sign_in_second_factor == 'phone';
+    }
+    match /shares/{uid} {
+      allow read, write: if twoFactor() && request.auth.uid == uid;
+    }
+    match /requests/{rid} {
+      allow create: if request.auth != null
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['owner', 'pub', 'status', 'mode', 'email', 'created', 'device']);
+      allow get: if request.auth != null && (resource.data.owner == request.auth.uid
+        || (twoFactor() && resource.data.email == request.auth.token.email));
+      allow update: if twoFactor()
+        && resource.data.status == 'pending'
+        && resource.data.email == request.auth.token.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'box', 'uid', 'phone'])
+        && (request.resource.data.status == 'rejected'
+          || (request.resource.data.status == 'approved' && request.resource.data.uid == request.auth.uid));
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+    }
+  }
+}`;
+function tfGuide(){
+  return `<ol class="hint" style="font-size:12.5px;padding-left:18px;margin:0 0 10px">
+    <li>Vào <b>console.firebase.google.com</b> → <b>Add project</b> → chọn dự án Google Cloud đang dùng cho Két Mật Khẩu (hoặc tạo mới).</li>
+    <li>Nâng lên gói <b>Blaze</b> (trả theo mức dùng — bắt buộc để gửi SMS; mỗi SMS về Việt Nam tính phí theo bảng giá Firebase).</li>
+    <li><b>Authentication → Settings → Upgrade to Identity Platform</b>. Sau đó <b>SMS Multi-factor Authentication → Enable</b>, và ở <b>SMS region policy</b> cho phép Việt Nam.</li>
+    <li><b>Authentication → Sign-in method</b>: bật <b>Email/Password</b> kèm <b>Email link (passwordless sign-in)</b>, bật <b>Phone</b>, bật <b>Anonymous</b>.</li>
+    <li><b>Authentication → Settings → Authorized domains</b>: thêm <code>btdocong-ai.github.io</code>.</li>
+    <li><b>Firestore Database → Create database</b> (chế độ production) → tab <b>Rules</b> → dán quy tắc bên dưới → <b>Publish</b>.</li>
+    <li><b>Project settings → Your apps → Web (&lt;/&gt;)</b> → đăng ký app → sao chép đoạn <code>firebaseConfig</code> dán vào ô ở trên.</li>
+  </ol><button type="button" class="btn sm" data-copyrules>${ic('copy', 14)} Sao chép quy tắc Firestore</button>
+  <pre class="tf-rules">${esc(TF_RULES)}</pre>`;
+}
+async function askMaster(title){
+  const pw = await ask({title, msg:'Nhập mật khẩu chính để xác nhận.', ok:'Xác nhận', input:true, placeholder:'Mật khẩu chính'});
+  if (pw == null) return null;
+  try { await unseal(stored(), pw, S.share); return pw; } catch { toast('Mật khẩu chính không đúng', 'alert'); return null; }
+}
+function showRecovery(share, first){
+  return new Promise(res => {
+    const d = $('#dlg-rec'); $('#rec-code').textContent = recoveryCode(share);
+    $('#rec-first').hidden = !first; $('#rec-ok').disabled = first; $('#rec-chk').checked = false;
+    $('#rec-chk').onchange = e => { $('#rec-ok').disabled = !e.target.checked; };
+    $('#rec-copy').onclick = () => copyText(recoveryCode(share), 'mã khôi phục');
+    $('#rec-ok').onclick = () => { d.close(); res(); };
+    d.oncancel = e => { if (first) e.preventDefault(); };
+    d.onclose = () => res();
+    d.showModal();
+  });
+}
+async function rekey(pw, share, mfa){
+  S.oldKeys.push({salt:toB64(S.salt), iter:S.iter, key:S.key});
+  if (S.vault.settings.sync.on) S.vault.settings.sync.pushKey = true;
+  S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(pw, S.salt, S.iter, share);
+  S.mfa = mfa; S.share = share;
+  await save();
+  if (Bio.enrolled) await bioEnable('Xác nhận vân tay để dùng với khoá mới của két');
+}
+async function enableTF(){
+  const fb = parseFbConfig($('#tf-cfg').value), email = $('#tf-email').value.trim().toLowerCase();
+  if (!fb) return toast('Cấu hình Firebase chưa đúng — dán nguyên đoạn firebaseConfig (có apiKey, authDomain, projectId)', 'alert');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Email chưa hợp lệ', 'alert');
+  localStorage.setItem(FBCFG, $('#tf-cfg').value);
+  const pw = await askMaster('Bật xác minh 2 lớp'); if (!pw) return;
+  let r; try { r = await approveDialog('enroll', {fb, email}); } catch (e) { if (e.code !== 'CANCELED') toast(e.message, 'alert'); return; }
+  await showRecovery(r.share, true);
+  await rekey(pw, r.share, {v:1, uid:r.uid, email, phone:r.phone, fb});
+  await writeTrust(r.uid, r.share);
+  renderTF(); toast('Đã bật xác minh 2 lớp', 'shield');
+}
+async function disableTF(){
+  if (!(await ask({title:'Tắt xác minh 2 lớp?', msg:'Két sẽ chỉ còn được bảo vệ bằng mật khẩu chính. Các thiết bị khác sẽ được hỏi mật khẩu chính ở lần đồng bộ tiếp theo.', ok:'Tắt', danger:true}))) return;
+  const pw = await askMaster('Tắt xác minh 2 lớp'); if (!pw) return;
+  await rekey(pw, null, null); await clearTrust();
+  renderTF(); toast('Đã tắt xác minh 2 lớp');
+}
+
+/* =========================================================
    GHI CHÚ BẢO MẬT
    Ghi chú nằm trong cùng két (mã hoá + đồng bộ như mật khẩu).
    Mỗi ghi chú gồm các thẻ: văn bản, hình ảnh, tập tin, việc cần làm.
@@ -1833,7 +2180,7 @@ $('#bio-toggle').onclick = async () => {
 const NB_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#64748b'];
 const CARD_TYPES = {text:{name:'Văn bản', icon:'text', key:'N'}, image:{name:'Hình ảnh', icon:'image', key:'P'}, file:{name:'Tập tin', icon:'file', key:'F'}, check:{name:'Việc cần làm', icon:'checklist', key:'C'}};
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.3.2';
+const APP_VERSION = '1.4.0';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);

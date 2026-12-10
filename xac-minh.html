@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.google.com https://www.gstatic.com https://apis.google.com; frame-src https://www.google.com https://recaptcha.google.com https://*.firebaseapp.com https://*.web.app; connect-src https://*.googleapis.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src data: https://www.gstatic.com; base-uri 'none'; form-action 'none'">
+<title>Xác minh 2 lớp — Két Mật Khẩu</title>
+<style>
+:root{--bg:#f4f5fa;--panel:#fff;--panel2:#f8f9fc;--border:#e6e8f0;--text:#141827;--muted:#6b7285;--accent:#4f46e5;--danger:#dc2626;--ok:#059669;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d16;--panel:#121624;--panel2:#0e121d;--border:#222839;--text:#e7e9f2;--muted:#9097ab;--accent:#818cf8;--danger:#f87171;--ok:#34d399;--warn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.card{width:min(440px,100%);background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:28px 24px;box-shadow:0 20px 50px rgba(15,23,42,.08)}
+.logo{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff}
+h1{font-size:20px;text-align:center;margin:0 0 4px}
+.sub{text-align:center;color:var(--muted);margin:0 0 20px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;font-size:16px;margin-bottom:12px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+input.code{letter-spacing:.4em;text-align:center;font-size:22px;font-family:ui-monospace,Consolas,monospace}
+button{width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:600 15px system-ui,sans-serif;cursor:pointer;margin-top:4px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.6;cursor:default}
+.row{display:flex;gap:10px}.row button{flex:1}
+.box{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.box b{display:block}
+.err{color:var(--danger);font-size:14px;min-height:20px;margin:6px 0}
+.warn{color:var(--warn);font-size:13px;margin:0 0 14px}
+.ok{color:var(--ok);font-weight:700;text-align:center;font-size:17px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+.muted{color:var(--muted);font-size:13px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">🔐</div>
+  <h1>Xác minh 2 lớp</h1>
+  <p class="sub">Két Mật Khẩu</p>
+  <div id="step"><p style="text-align:center"><span class="spin"></span> Đang tải…</p></div>
+  <div id="recap"></div>
+  <p class="muted">Trang này không lưu gì trên trình duyệt. Mật khẩu chính không bao giờ được nhập ở đây.</p>
+</main>
+<script src="xac-minh.js"></script>
+</body>
+</html>
