@@ -272,6 +272,8 @@ dialog.dlg[open]{animation:pop .18s ease-out}
 .tgl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
 .tgl:last-of-type{border-bottom:0}
 .tgl span{flex:1}
+.tgl span small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.tgl .btn{flex:none}
 .tgl input{position:absolute;opacity:0;pointer-events:none}
 .tgl i{width:42px;height:24px;border-radius:99px;background:var(--border);position:relative;flex:none;transition:background .15s}
 .tgl i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
@@ -479,12 +481,13 @@ dialog.dlg[open]{animation:pop .18s ease-out}
       <div class="sect">
         <h4>Bảo mật phiên</h4>
         <div class="row2">
-          <div class="field"><label for="st-lock">Tự khoá sau khi không dùng</label>
-            <select id="st-lock"><option value="-1">Tức thì</option><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="0">Không tự khoá</option></select></div>
+          <div class="field"><label for="st-lock">Tự khoá khi không thao tác</label>
+            <select id="st-lock"><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="0">Không tự khoá</option></select></div>
           <div class="field"><label for="st-clip">Tự xoá bộ nhớ tạm sau</label>
             <select id="st-clip"><option value="15">15 giây</option><option value="30">30 giây</option><option value="60">60 giây</option><option value="0">Không xoá</option></select></div>
         </div>
-        <div class="hint" id="st-lock-hint" style="font-size:12px;margin:-4px 0 0"></div>
+        <div class="tgls" id="lock-opts"></div>
+        <div class="hint" id="st-lock-hint" style="font-size:12px;margin:8px 0 0"></div>
       </div>
       <div class="sect">
         <h4>Đổi mật khẩu chính</h4>
@@ -690,14 +693,19 @@ const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' &&
 const S = {oldKeys:[], key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sort:'name', nsort:'updated', sel:null, reveal:false, cardSel:new Set(), lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
 const NOTE_DEFAULTS = {showTime:true, checkBottom:true, linkPhones:true, linkUrls:true, linkPreview:true, spell:true};
 const TRASH_DAYS = 30;
-const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{autoLock:-1, lockV:2, clipClear:30, sync:{on:false}, notes:Object.assign({}, NOTE_DEFAULTS)}});
+const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{lock:{leave:true, screen:true, idle:5, at:0}, clipClear:30, sync:{on:false}, notes:Object.assign({}, NOTE_DEFAULTS)}});
 function normalizeVault(){
   const d = defaultVault(), v = S.vault;
   for (const c of ['entries', 'notes', 'notebooks']) v[c] = Array.isArray(v[c]) ? v[c] : [];
   v.deleted = v.deleted || {};
-  const had = v.settings && v.settings.lockV;
-  v.settings = Object.assign(d.settings, v.settings || {});
-  if (!had) { v.settings.autoLock = -1; v.settings.lockV = 2; }   // 1.3.1: mặc định khoá tức thì khi rời ứng dụng
+  const old = v.settings || {};
+  v.settings = Object.assign(d.settings, old);
+  if (!old.lock) {   // chuyển từ cài đặt cũ (autoLock) sang các tuỳ chọn khoá mới
+    const a = old.autoLock;
+    v.settings.lock = {leave:true, screen:true, idle:typeof a === 'number' && a >= 0 ? a : 5, at:0};
+  }
+  v.settings.lock = Object.assign({leave:true, screen:true, idle:5, at:0}, v.settings.lock);
+  delete v.settings.autoLock; delete v.settings.lockV;
   v.settings.notes = Object.assign({}, NOTE_DEFAULTS, v.settings.notes || {});
 }
 const liveEntries = () => S.vault.entries.filter(e => !e.trashed);
@@ -1009,6 +1017,7 @@ function enterApp(){
   $('#lock').hidden = true; $('#app').hidden = false;
   S.lastAct = Date.now(); S.view = 'pw'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';
   if (purgeOldTrash()) save();
+  if (!NATIVE && S.vault.settings.lock.screen) screenWatch(false);
   render(); renderSyncUI();
   if (S.vault.settings.sync.on) loadWebToken().then(() => { storeWebToken(); syncNow(false); });
 }
@@ -1288,17 +1297,34 @@ $('#bk-export').innerHTML = ic('down', 16) + ' Xuất bản sao lưu';
 $('#bk-import').innerHTML = ic('up', 16) + ' Khôi phục từ bản sao lưu';
 $('#csv-import').innerHTML = ic('file', 16) + ' Nhập CSV từ trình duyệt';
 function openSettings(focusSync){
-  $('#st-lock').value = String(S.vault.settings.autoLock); lockHint(); $('#st-clip').value = String(S.vault.settings.clipClear);
+  renderLockOpts(); $('#st-clip').value = String(S.vault.settings.clipClear);
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
   renderSyncUI(); renderSyncSetup(); renderNoteSettings(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
   $('#dlg-settings').showModal();
 }
-function lockHint(){
-  const m = +$('#st-lock').value;
-  $('#st-lock-hint').textContent = m === -1 ? (NATIVE ? 'Khoá ngay khi thoát ra màn hình chính, chuyển ứng dụng hoặc tắt màn hình.' : 'Khoá ngay khi chuyển sang tab khác, thu nhỏ trình duyệt hoặc khoá màn hình máy tính.') + ' Để yên 5 phút cũng tự khoá.'
-    : m > 0 ? `Khoá khi không dùng ${m} phút (kể cả lúc đang ở ứng dụng/tab khác).` : 'Chỉ khoá khi bấm “Khoá ngay”. Không khuyến khích.';
+const LOCK_OPTS = [
+  ['leave', 'Khoá khi rời ứng dụng', 'Điện thoại: về màn hình chính hoặc chuyển sang ứng dụng khác. Web: chuyển sang tab khác, thu nhỏ trình duyệt hoặc chuyển ứng dụng.'],
+  ['screen', 'Khoá khi tắt hoặc khoá màn hình', 'Điện thoại: tắt màn hình (nút nguồn). Máy tính: khoá màn hình (Windows + L, gập máy).'],
+];
+async function renderLockOpts(){
+  const L = S.vault.settings.lock;
+  $('#st-lock').value = String(L.idle);
+  const scr = L.screen && !NATIVE ? await screenWatch(false) : '';
+  $('#lock-opts').innerHTML = LOCK_OPTS.map(([k, t, sub]) => `<label class="tgl"><span>${t}<small>${sub}${k === 'screen' && scr === 'need' ? ' <b style="color:var(--warn)">Trình duyệt này cần được cho phép phát hiện khoá màn hình.</b>' : ''}${k === 'screen' && scr === 'unsupported' ? ' Trình duyệt này không báo khoá màn hình — vẫn khoá được nếu bật “Khoá khi rời ứng dụng” (nên dùng Chrome hoặc Edge).' : ''}</small></span>${k === 'screen' && scr === 'need' ? '<button type="button" class="btn sm" id="scr-allow">Cho phép</button>' : ''}<input type="checkbox" data-lk="${k}" ${L[k] ? 'checked' : ''}><i></i></label>`).join('');
+  $('#st-lock-hint').textContent = (L.idle > 0 ? `Ngoài ra, để yên ${L.idle} phút cũng tự khoá.` : 'Không tự khoá khi để yên — không khuyến khích.') + ' Các tuỳ chọn khoá được đồng bộ và áp dụng cho mọi thiết bị (điện thoại, web).';
+  const b = $('#scr-allow'); if (b) b.onclick = async ev => { ev.preventDefault(); const r = await screenWatch(true); toast(r === 'on' ? 'Đã bật phát hiện khoá màn hình' : 'Trình duyệt chưa cho phép phát hiện khoá màn hình', r === 'on' ? 'check' : 'alert'); renderLockOpts(); };
 }
-$('#st-lock').onchange = async e => { S.vault.settings.autoLock = +e.target.value; lockHint(); await save({sync:false}); toast('Đã lưu cài đặt'); };
+async function setLockOpt(k, v){
+  const L = S.vault.settings.lock; L[k] = v; L.at = Date.now();
+  await save(); renderLockOpts(); toast('Đã lưu — áp dụng cho mọi thiết bị đã đồng bộ');
+}
+$('#st-lock').onchange = e => setLockOpt('idle', +e.target.value);
+$('#lock-opts').addEventListener('change', async e => {
+  const k = e.target.dataset.lk; if (!k || !S.vault) return;
+  const on = e.target.checked;
+  if (k === 'screen' && on && !NATIVE) await screenWatch(true);   // xin quyền ngay lúc bấm (cần thao tác của người dùng)
+  setLockOpt(k, on);
+});
 $('#st-clip').onchange = async e => { S.vault.settings.clipClear = +e.target.value; await save(); toast('Đã lưu cài đặt'); };
 
 $('#cp-btn').onclick = async () => {
@@ -1514,6 +1540,8 @@ function mergeVaults(local, remote){
   const cutoff = Date.now() - 400 * 864e5;
   for (const k of Object.keys(deleted)) if (deleted[k] < cutoff) delete deleted[k];
   const out = Object.assign({}, local, {deleted});
+  const rl = remote.settings && remote.settings.lock, ll = local.settings && local.settings.lock;
+  if (rl && (!ll || (rl.at || 0) > (ll.at || 0))) out.settings = Object.assign({}, local.settings, {lock:Object.assign({}, rl)});
   for (const coll of COLLS) {
     const map = new Map();
     for (const e of [...(remote[coll] || []), ...(local[coll] || [])]) {
@@ -1529,7 +1557,7 @@ const COLLS = ['entries', 'notes', 'notebooks'];
 const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
   : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
   : JSON.stringify(v ?? null);
-const canon = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort()]);
+const canon = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort(), stable(v.settings?.lock || null)]);
 
 async function syncNow(interactive){
   if (!S.vault || !S.vault.settings.sync.on) return;
@@ -1805,7 +1833,7 @@ $('#bio-toggle').onclick = async () => {
 const NB_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#64748b'];
 const CARD_TYPES = {text:{name:'Văn bản', icon:'text', key:'N'}, image:{name:'Hình ảnh', icon:'image', key:'P'}, file:{name:'Tập tin', icon:'file', key:'F'}, check:{name:'Việc cần làm', icon:'checklist', key:'C'}};
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -2609,25 +2637,44 @@ document.addEventListener('keydown', e => {
 ['mousemove','keydown','mousedown','touchstart','scroll','wheel'].forEach(ev => addEventListener(ev, () => S.lastAct = Date.now(), {passive:true, capture:true}));
 function checkAutoLock(){
   if (!S.vault) return;
-  const m = S.vault.settings.autoLock, mins = m === -1 ? 5 : m;
+  const mins = S.vault.settings.lock.idle;
   if (mins > 0 && Date.now() - S.lastAct > mins * 60000) { lock(); toast('Đã tự khoá do không hoạt động', 'lock'); }
 }
 setInterval(checkAutoLock, 5000);
 
-/* Khoá khi rời ứng dụng:
-   - Android: về màn hình chính, chuyển ứng dụng, tắt màn hình (sự kiện appStateChange của Capacitor)
-   - Web: chuyển tab, thu nhỏ cửa sổ, khoá màn hình máy tính (visibilitychange)
+/* Khoá khi rời ứng dụng / tắt màn hình (tuỳ chọn trong Cài đặt, đồng bộ cho mọi thiết bị):
+   - Android: plugin báo "appHidden" kèm screenOff (tắt màn hình) hay không (về màn hình chính, chuyển ứng dụng)
+   - Web: visibilitychange (chuyển tab, thu nhỏ, chuyển ứng dụng) + IdleDetector (khoá màn hình máy tính)
    Bỏ qua khi chính ứng dụng mở màn hình khác: chọn ảnh/tệp, lưu tệp, đăng nhập Google, vân tay. */
 document.addEventListener('click', e => { if (e.target instanceof HTMLInputElement && e.target.type === 'file') Away.expect = Date.now(); }, true);
 document.addEventListener('change', e => { if (e.target instanceof HTMLInputElement && e.target.type === 'file') Away.expect = 0; }, true);
 document.addEventListener('cancel', e => { if (e.target instanceof HTMLInputElement && e.target.type === 'file') Away.expect = 0; }, true);
 addEventListener('focus', () => { if (!Away.gone) Away.expect = 0; });
-function appLeft(){
+function appLeft(screenOff = false){
   if (Away.gone) return;
   Away.gone = true;
   if (!S.vault) return;
   if (Away.pending > 0 || Date.now() - Away.expect < 10 * 60000) return;
-  if (S.vault.settings.autoLock === -1) lock();
+  const L = S.vault.settings.lock;
+  if (screenOff ? L.screen : L.leave) lock();
+}
+/* máy tính: phát hiện khoá màn hình (Chrome / Edge, cần người dùng cho phép một lần) */
+let idleDet = null;
+async function screenWatch(ask){
+  if (NATIVE) return 'on';
+  if (!('IdleDetector' in window)) return 'unsupported';
+  try {
+    if (ask) { if (await IdleDetector.requestPermission() !== 'granted') return 'need'; }
+    else if ((await navigator.permissions.query({name:'idle-detection'})).state !== 'granted') return 'need';
+    if (!idleDet) {
+      const d = new IdleDetector();
+      d.addEventListener('change', () => {
+        if (d.screenState === 'locked' && S.vault?.settings.lock.screen && !Away.pending) lock();
+      });
+      await d.start({threshold:60000}); idleDet = d;
+    }
+    return 'on';
+  } catch { return 'need'; }
 }
 function appBack(){
   if (!Away.gone) return;
@@ -2639,7 +2686,16 @@ function appBack(){
 document.addEventListener('visibilitychange', () => document.hidden ? appLeft() : appBack());
 addEventListener('pagehide', appLeft);
 addEventListener('pageshow', e => { if (e.persisted) appBack(); });
-if (NATIVE) window.Capacitor.nativeCallback('App', 'addListener', {eventName:'appStateChange'}, r => { if (r && typeof r.isActive === 'boolean') r.isActive ? appBack() : appLeft(); });
+if (NATIVE) {
+  let hideTimer = null;
+  window.Capacitor.nativeCallback('KetNative', 'addListener', {eventName:'appHidden'}, r => { clearTimeout(hideTimer); appLeft(!!(r && r.screenOff)); });
+  window.Capacitor.nativeCallback('App', 'addListener', {eventName:'appStateChange'}, r => {
+    if (!r || typeof r.isActive !== 'boolean') return;
+    clearTimeout(hideTimer);
+    if (r.isActive) appBack();
+    else hideTimer = setTimeout(() => appLeft(false), 1500);   // dự phòng nếu không nhận được appHidden
+  });
+}
 
 /* Nhận thay đổi từ máy khác gần như tức thì: kiểm tra Google Drive mỗi 15 giây khi đang mở két
    (chỉ hỏi ngày sửa của file; chỉ tải về khi có thay đổi). */
