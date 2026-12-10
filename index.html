@@ -204,6 +204,88 @@ dialog.dlg[open]{animation:pop .18s ease-out}
 .sync-status{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);margin-bottom:12px}
 .hint{color:var(--muted)}
 
+/* ---------- ghi chú ---------- */
+.list-acts{display:flex;gap:2px}
+.list-acts:empty{display:none}
+.nav .nav-add{color:var(--muted);font-size:13px}
+.nav .nav-add .ic{margin:0 3px}
+.item .nmeta{display:flex;gap:6px;align-items:center;margin-top:3px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.nb-chip{padding:0 7px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-weight:600}
+.nb-badge{display:inline-flex;align-items:center;gap:2px}
+.note-head{margin-bottom:6px}
+.note-title{flex:1;min-width:0;font-size:22px;font-weight:700;border:0;background:transparent;padding:6px 0;color:var(--text);outline:none;box-shadow:none}
+.note-title:focus{box-shadow:none;border:0}
+.note-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px}
+.note-meta .hint{display:inline-flex;align-items:center;gap:5px}
+.nb-select{display:inline-flex;align-items:center;gap:6px;background:var(--hover);border-radius:99px;padding:2px 4px 2px 10px;color:var(--muted)}
+.nb-select select{border:0;background:transparent;padding:4px 6px;font-size:12.5px;width:auto;box-shadow:none;color:var(--text)}
+.addbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fmtbar,.selbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:2px;flex-wrap:wrap;padding:6px;margin-bottom:12px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.fmtbar[hidden],.selbar[hidden]{display:none}
+.fmtbar button{min-width:34px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:15px}
+.fmtbar button:hover{background:var(--hover)}
+.fmtbar .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.selbar{gap:6px;font-size:13px;background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.cards{display:flex;flex-direction:column;gap:12px}
+.ngroup{display:flex;flex-direction:column;gap:8px;padding:8px;border:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.ncard{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.ncard.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ncard-bar{display:flex;align-items:center;gap:2px;padding:4px 6px;border-bottom:1px solid var(--border);background:var(--panel2);font-size:11.5px;color:var(--muted)}
+.ncard-bar .ctype{display:inline-flex;align-items:center;gap:4px;margin-left:4px}
+.cbtn{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;flex:none}
+.cbtn:hover{background:var(--hover);color:var(--text)}
+.ncard-bar .cbtn:not([data-cact="select"]){opacity:.55}
+.ncard:hover .ncard-bar .cbtn,.ncard.sel .ncard-bar .cbtn{opacity:1}
+.ncard-body{padding:12px 16px}
+.ntext{min-height:24px;line-height:1.6;word-break:break-word;outline:none;font-size:15px}
+.ntext.view{cursor:text}
+.ntext.ph{color:var(--muted)}
+.ntext.editing{min-height:60px}
+.ntext ul,.ntext ol{margin:4px 0;padding-left:24px}
+.ntext p{margin:0 0 6px}
+.lnk{color:var(--accent);text-decoration:underline;cursor:pointer;word-break:break-all}
+.lprev{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);cursor:pointer;color:var(--muted)}
+.lprev:hover{background:var(--hover)}
+.lp-fav{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;text-transform:uppercase;flex:none}
+.lp-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.lp-t b{color:var(--text);font-size:13px}
+.lp-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nchk .ci{display:flex;align-items:center;gap:8px;padding:2px 0}
+.nchk .ci input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--ok)}
+.nchk .ci-t,.ci-add input{flex:1;border:0;background:transparent;padding:6px 0;box-shadow:none;font-size:14.5px;color:var(--text)}
+.nchk .ci.done .ci-t{text-decoration:line-through;color:var(--muted)}
+.nchk .ci .cbtn{opacity:0}
+.nchk .ci:hover .cbtn,.nchk .ci-t:focus+.cbtn{opacity:1}
+.ci-add{display:flex;align-items:center;gap:8px;color:var(--muted);padding:2px 1px}
+.chk-prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.chk-prog .meter{flex:1}
+.nimg{display:block;max-width:100%;max-height:420px;margin:0 auto;border-radius:10px;cursor:zoom-in}
+.nfile{display:flex;align-items:center;gap:12px;color:var(--muted)}
+.nf-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.nf-t b{color:var(--text);word-break:break-all}
+.img-dlg{width:min(960px,calc(100vw - 24px))}
+#img-full{max-width:100%;max-height:75vh;border-radius:10px}
+.tgls{display:flex;flex-direction:column}
+.tgl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.tgl:last-of-type{border-bottom:0}
+.tgl span{flex:1}
+.tgl input{position:absolute;opacity:0;pointer-events:none}
+.tgl i{width:42px;height:24px;border-radius:99px;background:var(--border);position:relative;flex:none;transition:background .15s}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.tgl input:checked+i{background:var(--accent)}
+.tgl input:checked+i::after{transform:translateX(18px)}
+.tgl input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.keys h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.keys h4:first-child{margin-top:4px}
+.kr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.kr kbd{font:12px ui-monospace,Consolas,monospace;background:var(--hover);border:1px solid var(--border);border-radius:6px;padding:2px 7px;white-space:nowrap}
+@media (max-width:860px){
+  .ncard-bar .cbtn{opacity:1!important}
+  .nchk .ci .cbtn{opacity:.6}
+  .note-title{font-size:19px}
+  .selbar .btn.sm{padding:6px 8px}
+}
+
 /* ---------- safe areas (Android / iOS) ---------- */
 :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 .sidebar{padding-top:calc(18px + var(--sat));padding-bottom:calc(18px + var(--sab))}
@@ -288,7 +370,7 @@ dialog.dlg[open]{animation:pop .18s ease-out}
   <section class="listpane">
     <div class="list-head">
       <button class="icon-btn menu-btn" id="btn-menu" title="Menu"></button>
-      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span>
+      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span><span id="list-acts" class="list-acts"></span>
     </div>
     <div class="search"><span id="search-ic"></span><input type="search" id="q" placeholder="Tìm tên, email, website…"><kbd>Ctrl K</kbd></div>
     <div class="list-tools">
@@ -387,6 +469,10 @@ dialog.dlg[open]{animation:pop .18s ease-out}
         <button type="button" class="btn" id="bio-toggle"></button>
       </div>
       <div class="sect">
+        <h4>Ghi chú</h4>
+        <div id="note-settings" class="tgls"></div>
+      </div>
+      <div class="sect">
         <h4>Bảo mật phiên</h4>
         <div class="row2">
           <div class="field"><label for="st-lock">Tự khoá sau khi không dùng</label>
@@ -425,6 +511,39 @@ dialog.dlg[open]{animation:pop .18s ease-out}
     <footer><button type="button" class="btn primary" data-close>Xong</button></footer>
   </form>
 </dialog>
+
+<!-- ================= NOTES DIALOGS ================= -->
+<dialog id="dlg-info" class="dlg" style="width:min(460px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3 id="info-title">Thông tin</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body" id="info-body"></div>
+    <footer><button type="button" class="btn primary" data-close>Đóng</button></footer>
+  </form>
+</dialog>
+<dialog id="dlg-keys" class="dlg" style="width:min(520px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3>Phím tắt</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body keys" id="keys-body"></div>
+    <footer><button type="button" class="btn primary" data-close>Đóng</button></footer>
+  </form>
+</dialog>
+<dialog id="dlg-pick" class="dlg" style="width:min(460px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3 id="pick-title">Chọn ghi chú</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body">
+      <div class="field"><input type="search" id="pick-q" placeholder="Tìm ghi chú…" autocomplete="off"></div>
+      <ul class="list" id="pick-list" style="padding:0;max-height:50vh"></ul>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlg-img" class="dlg img-dlg">
+  <form onsubmit="return false">
+    <header><h3 id="img-title">Hình ảnh</h3><div style="display:flex;gap:4px"><button type="button" class="icon-btn" id="img-dl" title="Tải về"></button><button type="button" class="icon-btn" data-close></button></div></header>
+    <div class="dlg-body" style="text-align:center"><img id="img-full" alt=""></div>
+  </form>
+</dialog>
+<input type="file" id="pick-img" accept="image/*" hidden>
+<input type="file" id="pick-file" hidden>
 
 <!-- ================= ASK DIALOG ================= -->
 <dialog id="dlg-ask" class="dlg" style="width:min(420px,calc(100vw - 24px))">
@@ -494,6 +613,28 @@ const P = {
   cloud:'<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.3 12.5 3.5 3.5 0 0 0 6.5 19z"/>',
   finger:'<path d="M12 10a2 2 0 0 0-2 2c0 1-.1 2.5-.26 4M14 13.1c0 2.4 0 6.4-1 8.9M17.3 21c.12-.6.43-2.3.5-3M2 12a10 10 0 0 1 18-6M21.8 16c.2-2 .13-5.35 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M8.65 22c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2"/>',
   dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r=".8"/><circle cx="15.5" cy="15.5" r=".8"/><circle cx="12" cy="12" r=".8"/>',
+  note:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6M7 13h10M7 17h6"/>',
+  books:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 7h7"/>',
+  book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  text:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  checklist:'<path d="m3 6 2 2 3-3M3 13l2 2 3-3M11 6h10M11 13h10M11 19h10M4 19h1"/>',
+  ol:'<path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  ul:'<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  alL:'<path d="M3 6h18M3 12h12M3 18h15"/>',
+  alC:'<path d="M3 6h18M6 12h12M4 18h16"/>',
+  alR:'<path d="M3 6h18M9 12h12M6 18h15"/>',
+  alJ:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  kbd:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  group:'<rect x="2" y="2" width="20" height="20" rx="3" stroke-dasharray="3 3"/><rect x="6" y="6" width="7" height="5" rx="1"/><rect x="11" y="13" width="7" height="5" rx="1"/>',
+  ungroup:'<rect x="3" y="3" width="8" height="7" rx="1"/><rect x="13" y="14" width="8" height="7" rx="1"/><path d="M15 4h5v5M9 20H4v-5"/>',
+  move:'<path d="M5 12h14M13 6l6 6-6 6M5 5v14"/>',
+  square:'<rect x="4" y="4" width="16" height="16" rx="3"/>',
+  checkSq:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  chevU:'<path d="m18 15-6-6-6 6"/>',
+  chevD:'<path d="m6 9 6 6 6-6"/>',
+  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
 };
 const ic = (n, s = 18, fill = false) =>
   `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
@@ -534,19 +675,77 @@ async function unseal(blob, pw){
 const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' && typeof b.salt === 'string' && typeof b.iv === 'string' && typeof b.data === 'string' && Number.isInteger(b.iter) && b.iter >= 100000;
 
 /* ---------------- state ---------------- */
-const S = {oldKeys:[], key:null, salt:null, iter:ITER, vault:null, filter:'all', query:'', sort:'name', sel:null, reveal:false, lastAct:Date.now(), fails:0, waitUntil:0};
-const defaultVault = () => ({entries:[], deleted:{}, settings:{autoLock:5, clipClear:30, sync:{on:false}}});
+const S = {oldKeys:[], key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sort:'name', nsort:'updated', sel:null, reveal:false, cardSel:new Set(), lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
+const NOTE_DEFAULTS = {showTime:true, checkBottom:true, linkPhones:true, linkUrls:true, linkPreview:true, spell:true};
+const TRASH_DAYS = 30;
+const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{autoLock:5, clipClear:30, sync:{on:false}, notes:Object.assign({}, NOTE_DEFAULTS)}});
 function normalizeVault(){
-  const d = defaultVault();
-  S.vault.entries = Array.isArray(S.vault.entries) ? S.vault.entries : [];
-  S.vault.deleted = S.vault.deleted || {};
-  S.vault.settings = Object.assign(d.settings, S.vault.settings || {});
+  const d = defaultVault(), v = S.vault;
+  for (const c of ['entries', 'notes', 'notebooks']) v[c] = Array.isArray(v[c]) ? v[c] : [];
+  v.deleted = v.deleted || {};
+  v.settings = Object.assign(d.settings, v.settings || {});
+  v.settings.notes = Object.assign({}, NOTE_DEFAULTS, v.settings.notes || {});
 }
+const liveEntries = () => S.vault.entries.filter(e => !e.trashed);
+const liveNotes = () => S.vault.notes.filter(n => !n.trashed);
+
+/* Lưu trữ: IndexedDB (không bị giới hạn ~5 MB như localStorage — cần cho ảnh/tệp trong ghi chú).
+   Nếu trình duyệt không cho dùng IndexedDB thì tự quay về localStorage. */
+const DB = {
+  db:null,
+  async open(){
+    if (this.db !== null) return this.db;
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('ketmk', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+    } catch { this.db = false; }
+    return this.db;
+  },
+  async get(k){
+    const db = await this.open();
+    if (!db) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+    return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result ?? null); r.onerror = () => rej(r.error); });
+  },
+  async set(k, v){
+    const db = await this.open();
+    if (!db) return localStorage.setItem(k, JSON.stringify(v));
+    return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Bộ nhớ đầy')); });
+  },
+  async del(k){
+    localStorage.removeItem(k);
+    const db = await this.open(); if (!db) return;
+    return new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => res(); });
+  },
+};
+let BLOB = null;
+const stored = () => BLOB;
+const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ketmk') : null;
+async function writeBlob(b){ BLOB = b; await DB.set(STORE, b); chan?.postMessage('changed'); }
+async function removeBlob(){ BLOB = null; await DB.del(STORE); chan?.postMessage('changed'); }
+async function loadBlob(){
+  let b = await DB.get(STORE).catch(() => null);
+  if (!validBlob(b)) {   // chuyển dữ liệu cũ từ localStorage (bản 1.2 trở về trước)
+    try { b = JSON.parse(localStorage.getItem(STORE)); } catch { b = null; }
+    if (validBlob(b) && DB.db) { await DB.set(STORE, b); localStorage.removeItem(STORE); }
+  }
+  BLOB = validBlob(b) ? b : null;
+}
+let saveChain = Promise.resolve();
 async function save(opts = {}){
-  localStorage.setItem(STORE, JSON.stringify(await seal(S.key, S.salt, S.iter, S.vault)));
+  clearTimeout(S.saveTimer); S.saveTimer = null;
+  const sealed = seal(S.key, S.salt, S.iter, S.vault);   // khoá + dữ liệu được chốt ngay lúc gọi
+  saveChain = saveChain.catch(() => {}).then(async () => writeBlob(await sealed));
+  await saveChain;
   if (opts.sync !== false) Sync.schedule();
 }
-const stored = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
+function saveSoon(){
+  clearTimeout(S.saveTimer);
+  S.saveTimer = setTimeout(() => save().catch(e => toast('Không lưu được: ' + e.message, 'alert')), 500);
+}
+function flushSave(){ return S.saveTimer ? save() : saveChain; }
 const uid = () => toB64(rnd(9)).replace(/[+/=]/g, '');
 
 /* ---------------- password strength ---------------- */
@@ -605,7 +804,7 @@ const pwHTML = pw => esc(pw).replace(/(\d+)|([^A-Za-z0-9&;]|&amp;|&lt;|&gt;|&quo
 /* ---------------- analysis ---------------- */
 const OLD_DAYS = 180;
 function analyze(){
-  const es = S.vault.entries, counts = new Map(), res = new Map();
+  const es = liveEntries(), counts = new Map(), res = new Map();
   es.forEach(e => e.password && counts.set(e.password, (counts.get(e.password) || 0) + 1));
   let weak = 0, reused = 0, old = 0, bad = 0;
   for (const e of es) {
@@ -744,10 +943,12 @@ $('#forgot-btn').onclick = async () => {
   const ok = await ask({title:'Quên mật khẩu chính', msg:'Rất tiếc, mật khẩu chính không thể khôi phục vì dữ liệu được mã hoá bằng chính nó. Cách duy nhất là xoá két hiện tại và tạo két mới (toàn bộ mật khẩu đã lưu sẽ mất). Nếu có file sao lưu, bạn có thể khôi phục sau khi tạo két mới.', ok:'Xoá két & tạo mới', danger:true});
   if (!ok) return;
   const sure = await ask({title:'Xác nhận lần cuối', msg:'Gõ XOA để xác nhận xoá vĩnh viễn.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { localStorage.removeItem(STORE); await bioDisable(); toast('Đã xoá két', 'trash'); showLock(); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); toast('Đã xoá két', 'trash'); showLock(); }
 };
 
 function lock(){
+  if (S.vault && S.key && S.saveTimer) flushSave();
+  S.view = 'pw'; S.cardSel.clear();
   clearTimeout(Sync.timer); Sync.token = null; Sync.again = false; S.oldKeys = [];
   S.key = null; S.vault = null; S.salt = null; S.sel = null; S.reveal = false;
   $('#detail').innerHTML = ''; $('#list').innerHTML = '';
@@ -760,11 +961,16 @@ function lock(){
    ========================================================= */
 function enterApp(){
   $('#lock').hidden = true; $('#app').hidden = false;
-  S.lastAct = Date.now(); S.filter = 'all'; S.query = ''; S.sel = null; $('#q').value = '';
+  S.lastAct = Date.now(); S.view = 'pw'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';
+  if (purgeOldTrash()) save();
   render(); renderSyncUI();
   if (S.vault.settings.sync.on) syncNow(false);
 }
-function render(){ const a = analyze(); renderNav(a); renderList(a); renderDetail(a); }
+function render(){
+  const a = analyze(); renderNav(a); renderList(a);
+  if (!(S.view === 'notes' && editingInNote())) renderDetail(a);
+}
+const editingInNote = () => { const ae = document.activeElement; return !!(ae && ae !== document.body && $('#detail').contains(ae) && (ae.isContentEditable || /INPUT|TEXTAREA/.test(ae.tagName)) && curNote()); };
 
 const FILTERS = {
   all:{name:'Tất cả', icon:'all'}, fav:{name:'Yêu thích', icon:'star'},
@@ -772,25 +978,50 @@ const FILTERS = {
   weak:{name:'Mật khẩu yếu', icon:'alert'}, reused:{name:'Mật khẩu dùng lại', icon:'repeat'}, old:{name:'Mật khẩu cũ', icon:'clock'},
 };
 function renderNav(a){
-  const es = S.vault.entries, n = id => es.filter(e => e.category === id).length;
-  const btn = (id, label, icon, count, color, bad) => `<button data-f="${id}" class="${S.filter === id ? 'active' : ''}">
-    ${color ? `<span class="dot" style="background:${color}">${ic(icon, 13)}</span>` : ic(icon, 18)}<span>${label}</span>
+  const es = liveEntries(), n = id => es.filter(e => e.category === id).length;
+  const ns = liveNotes(), books = S.vault.notebooks.slice().sort((x, y) => x.name.localeCompare(y.name, 'vi'));
+  const trashN = S.vault.entries.filter(e => e.trashed).length + S.vault.notes.filter(x => x.trashed).length;
+  const item = (attr, active, label, icon, count, color, bad) => `<button ${attr} class="${active ? 'active' : ''}">
+    ${color ? `<span class="dot" style="background:${color}">${ic(icon, 13)}</span>` : ic(icon, 18)}<span class="nl">${esc(label)}</span>
     <span class="count ${bad ? 'bad' : ''}">${count}</span></button>`;
+  const pw = S.view === 'pw', nt = S.view === 'notes';
+  const btn = (id, label, icon, count, color, bad) => item(`data-f="${id}"`, pw && S.filter === id, label, icon, count, color, bad);
+  const nbtn = (id, label, icon, count, color) => item(`data-nb="${id}"`, nt && S.nb === id, label, icon, count, color);
   $('#nav').innerHTML =
-    btn('all', 'Tất cả', 'all', es.length) +
+    '<h4>Mật khẩu</h4>' +
+    btn('all', 'Tất cả mật khẩu', 'all', es.length) +
     btn('fav', 'Yêu thích', 'star', es.filter(e => e.fav).length) +
     btn('issues', 'Kiểm tra bảo mật', 'shield', a.bad || '✓', null, a.bad > 0) +
-    '<h4>Danh mục</h4>' +
+    '<h4>Ghi chú</h4>' +
+    nbtn('all', 'Tất cả ghi chú', 'note', ns.length) +
+    nbtn('__books', 'Sổ ghi chú', 'books', books.length) +
+    books.map(b => nbtn(b.id, b.name, 'book', ns.filter(x => x.notebookId === b.id).length, b.color)).join('') +
+    '<button data-newbook class="nav-add">' + ic('plus', 16) + '<span>Sổ ghi chú mới</span></button>' +
+    item('data-trash', S.view === 'trash', 'Thùng rác', 'trash', trashN || '') +
+    '<h4>Danh mục mật khẩu</h4>' +
     CATS.map(c => btn(c.id, c.name, c.icon, n(c.id), c.color)).join('');
+  const notes = S.view === 'notes';
+  $('#btn-new').innerHTML = ic('plus', 16) + (notes ? ' Ghi chú mới' : ' Thêm mật khẩu');
+  $('#fab-new').hidden = S.view === 'trash';
+  $('#q').placeholder = notes ? 'Tìm trong ghi chú…' : S.view === 'trash' ? 'Tìm trong thùng rác…' : 'Tìm tên, email, website…';
+  $('#sort').value = notes ? S.nsort : S.sort;
 }
 $('#nav').addEventListener('click', e => {
-  const b = e.target.closest('[data-f]'); if (!b) return;
-  setFilter(b.dataset.f); document.body.classList.remove('nav-open');
+  const b = e.target.closest('[data-f], [data-nb], [data-trash], [data-newbook]'); if (!b) return;
+  document.body.classList.remove('nav-open');
+  if (b.dataset.f) setFilter(b.dataset.f);
+  else if (b.dataset.nb) setNotes(b.dataset.nb);
+  else if (b.hasAttribute('data-trash')) setTrash();
+  else newNotebook();
 });
-function setFilter(f){ S.filter = f; S.sel = null; document.body.classList.remove('show-detail'); render(); }
+function leaveNote(){ const n = curNote(); if (n && noteIsEmpty(n)) discardNote(n); S.cardSel.clear(); }
+function setView(view){ leaveNote(); S.view = view; S.sel = null; S.reveal = false; document.body.classList.remove('show-detail'); }
+function setFilter(f){ setView('pw'); S.filter = f; render(); }
+function setNotes(nb){ setView('notes'); S.nb = nb === 'all' || nb === '__books' || S.vault.notebooks.some(b => b.id === nb) ? nb : 'all'; render(); }
+function setTrash(){ setView('trash'); render(); }
 
 function visibleEntries(a){
-  let es = S.vault.entries.slice();
+  let es = liveEntries();
   const f = S.filter;
   if (f === 'fav') es = es.filter(e => e.fav);
   else if (f === 'issues') es = es.filter(e => { const r = a.res.get(e.id); return r.weak || r.reused || r.old; });
@@ -802,6 +1033,9 @@ function visibleEntries(a){
   return es.sort(by);
 }
 function renderList(a){
+  renderListActs();
+  if (S.view === 'notes') return renderNoteList();
+  if (S.view === 'trash') return renderTrashList();
   const es = visibleEntries(a);
   const title = FILTERS[S.filter]?.name || catOf(S.filter).name;
   $('#list-title').textContent = title; $('#list-count').textContent = es.length;
@@ -825,14 +1059,18 @@ function renderList(a){
   }).join('');
 }
 $('#list').addEventListener('click', e => {
+  const book = e.target.closest('[data-nbopen]'); if (book) return setNotes(book.dataset.nbopen);
   const li = e.target.closest('[data-id]'); if (!li) return;
-  S.sel = li.dataset.id; S.reveal = false; document.body.classList.add('show-detail'); render();
+  if (S.view === 'notes' && S.sel !== li.dataset.id) leaveNote();
+  S.sel = li.dataset.id; S.reveal = false; S.cardSel.clear(); document.body.classList.add('show-detail'); render();
 });
 $('#q').addEventListener('input', e => { S.query = e.target.value; const a = analyze(); renderList(a); });
-$('#sort').addEventListener('change', e => { S.sort = e.target.value; renderList(analyze()); });
+$('#sort').addEventListener('change', e => { if (S.view === 'notes') S.nsort = e.target.value; else S.sort = e.target.value; renderList(analyze()); });
 
 function renderDetail(a){
-  const e = S.vault.entries.find(x => x.id === S.sel);
+  if (S.view === 'notes') return renderNoteDetail();
+  if (S.view === 'trash') return renderTrashDetail();
+  const e = S.vault.entries.find(x => x.id === S.sel && !x.trashed);
   const D = $('#detail');
   if (!e) return renderOverview(a);
   const c = catOf(e.category), r = a.res.get(e.id), st = strength(e.password);
@@ -865,7 +1103,7 @@ function renderDetail(a){
       ${e.url ? `<div class="frow"><div class="grow"><div class="lbl">Website</div><div class="val">${esc(e.url)}</div></div>
         ${u ? `<button class="icon-btn" data-act="open" title="Mở trang">${ic('ext')}</button>` : ''}
         <button class="icon-btn" data-act="curl" title="Sao chép">${ic('copy')}</button></div>` : ''}
-      ${e.notes ? `<div class="frow"><div class="grow"><div class="lbl">Ghi chú</div><div class="val notes">${esc(e.notes)}</div></div></div>` : ''}
+      ${e.notes ? `<div class="frow"><div class="grow"><div class="lbl">Ghi chú</div><div class="val notes">${linkify(esc(e.notes))}</div></div></div>` : ''}
       ${!e.username && !e.password && !e.url && !e.notes ? `<div class="frow"><div class="grow" style="color:var(--muted)">Mục này chưa có thông tin. Bấm ✏️ để thêm.</div></div>` : ''}
     </div>
     <div class="timeline">
@@ -881,11 +1119,7 @@ $('#detail').addEventListener('click', async ev => {
     case 'back': S.sel = null; document.body.classList.remove('show-detail'); render(); break;
     case 'fav': e.fav = !e.fav; e.updated = Date.now(); await save(); render(); break;
     case 'edit': openEntry(e); break;
-    case 'del':
-      if (await ask({title:'Xoá mục này?', msg:`“${e.title}” sẽ bị xoá vĩnh viễn.`, ok:'Xoá', danger:true})) {
-        S.vault.entries = S.vault.entries.filter(x => x !== e); S.vault.deleted[e.id] = Date.now(); S.sel = null; document.body.classList.remove('show-detail');
-        await save(); render(); toast('Đã xoá', 'trash');
-      } break;
+    case 'del': trashEntry(e); break;
     case 'reveal': S.reveal = !S.reveal; renderDetail(analyze()); break;
     case 'cu': copyText(e.username, 'tên đăng nhập'); break;
     case 'cp': copyText(e.password, 'mật khẩu'); break;
@@ -897,7 +1131,7 @@ $('#detail').addEventListener('click', async ev => {
 });
 
 function renderOverview(a){
-  const total = S.vault.entries.length;
+  const total = liveEntries().length;
   const col = a.score >= 80 ? 'var(--ok)' : a.score >= 50 ? 'var(--warn)' : 'var(--danger)';
   const msg = !total ? 'Két đang trống. Hãy thêm tài khoản đầu tiên của bạn.'
     : a.bad === 0 ? 'Tuyệt vời! Tất cả mật khẩu đều mạnh, không trùng lặp và còn mới.'
@@ -941,7 +1175,7 @@ function openEntry(e){
 }
 function efMeter(){
   const pw = $('#ef-pw').value; paintMeter($('#ef-meter'), $('#ef-label'), pw);
-  const dup = pw && S.vault.entries.some(x => x !== editing && x.password === pw);
+  const dup = pw && liveEntries().some(x => x !== editing && x.password === pw);
   $('#ef-warn').textContent = dup ? '⚠ Đang dùng ở mục khác' : ''; $('#ef-warn').style.color = 'var(--warn)';
 }
 $('#ef-pw').addEventListener('input', efMeter);
@@ -1010,7 +1244,7 @@ $('#csv-import').innerHTML = ic('file', 16) + ' Nhập CSV từ trình duyệt';
 function openSettings(focusSync){
   $('#st-lock').value = String(S.vault.settings.autoLock); $('#st-clip').value = String(S.vault.settings.clipClear);
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
-  renderSyncUI(); renderSyncSetup(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
+  renderSyncUI(); renderSyncSetup(); renderNoteSettings(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
   $('#dlg-settings').showModal();
 }
 $('#st-lock').onchange = async e => { S.vault.settings.autoLock = +e.target.value; await save(); toast('Đã lưu cài đặt'); };
@@ -1053,15 +1287,10 @@ $('#file-backup').onchange = async e => {
   const pw = await ask({title:'Khôi phục bản sao lưu', msg:'Nhập mật khẩu chính của bản sao lưu này. Các mục trong bản sao lưu sẽ được gộp vào két hiện tại (mục trùng sẽ được bỏ qua).', ok:'Khôi phục', input:true, placeholder:'Mật khẩu chính của bản sao lưu'});
   if (pw == null) return;
   let r; try { r = await unseal(blob, pw); } catch { return toast('Sai mật khẩu hoặc file bị hỏng', 'alert'); }
-  const ids = new Set(S.vault.entries.map(x => x.id));
-  const sig = x => [x.title, x.username, x.password, x.url].join('\u0000');
-  const sigs = new Set(S.vault.entries.map(sig));
-  let added = 0;
-  for (const x of (r.vault.entries || [])) {
-    if (!x || typeof x.title !== 'string' || sigs.has(sig(x))) continue;
-    if (ids.has(x.id)) x.id = uid();
-    S.vault.entries.push(x); ids.add(x.id); sigs.add(sig(x)); added++;
-  }
+  const before = new Set([...S.vault.entries, ...S.vault.notes, ...S.vault.notebooks].map(x => x.id));
+  S.vault = mergeVaults(S.vault, Object.assign({}, r.vault, {deleted:{}}));
+  normalizeVault();
+  const added = [...S.vault.entries, ...S.vault.notes, ...S.vault.notebooks].filter(x => !before.has(x.id)).length;
   await save(); render(); toast(`Đã khôi phục ${added} mục`, 'up');
 };
 
@@ -1107,7 +1336,7 @@ $('#file-csv').onchange = async e => {
 
 $('#wipe-btn').onclick = async () => {
   const sure = await ask({title:'Xoá toàn bộ dữ liệu?', msg:'Toàn bộ mật khẩu sẽ bị xoá vĩnh viễn khỏi trình duyệt này. Gõ XOA để xác nhận.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { localStorage.removeItem(STORE); await bioDisable(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
 };
 
 /* =========================================================
@@ -1201,19 +1430,23 @@ function mergeVaults(local, remote){
   for (const [k, v] of Object.entries(local.deleted || {})) deleted[k] = Math.max(v, deleted[k] || 0);
   const cutoff = Date.now() - 400 * 864e5;
   for (const k of Object.keys(deleted)) if (deleted[k] < cutoff) delete deleted[k];
-  const map = new Map();
-  for (const e of [...(remote.entries || []), ...local.entries]) {
-    if (!e || !e.id) continue;
-    const c = map.get(e.id);
-    if (!c || (e.updated || 0) >= (c.updated || 0)) map.set(e.id, e);
+  const out = Object.assign({}, local, {deleted});
+  for (const coll of COLLS) {
+    const map = new Map();
+    for (const e of [...(remote[coll] || []), ...(local[coll] || [])]) {
+      if (!e || !e.id) continue;
+      const c = map.get(e.id);
+      if (!c || (e.updated || 0) >= (c.updated || 0)) map.set(e.id, e);
+    }
+    out[coll] = [...map.values()].filter(e => !(deleted[e.id] >= (e.updated || 0)));
   }
-  const entries = [...map.values()].filter(e => !(deleted[e.id] >= (e.updated || 0)));
-  return Object.assign({}, local, {entries, deleted});
+  return out;
 }
-const canon = v => JSON.stringify([
-  (v.entries || []).map(e => JSON.stringify(e, Object.keys(e).sort())).sort(),
-  Object.keys(v.deleted || {}).sort(),
-]);
+const COLLS = ['entries', 'notes', 'notebooks'];
+const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
+  : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+  : JSON.stringify(v ?? null);
+const canon = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort()]);
 
 async function syncNow(interactive){
   if (!S.vault || !S.vault.settings.sync.on) return;
@@ -1377,8 +1610,9 @@ function onBack(){
   const open = [...document.querySelectorAll('dialog[open]')].pop();
   if (open) return open.close();
   if (document.body.classList.contains('nav-open')) return document.body.classList.remove('nav-open');
-  if (S.vault && document.body.classList.contains('show-detail')) { S.sel = null; S.reveal = false; document.body.classList.remove('show-detail'); return render(); }
-  if (S.vault && (S.filter !== 'all' || S.query)) { S.query = ''; $('#q').value = ''; return setFilter('all'); }
+  if (S.vault && S.cardSel.size) { S.cardSel.clear(); return updateSel(); }
+  if (S.vault && document.body.classList.contains('show-detail')) { document.activeElement?.blur(); leaveNote(); S.sel = null; S.reveal = false; document.body.classList.remove('show-detail'); return render(); }
+  if (S.vault && (S.view !== 'pw' || S.filter !== 'all' || S.query)) { S.query = ''; $('#q').value = ''; return setFilter('all'); }
   window.Capacitor.nativePromise('App', 'minimizeApp', {}).catch(() => {});
 }
 if (NATIVE) window.Capacitor.nativeCallback('App', 'addListener', {eventName:'backButton'}, onBack);
@@ -1473,6 +1707,733 @@ $('#bio-toggle').onclick = async () => {
   if (await ask({title:'Tắt mở khoá bằng vân tay?', msg:'Lần sau sẽ phải nhập mật khẩu chính để mở két.', ok:'Tắt'})) { await bioDisable(); toast('Đã tắt mở khoá bằng vân tay', 'finger'); }
 };
 
+/* =========================================================
+   GHI CHÚ BẢO MẬT
+   Ghi chú nằm trong cùng két (mã hoá + đồng bộ như mật khẩu).
+   Mỗi ghi chú gồm các thẻ: văn bản, hình ảnh, tập tin, việc cần làm.
+   ========================================================= */
+const NB_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#64748b'];
+const CARD_TYPES = {text:{name:'Văn bản', icon:'text', key:'N'}, image:{name:'Hình ảnh', icon:'image', key:'P'}, file:{name:'Tập tin', icon:'file', key:'F'}, check:{name:'Việc cần làm', icon:'checklist', key:'C'}};
+const MAX_FILE = 5 * 1024 * 1024;
+const APP_VERSION = '1.3.0';
+const nset = () => S.vault.settings.notes;
+const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
+const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
+const fmtDateTime = t => new Date(t).toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'});
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const colorFor = s => NB_COLORS[[...(s || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % NB_COLORS.length];
+function relTime(t){
+  const d = (Date.now() - t) / 1000;
+  if (d < 60) return 'vừa xong';
+  if (d < 3600) return Math.floor(d / 60) + ' phút trước';
+  if (d < 86400) return Math.floor(d / 3600) + ' giờ trước';
+  if (d < 7 * 86400) return Math.floor(d / 86400) + ' ngày trước';
+  return fmtDateTime(t);
+}
+const IMG_RE = /^data:image\/(png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/=]+$/;
+
+/* ---------- văn bản: làm sạch HTML, tạo liên kết ---------- */
+function plainText(html){
+  if (!html) return '';
+  const d = new DOMParser().parseFromString('<div>' + html.replace(/<(br|\/p|\/div|\/li|\/h\d)[^>]*>/gi, ' $&') + '</div>', 'text/html');
+  return (d.body.textContent || '').replace(/\s+/g, ' ');
+}
+const OK_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'P', 'DIV', 'BR', 'UL', 'OL', 'LI', 'SPAN', 'BLOCKQUOTE', 'H1', 'H2', 'H3']);
+function sanitizeHTML(html){
+  const doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+  const root = doc.body.firstElementChild;
+  (function walk(node){
+    for (const ch of [...node.childNodes]) {
+      if (ch.nodeType === 3) continue;
+      if (ch.nodeType !== 1) { ch.remove(); continue; }
+      if (/^(script|style|iframe|object|embed|template|svg|math|img|video|audio|link|meta|form|input|button|textarea|select|noscript)$/i.test(ch.tagName)) { ch.remove(); continue; }
+      walk(ch);
+      if (!OK_TAGS.has(ch.tagName.toUpperCase())) { ch.replaceWith(...ch.childNodes); continue; }
+      const align = ch.style && ch.style.textAlign;
+      for (const at of [...ch.attributes]) ch.removeAttribute(at.name);
+      if (/^(left|right|center|justify)$/.test(align || '')) ch.style.textAlign = align;
+    }
+  })(root);
+  return root.innerHTML;
+}
+const URL_SRC = String.raw`\b(?:https?:\/\/|www\.)[^\s<>"']*[^\s<>"'.,;:!?)\]}]`;
+const PHONE_SRC = String.raw`(?<![\w+])(?:\+84|0)(?:[ .\-]?\d){8,10}(?![\d])`;
+/* Biến URL / số điện thoại trong HTML đã an toàn thành liên kết bấm được */
+function linkify(html, o = S.vault ? nset() : NOTE_DEFAULTS){
+  if (!html || (!o.linkUrls && !o.linkPhones)) return html;
+  const parts = [];
+  if (o.linkUrls) parts.push('(' + URL_SRC + ')');
+  if (o.linkPhones) parts.push('(' + PHONE_SRC + ')');
+  const re = new RegExp(parts.join('|'), 'gi');
+  const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+  const root = doc.body.firstElementChild;
+  const w = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  for (const t of nodes) {
+    const text = t.nodeValue; re.lastIndex = 0;
+    if (!re.test(text)) continue;
+    re.lastIndex = 0;
+    const frag = doc.createDocumentFragment(); let last = 0, m;
+    while ((m = re.exec(text))) {
+      frag.append(text.slice(last, m.index));
+      const v = m[0], isUrl = o.linkUrls && !!m[1];
+      const a = doc.createElement('a'); a.className = 'lnk'; a.textContent = v;
+      a.setAttribute('data-href', isUrl ? (/^www\./i.test(v) ? 'https://' + v : v) : 'tel:' + v.replace(/[ .\-]/g, ''));
+      a.setAttribute('title', isUrl ? 'Mở liên kết' : 'Gọi số này');
+      frag.append(a); last = m.index + v.length;
+    }
+    frag.append(text.slice(last)); t.replaceWith(frag);
+  }
+  return root.innerHTML;
+}
+/* Xem trước liên kết: tạo ngay trên máy (không tải trang web) để không lộ nội dung ghi chú */
+function previewsHTML(html){
+  const o = nset(); if (!o.linkPreview || !o.linkUrls || !html) return '';
+  const urls = [...new Set(plainText(html).match(new RegExp(URL_SRC, 'gi')) || [])].slice(0, 3);
+  return urls.map(u => {
+    const href = /^www\./i.test(u) ? 'https://' + u : u; let h, p;
+    try { const x = new URL(href); h = x.hostname.replace(/^www\./, ''); p = decodeURI(x.pathname + x.search).replace(/\/$/, ''); } catch { return ''; }
+    return `<div class="lprev" data-href="${esc(href)}" title="Mở ${esc(h)}"><span class="lp-fav" style="background:${colorFor(h)}">${esc(h[0] || '?')}</span><span class="lp-t"><b>${esc(h)}</b><small>${esc(p || '/')}</small></span>${ic('ext', 16)}</div>`;
+  }).join('');
+}
+function openExternal(href){
+  if (!/^(https?:|tel:|mailto:)/i.test(href || '')) return;
+  if (NATIVE) return nat('openUrl', {url:href}).catch(() => toast('Không mở được liên kết', 'alert'));
+  if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener,noreferrer'); else location.href = href;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('.lnk, .lprev');
+  if (!a || a.closest('[contenteditable="true"]')) return;
+  e.preventDefault(); e.stopPropagation(); openExternal(a.dataset.href);
+}, true);
+
+/* ---------- dữ liệu ghi chú ---------- */
+function noteSnippet(n){
+  for (const c of n.cards) {
+    if (c.type === 'text') { const t = plainText(c.html).trim(); if (t) return t; }
+    if (c.type === 'check' && c.items && c.items.length) return c.items.map(i => (i.done ? '☑ ' : '☐ ') + i.text).join('   ');
+    if (c.type === 'image') return '🖼 Hình ảnh';
+    if (c.type === 'file') return '📎 ' + c.name;
+  }
+  return '';
+}
+const noteSearchText = n => [n.title, ...n.cards.map(c => c.type === 'text' ? plainText(c.html) : c.type === 'check' ? (c.items || []).map(i => i.text).join(' ') : c.name || '')].join(' ').toLowerCase();
+const noteIsEmpty = n => !n.title.trim() && n.cards.every(c => c.type === 'text' ? !plainText(c.html).trim() : c.type === 'check' ? !(c.items || []).length : false);
+function discardNote(n){
+  S.vault.notes = S.vault.notes.filter(x => x !== n); S.vault.deleted[n.id] = Date.now();
+  if (S.sel === n.id) S.sel = null;
+  save();
+}
+function createNote(nbId){
+  const now = Date.now(), n = {id:uid(), notebookId:bookOf(nbId) ? nbId : null, title:'', cards:[], created:now, updated:now};
+  S.vault.notes.push(n); return n;
+}
+function newNote(firstType = 'text'){
+  if (!S.vault) return null;
+  if (S.view !== 'notes') setView('notes'); else leaveNote();
+  if (S.nb === '__books') S.nb = 'all';
+  const n = createNote(S.nb);
+  if (firstType === 'text') n.cards.push({id:uid(), type:'text', html:''});
+  S.sel = n.id; document.body.classList.add('show-detail'); render();
+  setTimeout(() => $('#note-title') && $('#note-title').focus(), 30);
+  return n;
+}
+let listTimer;
+function touchNote(n){
+  n.updated = Date.now(); saveSoon();
+  clearTimeout(listTimer);
+  listTimer = setTimeout(() => {
+    if (S.view !== 'notes' || !S.vault) return;
+    renderNav(analyze()); renderNoteList();
+    const tm = $('#note-time'); if (tm) tm.innerHTML = ic('clock', 13) + ' Sửa lần cuối ' + fmtDateTime(n.updated);
+  }, 400);
+}
+
+/* ---------- sổ ghi chú ---------- */
+async function newNotebook(){
+  if (!S.vault) return;
+  const name = await ask({title:'Sổ ghi chú mới', msg:'Đặt tên cho sổ ghi chú.', ok:'Tạo sổ', input:true, type:'text', placeholder:'VD: Công việc, Gia đình, Giấy tờ…'});
+  if (!name || !name.trim()) return;
+  const now = Date.now(), b = {id:uid(), name:name.trim().slice(0, 60), color:NB_COLORS[S.vault.notebooks.length % NB_COLORS.length], created:now, updated:now};
+  S.vault.notebooks.push(b); await save(); setNotes(b.id); toast(`Đã tạo sổ “${b.name}”`, 'book');
+}
+async function renameNotebook(b){
+  if (!b) return;
+  const name = await ask({title:'Đổi tên sổ ghi chú', msg:'', ok:'Lưu', input:true, type:'text', value:b.name});
+  if (!name || !name.trim()) return;
+  b.name = name.trim().slice(0, 60); b.updated = Date.now(); await save(); render();
+}
+async function deleteNotebook(b){
+  if (!b) return;
+  const ns = liveNotes().filter(n => n.notebookId === b.id);
+  if (!(await ask({title:`Xoá sổ “${b.name}”?`, msg:ns.length ? `${ns.length} ghi chú trong sổ sẽ được chuyển vào thùng rác (khôi phục được trong ${TRASH_DAYS} ngày).` : 'Sổ đang trống.', ok:'Xoá sổ', danger:true}))) return;
+  const now = Date.now();
+  ns.forEach(n => { n.trashed = now; n.updated = now; });
+  S.vault.notebooks = S.vault.notebooks.filter(x => x !== b); S.vault.deleted[b.id] = now;
+  await save(); setNotes('all'); toast('Đã xoá sổ ghi chú', 'trash');
+}
+function renderListActs(){
+  let h = '';
+  if (S.view === 'notes' && bookOf(S.nb)) h = `<button class="icon-btn" data-la="rename" title="Đổi tên sổ">${ic('edit', 16)}</button><button class="icon-btn" data-la="delnb" title="Xoá sổ">${ic('trash', 16)}</button>`;
+  else if (S.view === 'notes' && S.nb === '__books') h = `<button class="icon-btn" data-la="newnb" title="Sổ ghi chú mới (Ctrl+Shift+B)">${ic('plus', 18)}</button>`;
+  else if (S.view === 'trash' && trashItems().length) h = `<button class="btn sm" data-la="empty" title="Dọn sạch thùng rác (Ctrl+E)">${ic('trash', 14)} Dọn sạch</button>`;
+  $('#list-acts').innerHTML = h;
+}
+$('#list-acts').addEventListener('click', e => {
+  const b = e.target.closest('[data-la]'); if (!b) return;
+  const nb = bookOf(S.nb);
+  ({rename:() => renameNotebook(nb), delnb:() => deleteNotebook(nb), newnb:newNotebook, empty:emptyTrash})[b.dataset.la]();
+});
+$('#list').addEventListener('click', e => { if (e.target.closest('[data-la-empty]')) newNotebook(); });
+
+/* ---------- danh sách ghi chú ---------- */
+function visibleNotes(){
+  let ns = liveNotes();
+  if (S.nb !== 'all' && S.nb !== '__books') ns = ns.filter(n => n.notebookId === S.nb);
+  const q = S.query.trim().toLowerCase();
+  if (q) ns = ns.filter(n => noteSearchText(n).includes(q));
+  const by = {name:(x, y) => (x.title || '').localeCompare(y.title || '', 'vi'), updated:(x, y) => y.updated - x.updated, created:(x, y) => y.created - x.created}[S.nsort];
+  return ns.sort(by);
+}
+function renderNoteList(){
+  const L = $('#list');
+  if (S.nb === '__books') {
+    const q = S.query.trim().toLowerCase();
+    const books = S.vault.notebooks.filter(b => !q || b.name.toLowerCase().includes(q)).sort((x, y) => x.name.localeCompare(y.name, 'vi'));
+    $('#list-title').textContent = 'Sổ ghi chú'; $('#list-count').textContent = books.length; $('#list-hint').textContent = '';
+    L.innerHTML = books.length ? books.map(b => {
+      const cnt = liveNotes().filter(n => n.notebookId === b.id).length;
+      return `<li class="item" data-nbopen="${b.id}"><div class="avatar" style="background:${b.color}">${ic('book', 20)}</div><div class="meta"><div class="t">${esc(b.name)}</div><div class="u">${cnt} ghi chú</div></div></li>`;
+    }).join('') : `<li class="empty">${ic('books', 36)}<div>Chưa có sổ ghi chú nào.<br><button class="btn sm" style="margin-top:12px" data-la-empty>${ic('plus', 14)} Tạo sổ ghi chú</button></div></li>`;
+    return;
+  }
+  const ns = visibleNotes(), b = bookOf(S.nb);
+  $('#list-title').textContent = b ? b.name : 'Tất cả ghi chú'; $('#list-count').textContent = ns.length;
+  $('#list-hint').textContent = S.query ? `Kết quả cho “${S.query}”` : '';
+  if (!ns.length) {
+    L.innerHTML = `<li class="empty">${ic('note', 36)}<div>${S.query ? 'Không tìm thấy ghi chú phù hợp.' : 'Chưa có ghi chú nào. Bấm “Ghi chú mới” để bắt đầu.'}</div></li>`;
+    return;
+  }
+  const showT = nset().showTime;
+  L.innerHTML = ns.map(n => {
+    const nb = bookOf(n.notebookId), cnt = t => n.cards.filter(c => c.type === t).length;
+    const badges = [['image', cnt('image')], ['file', cnt('file')], ['checklist', cnt('check')]].filter(x => x[1]).map(([i, c]) => `<span class="nb-badge">${ic(i, 12)}${c}</span>`).join('');
+    return `<li class="item ${S.sel === n.id ? 'sel' : ''}" data-id="${n.id}">
+      <div class="avatar" style="background:${nb ? nb.color : '#94a3b8'}">${ic('note', 20)}</div>
+      <div class="meta"><div class="t">${esc(n.title || 'Ghi chú không tên')}</div>
+      <div class="u">${esc(noteSnippet(n).slice(0, 90)) || '&nbsp;'}</div>
+      <div class="nmeta">${showT ? `<span>${relTime(n.updated)}</span>` : ''}${!b && nb ? `<span class="nb-chip" style="--c:${nb.color}">${esc(nb.name)}</span>` : ''}${badges}</div></div></li>`;
+  }).join('');
+}
+
+/* ---------- trang ghi chú ---------- */
+const FMT = [['bold', '<b>B</b>', 'Đậm'], ['italic', '<i>I</i>', 'Nghiêng'], ['underline', '<u>U</u>', 'Gạch chân'], ['|'],
+  ['insertOrderedList', ic('ol', 17), 'Danh sách theo thứ tự (Ctrl+Shift+O)'], ['insertUnorderedList', ic('ul', 17), 'Danh sách không theo thứ tự (Ctrl+Shift+U)'], ['|'],
+  ['justifyLeft', ic('alL', 17), 'Căn trái (Ctrl+L)'], ['justifyCenter', ic('alC', 17), 'Căn giữa (Ctrl+E)'], ['justifyRight', ic('alR', 17), 'Căn phải (Ctrl+R)'], ['justifyFull', ic('alJ', 17), 'Căn đều (Ctrl+J)']];
+function renderNotesHome(){
+  const ns = liveNotes(), nb = bookOf(S.nb);
+  $('#detail').innerHTML = `<div class="detail-inner">
+    <div class="card ov-top">
+      <div class="ring" style="--p:100;--c:var(--accent)"><div><div><b>${ns.length}</b><small>ghi chú</small></div></div></div>
+      <div><h2 style="margin:0 0 6px;font-size:20px">Ghi chú bảo mật</h2>
+      <p style="margin:0 0 14px;color:var(--muted)">Ghi chú được mã hoá cùng két mật khẩu và đồng bộ qua Google Drive (nếu bật).${nb ? ` Đang mở sổ <b>${esc(nb.name)}</b>.` : ''}</p>
+      <div class="btn-row"><button class="btn primary" data-nact="new">${ic('plus', 16)} Ghi chú mới</button><button class="btn" data-nact="newbook">${ic('book', 16)} Sổ ghi chú mới</button><button class="btn" data-nact="keys">${ic('kbd', 16)} Phím tắt</button></div></div>
+    </div>
+    <div class="card tips"><h3>💡 Mẹo</h3><ul>
+      <li>Mỗi ghi chú gồm nhiều <b>thẻ</b>: văn bản, hình ảnh, tập tin, việc cần làm.</li>
+      <li>Chọn nhiều thẻ (ô vuông ở góc thẻ, hoặc Ctrl + bấm) để <b>nhóm</b>, <b>sao chép</b> hoặc <b>di chuyển</b> sang ghi chú khác.</li>
+      <li>Ảnh được nén tự động; mỗi tập tin tối đa 5 MB để két đồng bộ nhanh.</li>
+      <li>Ghi chú xoá sẽ nằm trong <b>Thùng rác</b> ${TRASH_DAYS} ngày trước khi xoá hẳn.</li>
+    </ul></div></div>`;
+}
+function renderNoteDetail(){
+  const n = curNote();
+  if (!n) return renderNotesHome();
+  const o = nset(), books = S.vault.notebooks.slice().sort((x, y) => x.name.localeCompare(y.name, 'vi'));
+  $('#detail').innerHTML = `<div class="detail-inner note-ed">
+    <div class="d-head note-head">
+      <button class="icon-btn back-btn" data-nact="back" title="Quay lại">${ic('back')}</button>
+      <input class="note-title" id="note-title" placeholder="Tiêu đề ghi chú" maxlength="200" value="${esc(n.title)}" spellcheck="${o.spell}" autocomplete="off">
+      <div class="d-actions">
+        <button class="icon-btn" data-nact="info" title="Thông tin (Ctrl+I)">${ic('info')}</button>
+        <button class="icon-btn" data-nact="trash" title="Chuyển vào thùng rác (Ctrl+Del)">${ic('trash')}</button>
+      </div>
+    </div>
+    <div class="note-meta">
+      <label class="nb-select" title="Sổ ghi chú">${ic('book', 14)}<select id="note-nb"><option value="">Không thuộc sổ nào</option>${books.map(b => `<option value="${b.id}" ${b.id === n.notebookId ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
+      ${o.showTime ? `<span class="hint" id="note-time">${ic('clock', 13)} Sửa lần cuối ${fmtDateTime(n.updated)}</span>` : ''}
+    </div>
+    <div class="addbar">${Object.entries(CARD_TYPES).map(([t, x]) => `<button class="btn sm" data-add="${t}" title="Thẻ ${x.name.toLowerCase()} mới (Shift+${x.key})">${ic(x.icon, 15)} ${x.name}</button>`).join('')}</div>
+    <div class="fmtbar" id="fmtbar" hidden>${FMT.map(f => f[0] === '|' ? '<span class="sep"></span>' : `<button type="button" data-fmt="${f[0]}" title="${f[2]}">${f[1]}</button>`).join('')}</div>
+    <div class="selbar" id="selbar" ${S.cardSel.size ? '' : 'hidden'}><b id="selcount">${S.cardSel.size}</b>&nbsp;thẻ đã chọn<span style="flex:1"></span>
+      <button class="btn sm" data-sel="group" title="Ctrl+G">${ic('group', 14)} Nhóm</button>
+      <button class="btn sm" data-sel="ungroup" title="Ctrl+Shift+G">${ic('ungroup', 14)} Bỏ nhóm</button>
+      <button class="btn sm" data-sel="copy" title="Ctrl+Shift+M">${ic('copy', 14)} Sao chép tới…</button>
+      <button class="btn sm" data-sel="move" title="Ctrl+Shift+C">${ic('move', 14)} Di chuyển tới…</button>
+      <button class="btn sm" data-sel="del" style="color:var(--danger)">${ic('trash', 14)} Xoá</button>
+      <button class="icon-btn" data-sel="clear" title="Bỏ chọn (Esc)">${ic('x', 16)}</button></div>
+    <div class="cards" id="cards">${n.cards.length ? cardsHTML(n) : `<div class="empty" style="padding:30px">Ghi chú trống — thêm thẻ bằng các nút ở trên.</div>`}</div>
+  </div>`;
+}
+function cardsHTML(n){
+  let h = '', i = 0; const cs = n.cards;
+  while (i < cs.length) {
+    const g = cs[i].group;
+    if (g) { let j = i; while (j < cs.length && cs[j].group === g) j++; h += `<div class="ngroup">${cs.slice(i, j).map(cardHTML).join('')}</div>`; i = j; }
+    else h += cardHTML(cs[i++]);
+  }
+  return h;
+}
+function cardHTML(c){
+  const t = CARD_TYPES[c.type] || CARD_TYPES.text, sel = S.cardSel.has(c.id);
+  return `<div class="ncard ${sel ? 'sel' : ''}" data-cid="${c.id}">
+    <div class="ncard-bar">
+      <button class="cbtn" data-cact="select" title="Chọn thẻ (Ctrl + bấm)">${ic(sel ? 'checkSq' : 'square', 16)}</button>
+      <span class="ctype">${ic(t.icon, 13)} ${t.name}${c.group ? ' · nhóm' : ''}</span><span style="flex:1"></span>
+      <button class="cbtn" data-cact="up" title="Đưa lên">${ic('chevU', 16)}</button>
+      <button class="cbtn" data-cact="down" title="Đưa xuống">${ic('chevD', 16)}</button>
+      <button class="cbtn" data-cact="copy" title="Sao chép thẻ tới… (Ctrl+Shift+M)">${ic('copy', 15)}</button>
+      <button class="cbtn" data-cact="move" title="Di chuyển thẻ tới… (Ctrl+Shift+C)">${ic('move', 15)}</button>
+      <button class="cbtn" data-cact="del" title="Xoá thẻ">${ic('trash', 15)}</button>
+    </div>
+    <div class="ncard-body">${cardBody(c)}</div></div>`;
+}
+function cardBody(c){
+  const o = nset();
+  if (c.type === 'text') {
+    const has = !!plainText(c.html).trim();
+    return `<div class="ntext view ${has ? '' : 'ph'}">${has ? linkify(sanitizeHTML(c.html)) : 'Chạm để viết…'}</div>${has ? previewsHTML(c.html) : ''}`;
+  }
+  if (c.type === 'check') {
+    const items = c.items || [], done = items.filter(i => i.done).length;
+    const add = `<div class="ci-add">${ic('plus', 15)}<input type="text" data-ci="add" placeholder="Thêm việc cần làm…" spellcheck="${o.spell}" autocomplete="off"></div>`;
+    return `<div class="nchk">${items.length ? `<div class="chk-prog"><div class="meter"><i style="width:${done / items.length * 100}%;background:var(--ok)"></i></div><span>${done}/${items.length} việc đã xong</span></div>` : ''}
+      ${o.checkBottom ? '' : add}
+      ${items.map(it => `<div class="ci ${it.done ? 'done' : ''}" data-iid="${it.id}"><input type="checkbox" data-ci="toggle" ${it.done ? 'checked' : ''}><input type="text" class="ci-t" data-ci="text" value="${esc(it.text)}" spellcheck="${o.spell}" autocomplete="off"><button class="cbtn" data-ci="del" title="Xoá việc này">${ic('x', 14)}</button></div>`).join('')}
+      ${o.checkBottom ? add : ''}</div>`;
+  }
+  if (c.type === 'image') return IMG_RE.test(c.data || '') ? `<img class="nimg" src="${esc(c.data)}" data-cact="view" alt="${esc(c.name || '')}">` : '<div class="hint">Ảnh bị hỏng</div>';
+  if (c.type === 'file') return `<div class="nfile">${ic('file', 28)}<div class="nf-t"><b>${esc(c.name)}</b><small>${fmtSize(c.size || 0)}${c.mime ? ' · ' + esc(c.mime) : ''}</small></div><button class="btn sm" data-cact="download">${ic('down', 15)} Tải về</button></div>`;
+  return '';
+}
+const cardEl = cid => document.querySelector(`.ncard[data-cid="${cid}"]`);
+function rerenderBody(c){ const b = cardEl(c.id)?.querySelector('.ncard-body'); if (b) b.innerHTML = cardBody(c); }
+const cardOf = el => { const n = curNote(), id = el.closest('.ncard')?.dataset.cid; return n && id ? n.cards.find(c => c.id === id) : null; };
+const ciOf = el => { const c = cardOf(el), id = el.closest('.ci')?.dataset.iid; return {c, it:c && (c.items || []).find(i => i.id === id)}; };
+const focusAdd = c => cardEl(c.id)?.querySelector('[data-ci="add"]')?.focus();
+function placeCaretEnd(el){ const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function startEdit(cid){
+  const n = curNote(), c = n && n.cards.find(x => x.id === cid); if (!c || c.type !== 'text') return;
+  const body = cardEl(cid)?.querySelector('.ncard-body'); if (!body) return;
+  body.innerHTML = `<div class="ntext editing" contenteditable="true" spellcheck="${nset().spell}">${sanitizeHTML(c.html)}</div>`;
+  const el = body.firstElementChild; el.focus(); placeCaretEnd(el);
+  S.editCard = cid; const fb = $('#fmtbar'); if (fb) fb.hidden = false;
+}
+function fmt(cmd){
+  const ae = document.activeElement;
+  if (!ae || !ae.isContentEditable || !ae.classList.contains('ntext')) return;
+  document.execCommand(cmd, false, null);
+}
+
+/* ---------- thêm thẻ ---------- */
+async function addCard(type){
+  if (!S.vault) return;
+  let n = curNote(); if (!n) n = newNote(null);
+  if (type === 'image') return $('#pick-img').click();
+  if (type === 'file') return $('#pick-file').click();
+  const c = type === 'check' ? {id:uid(), type:'check', items:[]} : {id:uid(), type:'text', html:''};
+  n.cards.push(c); touchNote(n); renderNoteDetail();
+  cardEl(c.id)?.scrollIntoView({block:'nearest', behavior:'smooth'});
+  type === 'check' ? focusAdd(c) : startEdit(c.id);
+}
+function readDataURL(f){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error('Không đọc được tệp')); r.readAsDataURL(f); }); }
+async function compressImage(f){
+  const url = await readDataURL(f);
+  if (f.size <= 400 * 1024 && IMG_RE.test(url)) return {data:url, name:f.name};
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Không đọc được ảnh (định dạng không hỗ trợ)')); i.src = url; });
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+  const out = cv.toDataURL('image/jpeg', 0.82);
+  return IMG_RE.test(url) && url.length <= out.length ? {data:url, name:f.name} : {data:out, name:f.name.replace(/\.[^.]+$/, '') + '.jpg'};
+}
+let sizeWarned = false;
+function sizeWarn(){
+  const mb = BLOB ? BLOB.data.length * 0.75 / 1048576 : 0;
+  if (mb > 20 && !sizeWarned) { sizeWarned = true; toast(`Két đang nặng ${mb.toFixed(0)} MB — đồng bộ sẽ chậm hơn. Nên hạn chế ảnh/tệp lớn.`, 'alert'); }
+}
+$('#pick-img').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; const n = curNote(); if (!f || !n) return;
+  if (!/^image\//.test(f.type)) return toast('Tệp này không phải hình ảnh', 'alert');
+  if (f.size > 30 * 1024 * 1024) return toast('Ảnh quá lớn (tối đa 30 MB trước khi nén)', 'alert');
+  try {
+    const {data, name} = await compressImage(f);
+    const c = {id:uid(), type:'image', data, name, mime:data.slice(5, data.indexOf(';')), size:Math.round((data.length - data.indexOf(',') - 1) * 0.75)};
+    n.cards.push(c); n.updated = Date.now(); await save(); renderNoteDetail(); renderNoteList();
+    cardEl(c.id)?.scrollIntoView({block:'nearest'}); sizeWarn();
+  } catch (err) { toast(err.message, 'alert'); }
+};
+$('#pick-file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; const n = curNote(); if (!f || !n) return;
+  if (f.size > MAX_FILE) return toast(`Tệp quá lớn (${fmtSize(f.size)}). Tối đa 5 MB mỗi tệp.`, 'alert');
+  try {
+    const url = await readDataURL(f);
+    const c = {id:uid(), type:'file', name:f.name || 'tep', mime:f.type || 'application/octet-stream', size:f.size, data:url.slice(url.indexOf(',') + 1)};
+    n.cards.push(c); n.updated = Date.now(); await save(); renderNoteDetail(); renderNoteList();
+    cardEl(c.id)?.scrollIntoView({block:'nearest'}); sizeWarn();
+  } catch (err) { toast(err.message, 'alert'); }
+};
+async function downloadData(name, mime, b64){
+  if (NATIVE) {
+    try { await nat('saveFile', {name, base64:b64, mime:mime || 'application/octet-stream'}); toast('Đã lưu tệp', 'down'); }
+    catch (e) { if (e.code !== 'CANCELED') toast(e.message || 'Không lưu được tệp', 'alert'); }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([fromB64(b64)], {type:mime || 'application/octet-stream'}));
+  const a = document.createElement('a'); a.href = url; a.download = name || 'tep';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function downloadCard(c){
+  if (c.type === 'image') { const m = (c.data || '').match(/^data:([^;]+);base64,(.*)$/); if (m) downloadData(c.name || 'hinh-anh.jpg', m[1], m[2]); }
+  else if (c.type === 'file') downloadData(c.name, c.mime, c.data);
+}
+let imgCard = null;
+function openImage(c){
+  imgCard = c; $('#img-full').src = IMG_RE.test(c.data || '') ? c.data : '';
+  $('#img-title').textContent = c.name || 'Hình ảnh'; $('#dlg-img').showModal();
+}
+$('#img-dl').innerHTML = ic('down'); $('#img-dl').onclick = () => imgCard && downloadCard(imgCard);
+
+/* ---------- chọn / nhóm / di chuyển / sao chép / xoá thẻ ---------- */
+function updateSel(){
+  document.querySelectorAll('.ncard').forEach(el => {
+    const on = S.cardSel.has(el.dataset.cid); el.classList.toggle('sel', on);
+    const b = el.querySelector('[data-cact="select"]'); if (b) b.innerHTML = ic(on ? 'checkSq' : 'square', 16);
+  });
+  const sb = $('#selbar'); if (sb) { sb.hidden = !S.cardSel.size; $('#selcount').textContent = S.cardSel.size; }
+}
+function toggleSel(cid){ S.cardSel.has(cid) ? S.cardSel.delete(cid) : S.cardSel.add(cid); updateSel(); }
+function targetCards(n){
+  const ids = S.cardSel.size ? [...S.cardSel] : S.editCard ? [S.editCard] : [];
+  return ids.filter(id => n.cards.some(c => c.id === id));
+}
+function blockAt(cs, i){
+  const g = cs[i].group; if (!g) return [i, i];
+  let a = i, b = i; while (a > 0 && cs[a - 1].group === g) a--; while (b < cs.length - 1 && cs[b + 1].group === g) b++;
+  return [a, b];
+}
+function moveCard(n, cid, dir){
+  const cs = n.cards, i = cs.findIndex(c => c.id === cid); if (i < 0) return;
+  const [a, b] = blockAt(cs, i);
+  if ((dir < 0 && a === 0) || (dir > 0 && b === cs.length - 1)) return;
+  const [na, nb] = blockAt(cs, dir < 0 ? a - 1 : b + 1);
+  const blk = cs.slice(a, b + 1), nbr = cs.slice(na, nb + 1);
+  if (dir < 0) cs.splice(na, b - na + 1, ...blk, ...nbr); else cs.splice(a, nb - a + 1, ...nbr, ...blk);
+  touchNote(n); renderNoteDetail(); cardEl(cid)?.scrollIntoView({block:'nearest'});
+}
+async function groupCards(on){
+  const n = curNote(); if (!n) return;
+  const ids = targetCards(n);
+  if (on) {
+    if (ids.length < 2) return toast('Chọn ít nhất 2 thẻ để nhóm (Ctrl + bấm vào thẻ)', 'alert');
+    const g = uid(), first = n.cards.findIndex(c => ids.includes(c.id));
+    const sel = n.cards.filter(c => ids.includes(c.id)), rest = n.cards.filter(c => !ids.includes(c.id));
+    const before = n.cards.slice(0, first).filter(c => !ids.includes(c.id)).length;
+    sel.forEach(c => { c.group = g; });
+    n.cards = [...rest.slice(0, before), ...sel, ...rest.slice(before)];
+    toast(`Đã nhóm ${sel.length} thẻ`, 'group');
+  } else {
+    const groups = new Set(n.cards.filter(c => ids.includes(c.id) && c.group).map(c => c.group));
+    if (!groups.size) return toast('Thẻ đã chọn không nằm trong nhóm nào', 'alert');
+    n.cards.forEach(c => { if (groups.has(c.group)) delete c.group; });
+    toast('Đã bỏ nhóm', 'ungroup');
+  }
+  S.cardSel.clear(); touchNote(n); renderNoteDetail();
+}
+function pickNote(title, excludeId){
+  return new Promise(res => {
+    const d = $('#dlg-pick'); $('#pick-title').textContent = title; $('#pick-q').value = '';
+    const list = () => {
+      const q = $('#pick-q').value.trim().toLowerCase();
+      const ns = liveNotes().filter(x => x.id !== excludeId && (!q || noteSearchText(x).includes(q))).sort((a, b) => b.updated - a.updated).slice(0, 60);
+      $('#pick-list').innerHTML = `<li class="item" data-pick="__new"><div class="avatar" style="background:var(--accent)">${ic('plus', 20)}</div><div class="meta"><div class="t">Ghi chú mới</div><div class="u">Tạo ghi chú mới chứa các thẻ này</div></div></li>`
+        + ns.map(x => { const nb = bookOf(x.notebookId); return `<li class="item" data-pick="${x.id}"><div class="avatar" style="background:${nb ? nb.color : '#94a3b8'}">${ic('note', 18)}</div><div class="meta"><div class="t">${esc(x.title || 'Ghi chú không tên')}${x.id === S.sel ? ' (ghi chú này)' : ''}</div><div class="u">${esc(nb ? nb.name : 'Không thuộc sổ nào')}</div></div></li>`; }).join('');
+    };
+    list(); $('#pick-q').oninput = list;
+    let done = false; const fin = v => { if (done) return; done = true; d.close(); res(v); };
+    $('#pick-list').onclick = e => { const li = e.target.closest('[data-pick]'); if (li) fin(li.dataset.pick); };
+    d.onclose = () => fin(null);
+    d.showModal(); setTimeout(() => $('#pick-q').focus(), 30);
+  });
+}
+async function transferCards(mode, ids){
+  const n = curNote(); if (!n) return;
+  ids = (ids || targetCards(n)).filter(id => n.cards.some(c => c.id === id));
+  if (!ids.length) return toast('Hãy chọn thẻ trước (ô vuông ở góc thẻ, hoặc Ctrl + bấm vào thẻ)', 'alert');
+  const target = await pickNote(`${mode === 'move' ? 'Di chuyển' : 'Sao chép'} ${ids.length} thẻ tới…`, mode === 'move' ? n.id : null);
+  if (!target || !S.vault) return;
+  const dest = target === '__new' ? createNote(n.notebookId) : S.vault.notes.find(x => x.id === target);
+  if (!dest) return;
+  const gmap = {};
+  const copies = n.cards.filter(c => ids.includes(c.id)).map(c => {
+    const x = JSON.parse(JSON.stringify(c)); x.id = uid();
+    if (x.group) x.group = gmap[x.group] || (gmap[x.group] = uid());
+    if (x.items) x.items.forEach(i => { i.id = uid(); });
+    return x;
+  });
+  dest.cards.push(...copies); dest.updated = Date.now();
+  if (mode === 'move') n.cards = n.cards.filter(c => !ids.includes(c.id));
+  if (target === '__new') dest.title = (n.title || 'Ghi chú') + (mode === 'move' ? '' : ' (bản sao)');
+  S.cardSel.clear(); n.updated = Date.now(); await save(); render();
+  toast(`Đã ${mode === 'move' ? 'di chuyển' : 'sao chép'} ${ids.length} thẻ tới “${dest.title || 'Ghi chú không tên'}”`, mode === 'move' ? 'move' : 'copy');
+}
+async function deleteCards(ids){
+  const n = curNote(); if (!n || !ids.length) return;
+  if (!(await ask({title:`Xoá ${ids.length} thẻ?`, msg:'Thẻ sẽ bị xoá khỏi ghi chú này và không khôi phục được.', ok:'Xoá', danger:true}))) return;
+  n.cards = n.cards.filter(c => !ids.includes(c.id)); ids.forEach(id => S.cardSel.delete(id));
+  touchNote(n); renderNoteDetail();
+}
+
+/* ---------- thùng rác ---------- */
+function trashItems(){
+  const q = S.query.trim().toLowerCase();
+  return [
+    ...S.vault.entries.filter(e => e.trashed).map(e => ({kind:'pw', it:e, title:e.title, sub:e.username || host(e.url) || ''})),
+    ...S.vault.notes.filter(n => n.trashed).map(n => ({kind:'note', it:n, title:n.title || 'Ghi chú không tên', sub:noteSnippet(n)})),
+  ].filter(x => !q || (x.title + ' ' + x.sub).toLowerCase().includes(q)).sort((a, b) => b.it.trashed - a.it.trashed);
+}
+function findTrashed(id){
+  const e = S.vault.entries.find(x => x.id === id && x.trashed); if (e) return {kind:'pw', it:e};
+  const n = S.vault.notes.find(x => x.id === id && x.trashed); return n ? {kind:'note', it:n} : null;
+}
+const daysLeft = t => Math.max(0, TRASH_DAYS - Math.floor((Date.now() - t) / 864e5));
+function renderTrashList(){
+  const xs = trashItems();
+  $('#list-title').textContent = 'Thùng rác'; $('#list-count').textContent = xs.length;
+  $('#list-hint').textContent = `Tự xoá vĩnh viễn sau ${TRASH_DAYS} ngày`;
+  if (!xs.length) { $('#list').innerHTML = `<li class="empty">${ic('trash', 36)}<div>${S.query ? 'Không tìm thấy.' : 'Thùng rác trống.'}</div></li>`; return; }
+  $('#list').innerHTML = xs.map(x => `<li class="item ${S.sel === x.it.id ? 'sel' : ''}" data-id="${x.it.id}">
+    <div class="avatar" style="background:${x.kind === 'pw' ? catOf(x.it.category).color : '#94a3b8'};opacity:.75">${x.kind === 'pw' ? esc(x.title.trim()[0] || '?') : ic('note', 20)}</div>
+    <div class="meta"><div class="t">${esc(x.title)}</div><div class="u">${x.kind === 'pw' ? 'Mật khẩu' : 'Ghi chú'} · còn ${daysLeft(x.it.trashed)} ngày</div></div></li>`).join('');
+}
+function renderTrashDetail(){
+  const x = findTrashed(S.sel), D = $('#detail');
+  if (!x) {
+    D.innerHTML = `<div class="detail-inner"><div class="card tips" style="text-align:center;padding:40px 20px">${ic('trash', 40)}
+      <h3 style="margin:12px 0 6px">Thùng rác</h3><p class="hint" style="margin:0 0 16px">Mật khẩu và ghi chú đã xoá được giữ ở đây ${TRASH_DAYS} ngày, sau đó tự xoá vĩnh viễn.</p>
+      ${trashItems().length ? `<button class="btn" data-tact="empty">${ic('trash', 15)} Dọn sạch thùng rác (Ctrl+E)</button>` : ''}</div></div>`;
+    return;
+  }
+  const it = x.it, pw = x.kind === 'pw';
+  const rows = pw ? [['Tên đăng nhập', it.username], ['Website', it.url]].filter(r => r[1]) : [['Nội dung', noteSnippet(it).slice(0, 500)]];
+  D.innerHTML = `<div class="detail-inner">
+    <div class="d-head"><button class="icon-btn back-btn" data-tact="back" title="Quay lại">${ic('back')}</button>
+      <div style="min-width:0"><h1>${esc(pw ? it.title : it.title || 'Ghi chú không tên')}</h1><span class="chip">${ic(pw ? 'key' : 'note', 13)} ${pw ? 'Mật khẩu' : 'Ghi chú'} · đã xoá ${relTime(it.trashed)}</span></div></div>
+    <div class="card fields">${rows.length ? rows.map(([k, v]) => `<div class="frow"><div class="grow"><div class="lbl">${k}</div><div class="val notes">${esc(v) || '—'}</div></div></div>`).join('') : '<div class="frow"><div class="grow hint">Không có thông tin.</div></div>'}</div>
+    <div class="btn-row" style="margin-top:16px"><button class="btn primary" data-tact="restore">${ic('undo', 15)} Khôi phục</button><button class="btn" data-tact="purge" style="color:var(--danger)">${ic('trash', 15)} Xoá vĩnh viễn</button></div>
+    <p class="hint" style="margin-top:12px;font-size:12.5px">Tự xoá vĩnh viễn sau ${daysLeft(it.trashed)} ngày nữa.</p></div>`;
+}
+async function trashEntry(e){
+  e.trashed = e.updated = Date.now(); S.sel = null; document.body.classList.remove('show-detail');
+  await save(); render(); toast(`Đã chuyển “${e.title}” vào thùng rác`, 'trash');
+}
+async function trashNote(n){
+  if (!n) return;
+  if (noteIsEmpty(n)) discardNote(n); else { n.trashed = n.updated = Date.now(); }
+  S.sel = null; S.cardSel.clear(); document.body.classList.remove('show-detail');
+  await save(); render(); toast('Đã chuyển ghi chú vào thùng rác', 'trash');
+}
+async function restoreItem(x){
+  delete x.it.trashed; x.it.updated = Date.now();
+  if (x.kind === 'note' && x.it.notebookId && !bookOf(x.it.notebookId)) x.it.notebookId = null;
+  S.sel = null; document.body.classList.remove('show-detail');
+  await save(); render(); toast('Đã khôi phục', 'undo');
+}
+function purgeNow(x){
+  const coll = x.kind === 'pw' ? 'entries' : 'notes';
+  S.vault[coll] = S.vault[coll].filter(i => i !== x.it); S.vault.deleted[x.it.id] = Date.now();
+}
+async function purgeItem(x){
+  if (!(await ask({title:'Xoá vĩnh viễn?', msg:'Mục này sẽ bị xoá hẳn và không khôi phục được.', ok:'Xoá vĩnh viễn', danger:true}))) return;
+  purgeNow(x); S.sel = null; document.body.classList.remove('show-detail');
+  await save(); render(); toast('Đã xoá vĩnh viễn', 'trash');
+}
+async function emptyTrash(){
+  if (!S.vault) return;
+  const xs = trashItems(); if (!xs.length) return toast('Thùng rác đang trống');
+  if (!(await ask({title:'Dọn sạch thùng rác?', msg:`${xs.length} mục sẽ bị xoá vĩnh viễn và không khôi phục được.`, ok:'Dọn sạch', danger:true}))) return;
+  xs.forEach(purgeNow); S.sel = null; document.body.classList.remove('show-detail');
+  await save(); render(); toast('Đã dọn sạch thùng rác', 'trash');
+}
+function purgeOldTrash(){
+  const cut = Date.now() - TRASH_DAYS * 864e5; let n = 0;
+  for (const coll of ['entries', 'notes']) for (const it of S.vault[coll].filter(i => i.trashed && i.trashed < cut)) { purgeNow({kind:coll === 'entries' ? 'pw' : 'note', it}); n++; }
+  return n;
+}
+function deleteCurrent(){
+  if (S.view === 'notes') { const n = curNote(); if (!n) return; return S.cardSel.size ? deleteCards([...S.cardSel]) : trashNote(n); }
+  if (S.view === 'pw') { const e = S.vault.entries.find(x => x.id === S.sel && !x.trashed); if (e) trashEntry(e); }
+  if (S.view === 'trash') { const x = findTrashed(S.sel); if (x) purgeItem(x); }
+}
+
+/* ---------- thông tin & phím tắt ---------- */
+function showInfo(){
+  if (!S.vault) return;
+  let title, rows;
+  const n = curNote(), e = S.view === 'pw' && S.vault.entries.find(x => x.id === S.sel && !x.trashed);
+  if (n) {
+    const nb = bookOf(n.notebookId), cnt = t => n.cards.filter(c => c.type === t).length;
+    const chars = n.cards.filter(c => c.type === 'text').reduce((a, c) => a + plainText(c.html).trim().length, 0);
+    const items = n.cards.filter(c => c.type === 'check').flatMap(c => c.items || []);
+    title = n.title || 'Ghi chú không tên';
+    rows = [['Sổ ghi chú', nb ? nb.name : 'Không thuộc sổ nào'], ['Tạo lúc', fmtDateTime(n.created)], ['Sửa lần cuối', fmtDateTime(n.updated)],
+      ['Số thẻ', `${n.cards.length} — văn bản ${cnt('text')}, ảnh ${cnt('image')}, tập tin ${cnt('file')}, việc cần làm ${cnt('check')}`],
+      ['Số ký tự', chars.toLocaleString('vi-VN')], ['Việc cần làm', items.length ? `${items.filter(i => i.done).length}/${items.length} đã xong` : '—'],
+      ['Dung lượng', fmtSize(stable(n).length)]];
+  } else if (e) {
+    const st = strength(e.password);
+    title = e.title;
+    rows = [['Danh mục', catOf(e.category).name], ['Tạo lúc', fmtDateTime(e.created)], ['Cập nhật', fmtDateTime(e.updated)],
+      ['Đổi mật khẩu', e.password ? relTime(e.pwUpdated || e.created) : '—'], ['Độ mạnh', e.password ? `${st.label} (≈ ${st.bits} bit)` : '—']];
+  } else {
+    title = 'Két Mật Khẩu';
+    rows = [['Mật khẩu', liveEntries().length], ['Ghi chú', liveNotes().length], ['Sổ ghi chú', S.vault.notebooks.length],
+      ['Trong thùng rác', S.vault.entries.filter(x => x.trashed).length + S.vault.notes.filter(x => x.trashed).length],
+      ['Dung lượng két', fmtSize(BLOB ? Math.round(BLOB.data.length * 0.75) : 0)], ['Phiên bản', APP_VERSION + (NATIVE ? ' (Android)' : ' (web)')]];
+  }
+  $('#info-title').textContent = title;
+  $('#info-body').innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><code>${esc(v)}</code></div>`).join('');
+  $('#dlg-info').showModal();
+}
+const SHORTCUTS = [
+  ['Các phím tắt phổ biến', [['Sổ ghi chú mới', 'Ctrl + Shift + B'], ['Thông tin', 'Ctrl + I'], ['Khoá', 'Ctrl + L'], ['Xoá (chuyển vào thùng rác)', 'Ctrl + Del'], ['Thiết lập', 'Ctrl + S'], ['Phím tắt', 'Ctrl + /'], ['Tìm kiếm', 'Ctrl + K'], ['Tất cả sổ ghi chú', 'Ctrl + B'], ['Tất cả ghi chú', 'A'], ['Mục mới (mật khẩu / ghi chú)', 'N'], ['Sửa mật khẩu đang xem', 'E'], ['Chọn mục trên / dưới', '↑ / ↓']]],
+  ['Các ghi chú', [['Thẻ văn bản mới', 'Shift + N'], ['Thẻ hình ảnh mới', 'Shift + P'], ['Thẻ tập tin mới', 'Shift + F'], ['Thẻ danh mục kiểm tra mới', 'Shift + C'], ['Chọn nhiều thẻ', 'Ctrl + bấm vào thẻ'], ['Di chuyển thẻ ghi chú', 'Ctrl + Shift + C'], ['Sao chép thẻ ghi chú', 'Ctrl + Shift + M'], ['Nhóm các thẻ ghi chú', 'Ctrl + G'], ['Bỏ nhóm các thẻ ghi chú', 'Ctrl + Shift + G'], ['Bỏ chọn / thoát ô đang gõ', 'Esc']]],
+  ['Trình biên tập', [['Danh sách theo thứ tự', 'Ctrl + Shift + O'], ['Danh sách không theo thứ tự', 'Ctrl + Shift + U'], ['Căn trái', 'Ctrl + L'], ['Căn giữa', 'Ctrl + E'], ['Căn phải', 'Ctrl + R'], ['Căn đều', 'Ctrl + J']]],
+  ['Thùng rác', [['Thùng rác', 'T'], ['Dọn sạch thùng rác', 'Ctrl + E']]],
+];
+function openShortcuts(){
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  $('#keys-body').innerHTML = SHORTCUTS.map(([h, rows]) => `<h4>${h}</h4>${rows.map(([k, v]) => `<div class="kr"><span>${k}</span><kbd>${mac ? v.replace(/Ctrl/g, '⌘') : v}</kbd></div>`).join('')}`).join('')
+    + `<p class="hint" style="font-size:12px;margin:14px 0 0">Trong trình biên tập, Ctrl + L/E/R/J dùng để căn lề; ngoài trình biên tập, Ctrl + L là Khoá và Ctrl + E (trong Thùng rác) là Dọn sạch. Trên Chrome máy tính, Ctrl + Shift + C có thể bị trình duyệt dùng để mở công cụ nhà phát triển — khi đó hãy dùng nút “Di chuyển tới…”.</p>`;
+  $('#dlg-keys').showModal();
+}
+
+/* ---------- cài đặt ghi chú ---------- */
+const NOTE_OPTS = [['showTime', 'Hiển thị thời gian trên ghi chú'], ['checkBottom', 'Thêm việc cần làm vào dưới cùng'], ['linkPhones', 'Liên kết các số điện thoại'], ['linkUrls', 'URL liên kết trong trình soạn thảo'], ['linkPreview', 'Xem trước liên kết'], ['spell', 'Cho phép kiểm tra chính tả']];
+function renderNoteSettings(){
+  $('#note-settings').innerHTML = NOTE_OPTS.map(([k, label]) => `<label class="tgl"><span>${label}</span><input type="checkbox" data-ns="${k}" ${nset()[k] ? 'checked' : ''}><i></i></label>`).join('')
+    + `<p class="hint" style="font-size:12px;margin:8px 0 0">Xem trước liên kết được tạo ngay trên máy, không tải trang web về — để không lộ nội dung ghi chú.</p>`;
+}
+$('#note-settings').addEventListener('change', async e => {
+  const k = e.target.dataset.ns; if (!k || !S.vault) return;
+  nset()[k] = e.target.checked; await save({sync:false}); render();
+});
+
+/* ---------- sự kiện trong trang ghi chú / thùng rác ---------- */
+{
+  const D = $('#detail');
+  D.addEventListener('mousedown', e => { const b = e.target.closest('[data-fmt]'); if (b) { e.preventDefault(); fmt(b.dataset.fmt); } });
+  D.addEventListener('click', async e => {
+    if (!S.vault) return;
+    if (S.view === 'trash') {
+      const t = e.target.closest('[data-tact]'); if (!t) return;
+      const x = findTrashed(S.sel);
+      if (t.dataset.tact === 'back') { S.sel = null; document.body.classList.remove('show-detail'); render(); }
+      else if (t.dataset.tact === 'restore' && x) restoreItem(x);
+      else if (t.dataset.tact === 'purge' && x) purgeItem(x);
+      else if (t.dataset.tact === 'empty') emptyTrash();
+      return;
+    }
+    if (S.view !== 'notes') return;
+    const na = e.target.closest('[data-nact]');
+    if (na) {
+      switch (na.dataset.nact) {
+        case 'back': leaveNote(); S.sel = null; document.body.classList.remove('show-detail'); render(); break;
+        case 'info': showInfo(); break;
+        case 'trash': trashNote(curNote()); break;
+        case 'new': newNote(); break;
+        case 'newbook': newNotebook(); break;
+        case 'keys': openShortcuts(); break;
+      }
+      return;
+    }
+    const add = e.target.closest('[data-add]'); if (add) return addCard(add.dataset.add);
+    const sb = e.target.closest('[data-sel]');
+    if (sb) {
+      const a = sb.dataset.sel;
+      if (a === 'group') groupCards(true); else if (a === 'ungroup') groupCards(false);
+      else if (a === 'copy' || a === 'move') transferCards(a);
+      else if (a === 'del') deleteCards([...S.cardSel]);
+      else { S.cardSel.clear(); updateSel(); }
+      return;
+    }
+    const n = curNote(); if (!n) return;
+    const el = e.target.closest('.ncard'); if (!el) return;
+    const cid = el.dataset.cid, c = n.cards.find(x => x.id === cid); if (!c) return;
+    if ((e.ctrlKey || e.metaKey) && !e.target.closest('input, [contenteditable="true"], button')) { e.preventDefault(); return toggleSel(cid); }
+    const ca = e.target.closest('[data-cact]');
+    if (ca) {
+      switch (ca.dataset.cact) {
+        case 'select': toggleSel(cid); break;
+        case 'up': moveCard(n, cid, -1); break;
+        case 'down': moveCard(n, cid, 1); break;
+        case 'copy': transferCards('copy', [cid]); break;
+        case 'move': transferCards('move', [cid]); break;
+        case 'del': deleteCards([cid]); break;
+        case 'view': openImage(c); break;
+        case 'download': downloadCard(c); break;
+      }
+      return;
+    }
+    if (e.target.closest('[data-ci="del"]')) {
+      const {it} = ciOf(e.target); c.items = (c.items || []).filter(x => x !== it); touchNote(n); rerenderBody(c); return;
+    }
+    if (e.target.closest('.ntext.view')) startEdit(cid);
+  });
+  D.addEventListener('change', e => {
+    const n = curNote(); if (!n) return; const t = e.target;
+    if (t.id === 'note-nb') { n.notebookId = t.value || null; touchNote(n); return; }
+    if (t.dataset.ci === 'toggle') { const {c, it} = ciOf(t); if (!it) return; it.done = t.checked; touchNote(n); rerenderBody(c); }
+  });
+  D.addEventListener('input', e => {
+    const n = curNote(); if (!n) return; const t = e.target;
+    if (t.id === 'note-title') { n.title = t.value; return touchNote(n); }
+    if (t.isContentEditable && t.classList.contains('ntext')) { const c = cardOf(t); if (c) { c.html = t.innerHTML; touchNote(n); } return; }
+    if (t.dataset.ci === 'text') { const {it} = ciOf(t); if (it) { it.text = t.value; touchNote(n); } }
+  });
+  D.addEventListener('keydown', e => {
+    const n = curNote(); if (!n) return; const t = e.target;
+    if (t.id === 'note-title' && e.key === 'Enter') { e.preventDefault(); const first = n.cards.find(c => c.type === 'text'); return first ? startEdit(first.id) : addCard('text'); }
+    if (t.dataset.ci === 'add' && e.key === 'Enter') {
+      e.preventDefault(); const v = t.value.trim(); if (!v) return;
+      const c = cardOf(t), it = {id:uid(), text:v, done:false};
+      c.items = c.items || []; nset().checkBottom ? c.items.push(it) : c.items.unshift(it);
+      touchNote(n); rerenderBody(c); focusAdd(c); return;
+    }
+    if (t.dataset.ci === 'text' && e.key === 'Enter') { e.preventDefault(); return focusAdd(cardOf(t)); }
+    if (t.dataset.ci === 'text' && e.key === 'Backspace' && !t.value) {
+      e.preventDefault(); const {c, it} = ciOf(t); c.items = c.items.filter(x => x !== it); touchNote(n); rerenderBody(c); focusAdd(c);
+    }
+  });
+  D.addEventListener('focusout', e => {
+    const t = e.target;
+    if (!(t.isContentEditable && t.classList.contains('ntext'))) return;
+    const c = cardOf(t);
+    if (c) { c.html = sanitizeHTML(t.innerHTML); if (!plainText(c.html).trim()) c.html = ''; }
+    S.editCard = null; const fb = $('#fmtbar'); if (fb) fb.hidden = true;
+    if (c) setTimeout(() => { if (document.activeElement !== t) rerenderBody(c); }, 0);
+  });
+  D.addEventListener('paste', e => {
+    const t = e.target.closest && e.target.closest('.ntext[contenteditable="true"]'); if (!t) return;
+    e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  });
+  D.addEventListener('drop', e => {
+    if (!(e.target.closest && e.target.closest('.ntext[contenteditable="true"]'))) return;
+    e.preventDefault(); const txt = e.dataTransfer.getData('text/plain'); if (txt) document.execCommand('insertText', false, txt);
+  });
+}
+
+
 /* ---------------- theme ---------------- */
 function applyTheme(t){
   document.documentElement.dataset.theme = t; localStorage.setItem(THEME, t);
@@ -1485,8 +2446,9 @@ $('#brand-logo').innerHTML = ic('lock', 18);
 $('#btn-new').innerHTML = ic('plus', 16) + ' Thêm mục mới';
 $('#btn-gen').innerHTML = ic('dice'); $('#btn-settings').innerHTML = ic('sliders'); $('#btn-lock').innerHTML = ic('lock'); $('#btn-menu').innerHTML = ic('menu');
 $('#search-ic').outerHTML = ic('search', 16);
-$('#btn-new').onclick = () => openEntry(null);
-$('#fab-new').innerHTML = ic('plus', 26); $('#fab-new').onclick = () => openEntry(null);
+const newItem = () => S.view === 'notes' ? newNote() : openEntry(null);
+$('#btn-new').onclick = newItem;
+$('#fab-new').innerHTML = ic('plus', 26); $('#fab-new').onclick = newItem;
 $('#btn-gen').onclick = () => openGen();
 $('#btn-settings').onclick = () => openSettings();
 $('#btn-lock').onclick = () => { lock(); toast('Đã khoá két', 'lock'); };
@@ -1495,17 +2457,58 @@ $('#btn-menu').onclick = () => document.body.classList.toggle('nav-open');
 document.querySelectorAll('[data-close]').forEach(b => { if (!b.textContent.trim()) b.innerHTML = ic('x'); });
 document.body.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar, #btn-menu')) document.body.classList.remove('nav-open'); });
 
+/* ---------------- phím tắt ---------------- */
 document.addEventListener('keydown', e => {
   if (!S.vault || document.querySelector('dialog[open]')) return;
-  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); $('#q').select(); }
-  else if (e.key === 'Escape' && document.activeElement === $('#q')) { $('#q').value = ''; S.query = ''; renderList(analyze()); $('#q').blur(); }
-  else if (!typing && e.key.toLowerCase() === 'n') { e.preventDefault(); openEntry(null); }
-  else if (!typing && e.key.toLowerCase() === 'e' && S.sel) { e.preventDefault(); openEntry(S.vault.entries.find(x => x.id === S.sel)); }
-  else if (!typing && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-    const es = visibleEntries(analyze()); if (!es.length) return; e.preventDefault();
-    let i = es.findIndex(x => x.id === S.sel); i = e.key === 'ArrowDown' ? Math.min(es.length - 1, i + 1) : Math.max(0, i - 1);
-    S.sel = es[i].id; S.reveal = false; render(); document.querySelector('.item.sel')?.scrollIntoView({block:'nearest'});
+  const ae = document.activeElement;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(ae.tagName) || ae.isContentEditable;
+  const inEditor = ae.isContentEditable && ae.classList.contains('ntext');
+  const mod = e.ctrlKey || e.metaKey, sh = e.shiftKey, k = (e.key || '').toLowerCase();
+  const go = fn => { e.preventDefault(); e.stopPropagation(); fn(); };
+  const notes = S.view === 'notes';
+  if (mod && !sh && k === 'k') return go(() => { $('#q').focus(); $('#q').select(); });
+  if (mod && (k === '/' || k === '?')) return go(openShortcuts);
+  if (inEditor && mod) {                                   // phím tắt trình biên tập
+    if (sh && k === 'o') return go(() => fmt('insertOrderedList'));
+    if (sh && k === 'u') return go(() => fmt('insertUnorderedList'));
+    if (!sh && k === 'l') return go(() => fmt('justifyLeft'));
+    if (!sh && k === 'e') return go(() => fmt('justifyCenter'));
+    if (!sh && k === 'r') return go(() => fmt('justifyRight'));
+    if (!sh && k === 'j') return go(() => fmt('justifyFull'));
+  }
+  if (mod && sh && k === 'b') return go(newNotebook);
+  if (mod && !sh && k === 'b') return go(() => setNotes('__books'));
+  if (mod && !sh && k === 'i') return go(showInfo);
+  if (mod && !sh && k === 'l') return go(() => { lock(); toast('Đã khoá két', 'lock'); });
+  if (mod && !sh && k === 's') return go(() => openSettings());
+  if (mod && !sh && k === 'e' && S.view === 'trash') return go(emptyTrash);
+  if (notes && mod && !sh && k === 'g') return go(() => groupCards(true));
+  if (notes && mod && sh && k === 'g') return go(() => groupCards(false));
+  if (notes && mod && sh && k === 'c') return go(() => transferCards('move'));
+  if (notes && mod && sh && k === 'm') return go(() => transferCards('copy'));
+  if (mod && e.key === 'Delete' && (!typing || S.cardSel.size)) return go(deleteCurrent);
+  if (e.key === 'Escape') {
+    if (ae === $('#q')) { $('#q').value = ''; S.query = ''; renderList(analyze()); $('#q').blur(); }
+    else if (S.cardSel.size) { S.cardSel.clear(); renderNoteDetail(); }
+    else if (typing) ae.blur();
+    return;
+  }
+  if (typing || mod || e.altKey) return;
+  if (sh) {                                                // thẻ mới: Shift+N / P / F / C
+    const type = {n:'text', p:'image', f:'file', c:'check'}[k];
+    if (type) return go(() => addCard(type));
+    return;
+  }
+  if (k === 'a') return go(() => setNotes('all'));
+  if (k === 't') return go(setTrash);
+  if (k === 'n') return go(newItem);
+  if (k === 'e' && S.sel && S.view === 'pw') return go(() => openEntry(S.vault.entries.find(x => x.id === S.sel)));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const items = [...document.querySelectorAll('#list .item[data-id]')]; if (!items.length) return;
+    e.preventDefault();
+    let i = items.findIndex(x => x.dataset.id === S.sel);
+    i = e.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+    items[i].click(); document.querySelector('.item.sel')?.scrollIntoView({block:'nearest'});
   }
 });
 
@@ -1524,14 +2527,17 @@ document.addEventListener('visibilitychange', () => {
   if (S.vault?.settings.sync.on && Date.now() - Sync.last > 20000) syncNow(false);
 });
 /* sync across tabs: if another tab changes the vault, lock this one to avoid overwriting */
-addEventListener('storage', e => { if (e.key === STORE && S.vault) { lock(); toast('Két đã thay đổi ở tab khác — vui lòng mở khoá lại', 'lock'); } });
+if (chan) chan.onmessage = async () => {
+  if (S.vault) { lock(); toast('Két đã thay đổi ở tab khác — vui lòng mở khoá lại', 'lock'); }
+  BLOB = await DB.get(STORE).catch(() => BLOB); if (!S.vault && !$('#lock').hidden) showLock();
+};
 
 /* Tải sẵn thư viện đăng nhập Google trên web để cửa sổ đăng nhập không bị trình duyệt chặn */
 if (!NATIVE && /^https?:$/.test(location.protocol) && localStorage.getItem(GCLIENT)) loadGIS().catch(() => {});
 
 if (!window.crypto?.subtle) {
   document.body.innerHTML = '<div class="lock"><div class="lock-card center"><h1>Trình duyệt không hỗ trợ</h1><p class="sub">Cần trình duyệt hiện đại (Chrome, Edge, Firefox, Safari) và mở file trực tiếp hoặc qua https.</p></div></div>';
-} else showLock(true);
+} else loadBlob().then(() => showLock(true), () => showLock(true));
 </script>
 </body>
 </html>
