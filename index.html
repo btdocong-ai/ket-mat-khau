@@ -76,7 +76,7 @@ textarea{resize:vertical;min-height:72px}
 .center{text-align:center}
 
 /* ---------- app layout ---------- */
-.app{display:grid;grid-template-columns:248px 340px 1fr;height:100vh}
+.app{display:grid;grid-template-columns:var(--sbw,248px) var(--lw,340px) minmax(0,1fr);height:100vh}
 .sidebar{background:var(--panel2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:14px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:2px 6px}
 .brand .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff}
@@ -310,7 +310,7 @@ textarea{width:100%;font:12.5px ui-monospace,Consolas,monospace;border:1px solid
 /* ---------- responsive ---------- */
 .menu-btn{display:none}
 .fab{display:none}
-@media (max-width:1100px){.app{grid-template-columns:220px 300px 1fr}.detail-inner{padding:24px}}
+@media (max-width:1100px){.app{grid-template-columns:var(--sbw,220px) var(--lw,300px) minmax(0,1fr)}.detail-inner{padding:24px}}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .sidebar{position:fixed;inset:0 auto 0 0;width:270px;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
@@ -749,6 +749,138 @@ body.ne-full .detail{border-radius:0}
 .imp-t small{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}.imp-t small em{color:var(--danger);font-style:normal}
 .imp-t .imp-x{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .imp-warn{margin-top:10px;font-size:12.5px}.imp-warn summary{cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:6px}.imp-warn ul{margin:6px 0 0;padding-left:18px;color:var(--muted);max-height:160px;overflow:auto}
+
+/* =========================================================
+   1.7.0 — thu gọn menu/danh sách, hiệu ứng, nút Thêm, danh sách mật khẩu, nhóm, danh mục
+   ========================================================= */
+.sidebar>*{flex-shrink:0}
+.d-head{flex-wrap:wrap}
+.d-head>div:not(.d-actions):not(.avatar){flex:1 1 170px}
+.brand .bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand #btn-side{width:36px;height:36px;flex:none;color:var(--muted)}
+.split{position:absolute;top:0;right:0;width:10px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.split::after{content:"";position:absolute;top:50%;right:3px;width:4px;height:48px;border-radius:4px;background:color-mix(in srgb,var(--muted) 45%,transparent);transform:translateY(-50%);opacity:0;transition:opacity .15s}
+.listpane:hover .split::after,body.resizing .split::after{opacity:1}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing .app *{transition:none!important}
+.list-show{display:none}
+.listpane{container-type:inline-size}
+@media (max-width:860px){.desk-only,.split{display:none!important}}
+@media (min-width:861px){
+  body.list-hidden .app{grid-template-columns:var(--sbw) minmax(0,1fr)}
+  body.list-hidden .listpane{display:none}
+  body.list-hidden .list-show{display:grid;place-items:center;position:fixed;z-index:12;left:calc(var(--sbw) + 14px);top:50%;transform:translateY(-50%);width:26px;height:72px;border-radius:14px;cursor:pointer;color:var(--muted);padding:0}
+  body.list-hidden .list-show:hover{color:var(--accent)}
+  /* menu bên thu gọn thành thanh biểu tượng */
+  body.side-rail .sidebar{padding-left:10px;padding-right:10px;overflow-x:hidden}
+  body.side-rail .brand{flex-direction:column;gap:8px;padding:2px 0}
+  body.side-rail .brand .bt{display:none}
+  body.side-rail #btn-new{width:48px;height:48px;padding:0;justify-content:center;align-self:center;border-radius:999px}
+  body.side-rail #btn-new .bl{display:none}
+  body.side-rail .nav h4{font-size:0;height:0;margin:8px 8px;border-top:1px solid var(--border)}
+  body.side-rail .nav .nl,body.side-rail .nav .count,body.side-rail .nav-add span,body.side-rail .nav-sep{display:none}
+  body.side-rail .nav button,body.side-rail .nav button.sub{justify-content:center;padding:9px 0}
+  body.side-rail .nav .nav-add .ic{margin:0}
+  body.side-rail .sync-box{justify-content:center;padding:12px 0}
+  body.side-rail .sync-box .st{display:none}
+  body.side-rail #btn-qr-scan{font-size:0;padding:10px 0;justify-content:center}
+  body.side-rail .side-foot{flex-direction:column;align-items:center;gap:6px}
+}
+/* ---- hiệu ứng phát sáng + nảy (rê chuột, chạm) ---- */
+:root{--glow:0 0 0 1.5px color-mix(in srgb,var(--accent) 42%,transparent),0 8px 26px -6px color-mix(in srgb,var(--accent) 55%,transparent)}
+@keyframes fx-bump{0%{transform:scale(1)}30%{transform:scale(1.045)}55%{transform:scale(.985)}78%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes fx-press{0%{transform:scale(1)}35%{transform:scale(.93)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media (hover:hover){
+  .nav button:hover,.item:hover,.pt:hover,.btn:hover,.icon-btn:hover,.hb:hover,.nsel-bar button:hover,.stat:hover,.sync-box:hover,.pg-h:hover,.fab:hover,.list-show:hover,.srow:hover{box-shadow:var(--glow);animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}
+  .nt:hover{animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}
+  .nt:hover .th,.fm-row:hover,.pop-it:hover,.tb:hover{box-shadow:var(--glow)}
+}
+.tap{animation:fx-press .42s cubic-bezier(.3,.7,.4,1)!important;box-shadow:var(--glow)!important}
+.nt.tap{box-shadow:none!important}.nt.tap .th{box-shadow:var(--glow)}
+.drag-ghost,.drag-ghost *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.tap,.nav button,.item,.nt,.pt,.btn,.icon-btn,.hb,.nsel-bar button,.stat,.sync-box,.pg-h,.fab,.srow{animation:none!important}}
+/* ---- nút Thêm (kiểu “Tạo thư mục”): trắng kính, rê chuột / nhấn → xanh Facebook ---- */
+.btn.add{background:var(--glass-strong);color:var(--text);border:1px solid var(--glass-edge);box-shadow:var(--glass-hi),0 2px 10px rgba(20,40,100,.08);font-weight:600;transition:background .15s,color .15s,border-color .15s}
+@media (hover:hover){.btn.add:hover{background:#1877F2;border-color:#1877F2;color:#fff;box-shadow:0 0 0 1.5px rgba(24,119,242,.35),0 10px 26px -6px rgba(24,119,242,.65)}}
+.btn.add:active,.btn.add.tap{background:#1877F2!important;border-color:#1877F2!important;color:#fff!important;box-shadow:0 0 0 1.5px rgba(24,119,242,.35),0 10px 26px -6px rgba(24,119,242,.65)!important}
+/* ---- danh sách mật khẩu ---- */
+.pwl .pe{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pwl .grid{list-style:none;margin:0;padding:0}
+.pwl .grp{list-style:none;margin:0 0 6px}
+.pwl .grp h5:empty{display:none}
+.pwl.v-list .grid,.pwl.v-simple .grid{display:flex;flex-direction:column;gap:2px}
+.pe .rad{margin-right:-2px}
+.pe.tint{background:color-mix(in srgb,var(--ec) 13%,transparent);border-color:color-mix(in srgb,var(--ec) 30%,transparent)}
+.pe.tint.sel{background:color-mix(in srgb,var(--ec) 22%,var(--glass-strong))}
+.pe.chk{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.item .t .tt{overflow:hidden;text-overflow:ellipsis}
+.item .t .lk{color:var(--muted);display:inline-flex}
+.pe.locked .u{letter-spacing:.02em}
+.item.simple{padding:7px 10px;gap:10px}
+.item.simple .avatar{width:30px;height:30px;border-radius:10px;font-size:13px}
+.item .ex{display:none;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cchip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:600;font-size:11.5px}
+@container (min-width:560px){.pwl.v-list .item .ex-h{display:block;width:24%;flex:none}.pwl.v-list .item .ex-d{display:block;width:58px;flex:none;text-align:right}}
+@container (min-width:760px){.pwl.v-list .item .ex-c{display:block;width:150px;flex:none}}
+.pwl.v-gridL .grid,.pwl.v-gridS .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:4px 2px}
+.pwl.v-gridS .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 10px 12px;border-radius:22px;background:var(--panel);border:1px solid var(--glass-edge,var(--border));box-shadow:var(--glass-hi,none);cursor:pointer;min-width:0}
+.pt .avatar{width:52px;height:52px;border-radius:16px;font-size:21px}
+.pwl.v-gridS .pt{padding:12px 6px 10px;border-radius:18px}
+.pwl.v-gridS .pt .avatar{width:40px;height:40px;border-radius:13px;font-size:16px}
+.pt-t{font-weight:600;font-size:13.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwl.v-gridS .pt-t{font-size:12px}
+.pt-u{font-size:12px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .flags{position:absolute;bottom:8px;right:10px}
+.pt .star{position:absolute;top:8px;right:10px;color:#ffb800}
+.pt .rad{position:absolute;top:8px;left:8px;background:var(--glass-strong,var(--panel))}
+.pt .rad.on{background:var(--accent)}
+.pt.sel{background:var(--glass-strong);outline:2.5px solid var(--accent);outline-offset:1px}
+.pt.chk{outline:2.5px solid var(--accent);outline-offset:1px}
+.pt.tint{background:color-mix(in srgb,var(--ec) 16%,var(--panel))}
+/* nhóm */
+.pg{list-style:none;margin:4px 0 10px;border-radius:20px;background:color-mix(in srgb,var(--c) 6%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);padding:2px 4px 6px}
+.pg.closed{padding-bottom:2px}
+.pg-h{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 8px;border-radius:16px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.pg-fold{color:var(--muted);display:inline-flex}
+.pg-dot{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.pg-n{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-c{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.pg-k{margin-left:auto;font-size:12px;color:var(--muted);background:var(--hover);border-radius:99px;padding:1px 8px}
+.pg-more{width:32px;height:32px}
+.pg-empty{list-style:none;color:var(--muted);font-size:12.5px;text-align:center;padding:12px 8px;border:1.5px dashed var(--border);border-radius:14px;margin:2px 4px 4px;grid-column:1/-1}
+.ungrp h5{margin:12px 6px 6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+/* kéo thả */
+body.dragging,body.dragging *{cursor:grabbing!important}
+.drag-ghost{position:fixed;z-index:95;pointer-events:none;list-style:none;margin:0;opacity:.94;background:var(--glass-strong)!important;border:1px solid var(--glass-edge);border-radius:18px;box-shadow:0 20px 44px rgba(20,40,100,.32)!important;transform:rotate(-1.5deg) scale(1.03)}
+.drag-ghost .dg-n{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:#1877F2;color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.drag-src{opacity:.35}
+.pe.lift,.pg-h.lift{transform:scale(1.03);box-shadow:var(--glow);transition:transform .15s}
+.drop-in{outline:2.5px dashed #1877F2;outline-offset:2px;background:rgba(24,119,242,.10)!important}
+.drop-before,.drop-after{position:relative}
+.drop-before::before,.drop-after::after{content:"";position:absolute;left:6px;right:6px;height:3px;border-radius:3px;background:#1877F2;box-shadow:0 0 10px rgba(24,119,242,.6);z-index:2;pointer-events:none}
+.drop-before::before{top:-3px}.drop-after::after{bottom:-3px}
+.pt.drop-before::before,.pt.drop-after::after{top:8px;bottom:8px;left:auto;right:auto;width:3px;height:auto}
+.pt.drop-before::before{left:-7px}.pt.drop-after::after{right:-7px}
+#nav .drop-in{background:rgba(24,119,242,.14)!important}
+/* mục khoá riêng */
+.e-locked{text-align:center;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted)}
+.e-locked h3{margin:6px 0 0;color:var(--text);font-size:17px}
+.e-locked p{margin:0 0 10px;max-width:360px}
+.ef-flags{display:flex;gap:8px 22px;flex-wrap:wrap;margin:-4px 0 12px}
+/* menu: chấm danh mục, màu, quản lý danh mục */
+.pc-dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--c);color:#fff;vertical-align:middle;margin-right:6px}
+#fd-dot:not(:empty){width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:#fff}
+.fd-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
+.fd-ic{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.fd-ic.on{background:var(--c);color:#fff;border-color:var(--c)}
+.cm-gone{list-style:none;padding:12px 4px 4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cm-gone h5{width:100%;margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:600}
+.fm-row.off .fdot,.fm-row.off .fm-n{opacity:.5}
+.fm-hid{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
+.fm-eye{width:34px;height:34px;color:var(--muted)}
+.sname small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.dlg footer .btn.add .ic{margin-right:4px}
 </style>
 </head>
 <body>
@@ -795,8 +927,8 @@ body.ne-full .detail{border-radius:0}
 <!-- ================= APP ================= -->
 <div id="app" class="app" hidden>
   <aside class="sidebar">
-    <div class="brand"><div class="logo" id="brand-logo"></div>Két Mật Khẩu</div>
-    <button class="btn primary block ico-only-m" id="btn-new"></button>
+    <div class="brand"><div class="logo" id="brand-logo"></div><span class="bt">Két Mật Khẩu</span><button class="icon-btn desk-only" id="btn-side" title="Thu gọn menu" aria-label="Thu gọn / mở rộng menu"></button></div>
+    <button class="btn add block ico-only-m" id="btn-new"></button>
     <nav class="nav" id="nav"></nav>
     <button class="sync-box" id="sync-box" style="margin-top:auto" title="Đồng bộ Google Drive"><span class="sd" id="sync-dot"></span><span class="st"><b id="sync-t">Google Drive</b><span id="sync-s">Chưa kết nối</span></span></button>
     <button class="btn block" id="btn-qr-scan" hidden title="Quét mã QR trên trang web để đăng nhập"></button>
@@ -811,22 +943,19 @@ body.ne-full .detail{border-radius:0}
   <section class="listpane">
     <div class="list-head">
       <button class="icon-btn menu-btn" id="btn-menu" title="Menu"></button>
-      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span><span id="list-acts" class="list-acts"></span><button class="icon-btn lock-mini" id="btn-lock-mini" title="Khoá ngay (Ctrl+L)" aria-label="Khoá ngay"></button>
+      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span><span id="list-acts" class="list-acts"></span><button class="icon-btn desk-only" id="btn-list-hide" title="Thu gọn danh sách (Ctrl+\)" aria-label="Thu gọn danh sách"></button><button class="icon-btn lock-mini" id="btn-lock-mini" title="Khoá ngay (Ctrl+L)" aria-label="Khoá ngay"></button>
     </div>
     <div class="nsel-top" id="nsel-top" hidden><button type="button" class="rad" id="nsel-all" aria-label="Chọn tất cả"></button><span>Tất cả</span><b id="nsel-count"></b><button type="button" class="btn sm" id="nsel-exit">Thoát</button></div>
     <div class="search"><span id="search-ic"></span><input type="search" id="q" placeholder="Tìm tên, email, website…"><kbd>Ctrl K</kbd></div>
     <div class="list-tools">
       <span id="list-hint"></span>
-      <select id="sort" title="Sắp xếp">
-        <option value="name">Tên A → Z</option>
-        <option value="updated">Mới cập nhật</option>
-        <option value="created">Mới thêm</option>
-      </select>
     </div>
     <ul class="list" id="list"></ul>
     <button class="fab" id="fab-new" title="Thêm mục mới" aria-label="Thêm mục mới"></button>
     <div class="nsel-bar glass" id="nsel-bar" hidden></div>
+    <div class="split" id="split" title="Kéo để đổi độ rộng · bấm đúp để đặt lại"></div>
   </section>
+  <button class="list-show glass" id="list-show" title="Hiện danh sách (Ctrl+\)" aria-label="Hiện danh sách"></button>
 
   <main class="detail" id="detail"></main>
 </div>
@@ -839,8 +968,9 @@ body.ne-full .detail{border-radius:0}
       <div class="field"><label for="ef-title">Tên mục *</label><input type="text" id="ef-title" required maxlength="120" placeholder="VD: Gmail cá nhân, Vietcombank…"></div>
       <div class="row2">
         <div class="field"><label for="ef-cat">Danh mục</label><select id="ef-cat"></select></div>
-        <div class="field"><label class="check" style="padding:10px 0"><input type="checkbox" id="ef-fav"> Yêu thích ⭐</label></div>
+        <div class="field"><label for="ef-grp">Nhóm</label><select id="ef-grp"></select></div>
       </div>
+      <div class="ef-flags"><label class="check"><input type="checkbox" id="ef-fav"> Yêu thích ⭐</label><label class="check" title="Phải xác nhận vân tay hoặc mật khẩu chính mới xem được mục này"><input type="checkbox" id="ef-lock"> Khoá riêng mục này 🔒</label></div>
       <div class="field"><label for="ef-user">Tên đăng nhập / Email / Số TK</label><input type="text" id="ef-user" autocomplete="off" spellcheck="false"></div>
       <div class="field">
         <label for="ef-pw">Mật khẩu</label>
@@ -1068,6 +1198,8 @@ body.ne-full .detail{border-radius:0}
       <div class="field fd-name"><span id="fd-dot"></span><input type="text" id="fd-name" maxlength="60" placeholder="Tên thư mục" autocomplete="off"></div>
       <h5 class="sty-h">Màu</h5>
       <div id="fd-colors"></div>
+      <h5 class="sty-h" id="fd-ih" hidden>Biểu tượng</h5>
+      <div id="fd-icons" class="fd-icons" hidden></div>
     </div>
     <footer><button type="button" class="btn ghost" id="fd-del" style="color:var(--danger);margin-right:auto" hidden>Xoá</button><button type="button" class="btn ghost" id="fd-cancel">Thoát</button><button type="button" class="btn primary" id="fd-ok">Thêm</button></footer>
   </form>
@@ -1076,7 +1208,14 @@ body.ne-full .detail{border-radius:0}
   <form onsubmit="return false">
     <header><h3>Quản lý thư mục</h3><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn sm" id="fm-pick">Chọn</button><button type="button" class="icon-btn" data-close></button></div></header>
     <div class="dlg-body"><ul class="fm-list" id="fm-list"></ul></div>
-    <footer><button type="button" class="btn" id="fm-del" style="color:var(--danger);margin-right:auto" hidden>Xoá</button><button type="button" class="btn primary" id="fm-new">Tạo thư mục</button></footer>
+    <footer><button type="button" class="btn" id="fm-del" style="color:var(--danger);margin-right:auto" hidden>Xoá</button><button type="button" class="btn add" id="fm-new"><span class="cm-pl"></span>Tạo thư mục</button></footer>
+  </form>
+</dialog>
+<dialog id="dlg-cats" class="dlg" style="width:min(480px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3>Danh mục mật khẩu</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body"><p class="hint" style="font-size:12.5px;margin:0 0 8px">Chạm để sửa tên, màu, biểu tượng hoặc xoá. Kéo ⇕ để sắp xếp. Xoá danh mục thì các mục bên trong chuyển sang “Khác”, không mất dữ liệu.</p><ul class="fm-list" id="cm-list"></ul></div>
+    <footer><button type="button" class="btn add" id="cm-new"><span class="cm-pl"></span>Thêm danh mục</button></footer>
   </form>
 </dialog>
 <dialog id="dlg-sort" class="dlg" style="width:min(440px,calc(100vw - 24px))">
@@ -1259,6 +1398,10 @@ const P = {
   folderPlus:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
   chevR:'<path d="m9 6 6 6-6 6"/>',
   chevL:'<path d="m15 6-6 6 6 6"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+  sideL:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
+  chevsL:'<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
+  chevsR:'<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
   fontColor:'<path d="M6 17 12 3l6 14M8.5 11.5h7"/>',
   hilite:'<rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M8.5 7.5h7M12 7.5v7"/>',
   droplet:'<path d="M12 2.7s6.5 7 6.5 11.8a6.5 6.5 0 0 1-13 0C5.5 9.7 12 2.7 12 2.7z"/>',
@@ -1276,7 +1419,7 @@ const ic = (n, s = 18, fill = false) =>
   `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const CATS = [
+const CATS_DEF = [
   {id:'login',  name:'Đăng nhập web',   icon:'globe',  color:'#6366f1'},
   {id:'bank',   name:'Ngân hàng & Ví',  icon:'card',   color:'#059669'},
   {id:'email',  name:'Email',           icon:'mail',   color:'#0ea5e9'},
@@ -1285,7 +1428,19 @@ const CATS = [
   {id:'wifi',   name:'Wi‑Fi & Thiết bị',icon:'wifi',   color:'#8b5cf6'},
   {id:'other',  name:'Khác',            icon:'folder', color:'#64748b'},
 ];
-const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
+/* Danh mục mật khẩu: 7 danh mục có sẵn + danh mục tự tạo. vault.cats chỉ lưu phần thay đổi
+   (đổi tên/màu/biểu tượng/thứ tự, removed:true khi xoá) → đồng bộ theo từng danh mục như các mục khác. */
+const CAT_ICONS = ['globe', 'card', 'mail', 'users', 'brief', 'wifi', 'folder', 'key', 'phone', 'cloud', 'shield', 'star', 'tag', 'book', 'music', 'camera', 'lock', 'note'];
+const CAT_COLORS = ['#6366f1', '#059669', '#0ea5e9', '#ec4899', '#f59e0b', '#8b5cf6', '#64748b', '#ef4444', '#14b8a6', '#84cc16', '#f97316', '#a855f7'];
+function cats(all = false){
+  const rec = new Map(((S.vault && S.vault.cats) || []).map(c => [c.id, c]));
+  const fix = c => Object.assign(c, {name:String(c.name || 'Danh mục').slice(0, 60), icon:CAT_ICONS.includes(c.icon) ? c.icon : 'folder', color:okHex(c.color, '#64748b')});
+  const out = CATS_DEF.map((d, i) => fix(Object.assign({}, d, {order:i * 10, builtin:true}, rec.get(d.id) || {}, {id:d.id})));
+  for (const c of rec.values()) if (!CATS_DEF.some(d => d.id === c.id)) out.push(fix(Object.assign({order:1000}, c)));
+  return out.filter(c => all || !c.removed || c.id === 'other').sort((x, y) => (x.order ?? 1e9) - (y.order ?? 1e9));
+}
+const catOf = id => { const cs = cats(); return cs.find(c => c.id === id) || cs.find(c => c.id === 'other'); };
+const isCat = id => cats().some(c => c.id === id);
 
 /* ---------------- crypto ---------------- */
 function toB64(buf){ const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -1322,16 +1477,24 @@ async function unseal(blob, pw, share = null){
 const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' && typeof b.salt === 'string' && typeof b.iv === 'string' && typeof b.data === 'string' && Number.isInteger(b.iter) && b.iter >= 100000;
 
 /* ---------------- state ---------------- */
-const S = {oldKeys:[], mfa:null, share:null, key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sort:'name', nsort:'updated', sel:null, reveal:false, cardSel:new Set(), tmode:'text', tool:'pen', read:false, nsel:new Set(), nselOn:false, openLocked:null, lastCard:null, editCard:null, pickNote:null, fsize:16, fcolor:'', bcolor:'', lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
+/* trạng thái giao diện riêng từng thiết bị (không chứa dữ liệu két) */
+const UI_KEY = 'ketmk-ui';
+const UI = (() => {
+  let u = {}; try { u = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch {}
+  return {side:!!u.side, listHidden:!!u.listHidden, lw:u.lw && typeof u.lw === 'object' ? u.lw : {}, fold:Array.isArray(u.fold) ? u.fold.filter(x => typeof x === 'string').slice(0, 500) : []};
+})();
+const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch {} };
+const S = {openLockedE:null, oldKeys:[], mfa:null, share:null, key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sel:null, reveal:false, cardSel:new Set(), tmode:'text', tool:'pen', read:false, nsel:new Set(), nselOn:false, openLocked:null, lastCard:null, editCard:null, pickNote:null, fsize:16, fcolor:'', bcolor:'', lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
 const NOTE_DEFAULTS = {showTime:true, checkBottom:true, linkPhones:true, linkUrls:true, linkPreview:true, spell:true,
   view:'gridL', sort:'updatedDesc', groupDate:true, style:{page:'scroll', bg:'', tpl:'blank'}, tools:null, hideScroll:true, blockBack:true, hideNav:true, finger:true, math:false,
   pen:{t:'ball', c:'#1f3dff', w:30, straight:false}, hl:{t:'chisel', c:'#ffe14d', w:40, a:45, straight:true}, eraser:{mode:'stroke', w:30, hlOnly:false}, lasso:{mode:'lasso', partial:true}};
+const PW_DEFAULTS = {view:'list', sort:'nameAsc'};
 const NOTE_NESTED = ['style', 'pen', 'hl', 'eraser', 'lasso'];
 const TRASH_DAYS = 30;
-const defaultVault = () => ({entries:[], notes:[], notebooks:[], deleted:{}, settings:{lock:{leave:true, screen:true, idle:5, at:0}, clipClear:30, sync:{on:false}, notes:JSON.parse(JSON.stringify(NOTE_DEFAULTS))}});
+const defaultVault = () => ({entries:[], notes:[], notebooks:[], cats:[], pgroups:[], porder:[], deleted:{}, settings:{lock:{leave:true, screen:true, idle:5, at:0}, clipClear:30, sync:{on:false}, notes:JSON.parse(JSON.stringify(NOTE_DEFAULTS))}});
 function normalizeVault(){
   const d = defaultVault(), v = S.vault;
-  for (const c of ['entries', 'notes', 'notebooks']) v[c] = Array.isArray(v[c]) ? v[c] : [];
+  for (const c of COLLS) v[c] = Array.isArray(v[c]) ? v[c] : [];
   v.deleted = v.deleted || {};
   const old = v.settings || {};
   v.settings = Object.assign(d.settings, old);
@@ -1343,6 +1506,7 @@ function normalizeVault(){
   delete v.settings.autoLock; delete v.settings.lockV;
   v.settings.notes = Object.assign({}, NOTE_DEFAULTS, v.settings.notes || {});
   for (const k of NOTE_NESTED) v.settings.notes[k] = Object.assign({}, NOTE_DEFAULTS[k], typeof v.settings.notes[k] === 'object' && v.settings.notes[k] || {});
+  v.settings.pw = Object.assign({}, PW_DEFAULTS, typeof v.settings.pw === 'object' && v.settings.pw || {});
 }
 const liveEntries = () => S.vault.entries.filter(e => !e.trashed);
 const liveNotes = () => S.vault.notes.filter(n => !n.trashed);
@@ -1582,7 +1746,7 @@ $('#lock-form').addEventListener('submit', async ev => {
   const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang xử lý…';
   try {
     if (!blob) {
-      S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(pw, S.salt, S.iter); S.vault = defaultVault();
+      S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(pw, S.salt, S.iter); S.vault = defaultVault(); normalizeVault();
       await save(); toast('Đã tạo két mật khẩu');
     } else {
       const r = await unseal(blob, pw);
@@ -1620,7 +1784,8 @@ function lock(){
   document.body.classList.remove('nsel-on', 'ne-full'); $('#nsel-top').hidden = $('#nsel-bar').hidden = true; closePop();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   clearTimeout(Sync.timer); Sync.timer = null; Sync.again = false; S.oldKeys = [];
-  S.key = null; S.vault = null; S.salt = null; S.mfa = null; S.share = null; S.sel = null; S.reveal = false;
+  S.key = null; S.vault = null; S.salt = null; S.mfa = null; S.share = null; S.sel = null; S.reveal = false; S.openLockedE = null;
+  if (DR.on) { DR.on = false; DR.ghost && DR.ghost.remove(); document.body.classList.remove('dragging'); }
   $('#detail').innerHTML = ''; $('#list').innerHTML = '';
   document.body.classList.remove('show-detail', 'nav-open');
   showLock();
@@ -1667,6 +1832,7 @@ function enterApp(){
   if (NATIVE) setTimeout(pullShared, 400);
 }
 function render(){
+  applyLayout();
   const a = analyze(); renderNav(a); renderList(a);
   if (!(S.view === 'notes' && editingInNote())) renderDetail(a);
 }
@@ -1678,10 +1844,10 @@ const FILTERS = {
   weak:{name:'Mật khẩu yếu', icon:'alert'}, reused:{name:'Mật khẩu dùng lại', icon:'repeat'}, old:{name:'Mật khẩu cũ', icon:'clock'},
 };
 function renderNav(a){
-  const es = liveEntries(), n = id => es.filter(e => e.category === id).length;
-  const ns = liveNotes(), bs = books();
+  const es = liveEntries(), n = id => es.filter(e => catOf(e.category).id === id).length;
+  const ns = shownNotes(), bs = shownBooks();
   const trashN = S.vault.entries.filter(e => e.trashed).length + S.vault.notes.filter(x => x.trashed).length;
-  const item = (attr, active, label, icon, count, color, bad) => `<button ${attr} class="${active ? 'active' : ''}">
+  const item = (attr, active, label, icon, count, color, bad) => `<button ${attr} class="${active ? 'active' : ''}" title="${esc(label)}">
     ${color ? `<span class="dot" style="background:${color}">${ic(icon, 13)}</span>` : ic(icon, 18)}<span class="nl">${esc(label)}</span>
     <span class="count ${bad ? 'bad' : ''}">${count}</span></button>`;
   const pw = S.view === 'pw', nt = S.view === 'notes';
@@ -1700,22 +1866,23 @@ function renderNav(a){
     '<div class="nav-sep"></div>' +
     nbtn('__books', 'Thư mục', 'folder', bs.length) +
     bs.map(b => nbtn(b.id, b.name, 'folder', ns.filter(x => x.notebookId === b.id).length, okHex(b.color, '#9ca3af')).replace('<button ', '<button data-sub ').replace('class="', 'class="sub ')).join('') +
-    '<button data-managebooks class="nav-add">' + ic('sliders', 16) + '<span>Quản lý thư mục</span></button>' +
+    '<button data-managebooks class="nav-add" title="Quản lý thư mục">' + ic('sliders', 16) + '<span>Quản lý thư mục</span></button>' +
     '<h4>Danh mục mật khẩu</h4>' +
-    CATS.map(c => btn(c.id, c.name, c.icon, n(c.id), c.color)).join('');
+    cats().map(c => btn(c.id, c.name, c.icon, n(c.id), c.color)).join('') +
+    '<button data-managecats class="nav-add" title="Thêm, bớt, sửa danh mục">' + ic('sliders', 16) + '<span>Quản lý danh mục</span></button>';
   const notes = S.view === 'notes';
-  $('#btn-new').innerHTML = ic('plus', 16) + `<span class="bl"> ${notes ? 'Ghi chú mới' : 'Thêm mật khẩu'}</span>`; $('#btn-new').title = notes ? 'Ghi chú mới' : 'Thêm mật khẩu';
+  $('#btn-new').innerHTML = ic('plus', 16) + `<span class="bl"> ${notes ? 'Thêm ghi chú' : 'Thêm mật khẩu'}</span>`; $('#btn-new').title = notes ? 'Thêm ghi chú' : 'Thêm mật khẩu';
   $('#fab-new').hidden = S.view === 'trash';
   $('#q').placeholder = notes ? 'Tìm trong ghi chú…' : S.view === 'trash' ? 'Tìm trong thùng rác…' : 'Tìm tên, email, website…';
-  $('#sort').value = notes ? S.nsort : S.sort;
 }
 $('#nav').addEventListener('click', e => {
-  const b = e.target.closest('[data-f], [data-nb], [data-trash], [data-newbook], [data-managebooks]'); if (!b) return;
+  const b = e.target.closest('[data-f], [data-nb], [data-trash], [data-newbook], [data-managebooks], [data-managecats]'); if (!b) return;
   document.body.classList.remove('nav-open');
   if (b.dataset.f) setFilter(b.dataset.f);
   else if (b.dataset.nb) setNotes(b.dataset.nb);
   else if (b.hasAttribute('data-trash')) setTrash();
   else if (b.hasAttribute('data-managebooks')) { if (S.view !== 'notes') setNotes('__books'); openFolders(); }
+  else if (b.hasAttribute('data-managecats')) openCats();
   else newNotebook();
 });
 function leaveNote(){
@@ -1726,10 +1893,31 @@ function leaveNote(){
   if (document.body.classList.contains('ne-full')) toggleFull();
   else if (NATIVE && wasPen) nat('immersive', {on:false}).catch(() => {});
 }
-function setView(view){ leaveNote(); if (S.nselOn) nselEnd(); S.view = view; S.sel = null; S.reveal = false; document.body.classList.remove('show-detail'); }
+function setView(view){ leaveNote(); if (S.nselOn) nselEnd(); S.view = view; S.sel = null; S.reveal = false; S.openLockedE = null; document.body.classList.remove('show-detail'); }
 function setFilter(f){ setView('pw'); S.filter = f; render(); }
 function setNotes(nb){ setView('notes'); S.nb = ['all', '__books', 'fav', 'locked'].includes(nb) || S.vault.notebooks.some(b => b.id === nb) ? nb : 'all'; render(); }
 function setTrash(){ setView('trash'); render(); }
+
+/* ---------- danh sách mật khẩu: sắp xếp, nhóm, kiểu xem ---------- */
+const pset = () => S.vault.settings.pw;
+const entryOf = id => S.vault.entries.find(e => e.id === id && !e.trashed);
+const porder = id => S.vault.porder.find(o => o.id === id);
+function orderMap(id){ const o = porder(id); return new Map((o && Array.isArray(o.ids) ? o.ids : []).map((x, i) => [x, i])); }
+function setOrder(id, ids){ let o = porder(id); if (!o) { o = {id, created:Date.now()}; S.vault.porder.push(o); } o.ids = ids; o.updated = Date.now(); }
+function entrySorter(){
+  const s = pset().sort;
+  if (s === 'manual') { const m = orderMap('e'); return (x, y) => (m.get(x.id) ?? 1e9) - (m.get(y.id) ?? 1e9) || (x.created || 0) - (y.created || 0); }
+  const [k, dir] = SORTS[s] || SORTS.nameAsc;
+  return k === 'name' ? (x, y) => dir * (x.title || '').localeCompare(y.title || '', 'vi') : (x, y) => dir * ((x[k] || 0) - (y[k] || 0));
+}
+/* nhóm mật khẩu (VD: Facebook, Zalo trong “Mạng xã hội”) — lưu trong vault.pgroups */
+const groupOf = id => id ? S.vault.pgroups.find(g => g.id === id) : null;
+function groupsFor(cat){
+  const m = orderMap('g');
+  return S.vault.pgroups.filter(g => !cat || catOf(g.cat).id === cat).sort((x, y) => (m.get(x.id) ?? 1e9) - (m.get(y.id) ?? 1e9) || (x.name || '').localeCompare(y.name || '', 'vi'));
+}
+const entryGroup = e => { const g = groupOf(e.groupId); return g && catOf(g.cat).id === catOf(e.category).id ? g : null; };
+const pwShowGroups = () => !S.query.trim() && (S.filter === 'all' || isCat(S.filter));
 
 function visibleEntries(a){
   let es = liveEntries();
@@ -1737,50 +1925,85 @@ function visibleEntries(a){
   if (f === 'fav') es = es.filter(e => e.fav);
   else if (f === 'issues') es = es.filter(e => { const r = a.res.get(e.id); return r.weak || r.reused || r.old; });
   else if (f === 'weak' || f === 'reused' || f === 'old') es = es.filter(e => a.res.get(e.id)[f]);
-  else if (f !== 'all') es = es.filter(e => e.category === f);
+  else if (f !== 'all') es = es.filter(e => catOf(e.category).id === f);
   const q = S.query.trim().toLowerCase();
-  if (q) es = es.filter(e => [e.title, e.username, e.url, e.notes].some(x => (x || '').toLowerCase().includes(q)));
-  const by = {name:(x, y) => x.title.localeCompare(y.title, 'vi'), updated:(x, y) => y.updated - x.updated, created:(x, y) => y.created - x.created}[S.sort];
-  return es.sort(by);
+  /* mục khoá riêng: chỉ tìm theo tên, không lộ tên đăng nhập / ghi chú */
+  if (q) es = es.filter(e => (e.locked ? [e.title] : [e.title, e.username, e.url, e.notes]).some(x => (x || '').toLowerCase().includes(q)));
+  return es.sort(entrySorter());
+}
+const PW_VIEWS = ['gridL', 'gridS', 'list', 'simple'];
+function pwTile(e, view, a){
+  const c = catOf(e.category), r = a.res.get(e.id) || {}, col = okHex(e.color), chk = S.nsel.has(e.id);
+  const flags = [r.weak && '#ef4444', r.reused && '#f97316', r.old && '#eab308'].filter(Boolean).map(x => `<span class="flag" style="background:${x}"></span>`).join('');
+  const mark = S.nselOn ? `<span class="rad ${chk ? 'on' : ''}">${chk ? ic('check', 13) : ''}</span>` : '';
+  const av = `<div class="avatar" style="background:${col || c.color}">${e.locked ? ic('lock', view === 'gridS' ? 16 : 18) : esc(e.title.trim()[0] || '?')}</div>`;
+  const sub = e.locked ? '•••••• · đã khoá' : esc(e.username || host(e.url) || c.name);
+  const star = e.fav ? `<span class="star">${ic('star', 13, true)}</span>` : '';
+  const cls = `pe ${S.sel === e.id ? 'sel' : ''} ${chk ? 'chk' : ''} ${col ? 'tint' : ''} ${e.locked ? 'locked' : ''}`;
+  const st = col ? ` style="--ec:${col}"` : '';
+  if (view === 'gridL' || view === 'gridS') return `<li class="${cls} pt" data-id="${e.id}"${st}>${mark}${star}${av}<div class="pt-t">${esc(e.title)}</div>${view === 'gridL' ? `<div class="pt-u">${sub}</div>` : ''}<div class="flags">${flags}</div></li>`;
+  return `<li class="${cls} item ${view === 'simple' ? 'simple' : ''}" data-id="${e.id}"${st}>${mark}${av}
+    <div class="meta"><div class="t"><span class="tt">${esc(e.title)}</span>${e.locked ? `<span class="lk">${ic('lock', 12)}</span>` : ''}${e.fav ? `<span style="color:#f59e0b">${ic('star', 13, true)}</span>` : ''}</div>${view === 'simple' ? '' : `<div class="u">${sub}</div>`}</div>
+    ${view === 'list' ? `<div class="ex ex-h">${e.locked ? '' : esc(host(e.url))}</div><div class="ex ex-c"><span class="cchip" style="--c:${c.color}">${ic(c.icon, 12)} ${esc(c.name)}</span></div><div class="ex ex-d">${shortDate(e.updated)}</div>` : ''}
+    <div class="flags">${flags}</div></li>`;
 }
 function renderList(a){
   renderListActs();
-  if (S.view === 'notes') return renderNoteList();
-  if (S.view === 'trash') return renderTrashList();
-  const es = visibleEntries(a);
+  if (S.view === 'notes') renderNoteList();
+  else if (S.view === 'trash') renderTrashList();
+  else renderPwList(a);
+  $('.list-tools').hidden = !$('#list-hint').textContent;
+}
+function renderPwList(a){
+  const L = $('#list'), o = pset(), es = visibleEntries(a);
   const title = FILTERS[S.filter]?.name || catOf(S.filter).name;
   $('#list-title').textContent = title; $('#list-count').textContent = es.length;
   $('#list-hint').textContent = S.query ? `Kết quả cho “${S.query}”` : '';
-  if (!es.length) {
+  const view = PW_VIEWS.includes(o.view) ? o.view : 'list';
+  L.className = 'list pwl v-' + view;
+  const showG = pwShowGroups(), gs = showG ? groupsFor(S.filter === 'all' ? null : S.filter) : [];
+  if (!es.length && !gs.length) {
     const msg = S.query ? 'Không tìm thấy mục nào phù hợp.'
       : S.filter === 'issues' || FILTERS[S.filter] && S.filter !== 'all' && S.filter !== 'fav' ? '🎉 Không có vấn đề nào. Tuyệt vời!'
       : S.filter === 'fav' ? 'Chưa có mục yêu thích. Bấm ⭐ trong một mục để ghim.'
-      : 'Chưa có mục nào. Bấm “Thêm mục mới” để bắt đầu.';
-    $('#list').innerHTML = `<li class="empty">${ic('key', 36)}<div>${msg}</div></li>`;
+      : 'Chưa có mục nào. Bấm “Thêm mật khẩu” để bắt đầu.';
+    L.innerHTML = `<li class="empty">${ic('key', 36)}<div>${msg}</div></li>`;
     return;
   }
-  $('#list').innerHTML = es.map(e => {
-    const c = catOf(e.category), r = a.res.get(e.id);
-    const flags = [r.weak && '#ef4444', r.reused && '#f97316', r.old && '#eab308'].filter(Boolean).map(col => `<span class="flag" style="background:${col}"></span>`).join('');
-    return `<li class="item ${S.sel === e.id ? 'sel' : ''}" data-id="${e.id}">
-      <div class="avatar" style="background:${c.color}">${esc((e.title.trim()[0] || '?'))}</div>
-      <div class="meta"><div class="t"><span style="overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</span>${e.fav ? `<span style="color:#f59e0b">${ic('star', 13, true)}</span>` : ''}</div>
-      <div class="u">${esc(e.username || host(e.url) || c.name)}</div></div>
-      <div class="flags">${flags}</div></li>`;
-  }).join('');
+  const tile = e => pwTile(e, view, a);
+  if (!gs.length) { L.innerHTML = `<li class="grp"><ul class="grid">${es.map(tile).join('')}</ul></li>`; return; }
+  let h = '';
+  for (const g of gs) {
+    const arr = es.filter(e => entryGroup(e) === g), closed = UI.fold.includes(g.id), gc = okHex(g.color, catOf(g.cat).color);
+    h += `<li class="pg ${closed ? 'closed' : ''}" data-gid="${g.id}" style="--c:${gc}"><div class="pg-h" data-gid="${g.id}" title="Bấm để thu gọn / mở · kéo để sắp xếp nhóm">
+      <span class="pg-fold">${ic(closed ? 'chevR' : 'chevD', 16)}</span><span class="pg-dot">${ic('layers', 14)}</span>
+      <b class="pg-n">${esc(g.name)}</b>${S.filter === 'all' ? `<small class="pg-c">${esc(catOf(g.cat).name)}</small>` : ''}<span class="pg-k">${arr.length}</span>
+      <button type="button" class="icon-btn pg-more" data-gmore="${g.id}" title="Tuỳ chọn nhóm" aria-label="Tuỳ chọn nhóm">${ic('more', 17)}</button></div>
+      ${closed ? '' : `<ul class="grid">${arr.length ? arr.map(tile).join('') : '<li class="pg-empty">Nhóm trống — kéo mục vào đây, hoặc chọn nhiều mục rồi bấm “Nhóm”.</li>'}</ul>`}</li>`;
+  }
+  const rest = es.filter(e => !entryGroup(e));
+  h += `<li class="grp ungrp" data-gid=""><h5>Chưa nhóm</h5><ul class="grid">${rest.length ? rest.map(tile).join('') : '<li class="pg-empty">Kéo mục ra đây để bỏ khỏi nhóm.</li>'}</ul></li>`;
+  L.innerHTML = h;
 }
 $('#list').addEventListener('click', e => {
   const book = e.target.closest('[data-nbopen]'); if (book) return setNotes(book.dataset.nbopen);
+  if (S.view === 'pw') {
+    if (S.lpFired) { S.lpFired = false; return; }
+    const gm = e.target.closest('[data-gmore]'); if (gm) return groupMenu(groupOf(gm.dataset.gmore), gm);
+    const gh = e.target.closest('.pg-h[data-gid]');
+    if (gh) { const id = gh.dataset.gid; UI.fold = UI.fold.includes(id) ? UI.fold.filter(x => x !== id) : [...UI.fold, id]; saveUI(); return renderList(analyze()); }
+  }
   const li = e.target.closest('[data-id]'); if (!li) return;
   if (S.view === 'notes') {
     if (S.lpFired) { S.lpFired = false; return; }
     if (S.nselOn || e.ctrlKey || e.metaKey) { if (!S.nselOn) nselStart(li.dataset.id); else nselToggle(li.dataset.id); return; }
     return openNote(li.dataset.id);
   }
+  if (S.view === 'pw' && (S.nselOn || e.ctrlKey || e.metaKey)) { if (!S.nselOn) nselStart(li.dataset.id); else nselToggle(li.dataset.id); return; }
+  if (S.sel !== li.dataset.id) S.openLockedE = null;
   S.sel = li.dataset.id; S.reveal = false; S.cardSel.clear(); document.body.classList.add('show-detail'); render();
 });
 $('#q').addEventListener('input', e => { S.query = e.target.value; const a = analyze(); renderList(a); });
-$('#sort').addEventListener('change', e => { if (S.view === 'notes') S.nsort = e.target.value; else S.sort = e.target.value; renderList(analyze()); });
 
 function renderDetail(a){
   if (S.view !== 'notes') { $('#detail').classList.remove('ed'); $('#detail').dataset.nid = ''; }
@@ -1789,7 +2012,8 @@ function renderDetail(a){
   const e = S.vault.entries.find(x => x.id === S.sel && !x.trashed);
   const D = $('#detail');
   if (!e) return renderOverview(a);
-  const c = catOf(e.category), r = a.res.get(e.id), st = strength(e.password);
+  if (e.locked && S.openLockedE !== e.id) return renderLockedEntry(e);
+  const c = catOf(e.category), r = a.res.get(e.id), st = strength(e.password), g = entryGroup(e);
   const alerts = [];
   if (r.weak) alerts.push(['bad', 'Mật khẩu yếu', 'Dễ bị đoán hoặc dò ra. Nên đổi sang mật khẩu ngẫu nhiên dài hơn.']);
   if (r.reused) alerts.push(['warn', 'Mật khẩu đang dùng lại ở nơi khác', 'Nếu một trang bị lộ, các tài khoản dùng chung mật khẩu đều gặp nguy.']);
@@ -1798,11 +2022,12 @@ function renderDetail(a){
   D.innerHTML = `<div class="detail-inner">
     <div class="d-head">
       <button class="icon-btn back-btn" data-act="back" title="Quay lại">${ic('back')}</button>
-      <div class="avatar lg" style="background:${c.color}">${esc(e.title.trim()[0] || '?')}</div>
-      <div style="min-width:0"><h1>${esc(e.title)}</h1><span class="chip">${ic(c.icon, 13)} ${c.name}</span></div>
+      <div class="avatar lg" style="background:${okHex(e.color) || c.color}">${esc(e.title.trim()[0] || '?')}</div>
+      <div style="min-width:0"><h1>${esc(e.title)}</h1><span class="chip">${ic(c.icon, 13)} ${esc(c.name)}</span>${g ? ` <span class="chip" style="color:${okHex(g.color, c.color)}">${ic('layers', 13)} ${esc(g.name)}</span>` : ''}${e.locked ? ` <span class="chip">${ic('lock', 13)} Khoá riêng</span>` : ''}</div>
       <div class="d-actions">
         <button class="icon-btn ${e.fav ? 'on' : ''}" data-act="fav" title="${e.fav ? 'Bỏ yêu thích' : 'Yêu thích'}">${ic('star', 18, e.fav)}</button>
         <button class="icon-btn" data-act="edit" title="Sửa (E)">${ic('edit')}</button>
+        <button class="icon-btn" data-act="emore" title="Thêm: nhóm, màu, khoá riêng">${ic('more')}</button>
         <button class="icon-btn" data-act="del" title="Xoá">${ic('trash')}</button>
       </div>
     </div>
@@ -1843,8 +2068,39 @@ $('#detail').addEventListener('click', async ev => {
     case 'open': { const u = normUrl(e.url); if (u) NATIVE ? nat('openUrl', {url:u}).catch(() => toast('Không mở được liên kết', 'alert')) : window.open(u, '_blank', 'noopener,noreferrer'); break; }
     case 'new': openEntry(null); break;
     case 'gen': openGen(); break;
+    case 'emore': entryMenu(e, b); break;
+    case 'unlockE': if (await confirmUser('Mở mục đã khoá riêng')) { S.openLockedE = e.id; renderDetail(analyze()); } break;
   }
 });
+/* mục mật khẩu khoá riêng (lớp thứ 2): phải xác nhận vân tay / mật khẩu chính mới xem được */
+function renderLockedEntry(e){
+  const c = catOf(e.category);
+  $('#detail').innerHTML = `<div class="detail-inner">
+    <div class="d-head">
+      <button class="icon-btn back-btn" data-act="back" title="Quay lại">${ic('back')}</button>
+      <div class="avatar lg" style="background:${okHex(e.color) || c.color}">${ic('lock', 26)}</div>
+      <div style="min-width:0"><h1>${esc(e.title)}</h1><span class="chip">${ic(c.icon, 13)} ${esc(c.name)}</span></div>
+      <div class="d-actions"><button class="icon-btn" data-act="del" title="Xoá">${ic('trash')}</button></div>
+    </div>
+    <div class="card e-locked">${ic('lock', 40)}<h3>Mục này được khoá riêng</h3>
+      <p>Xác nhận bằng vân tay hoặc mật khẩu chính để xem tên đăng nhập, mật khẩu và ghi chú.</p>
+      <button class="btn primary" data-act="unlockE">${ic('unlock', 16)} Mở khoá</button></div></div>`;
+}
+async function ensureEntryOpen(e){
+  if (!e || !e.locked || S.openLockedE === e.id) return true;
+  if (!(await confirmUser('Mở mục đã khoá riêng'))) return false;
+  S.openLockedE = e.id; return true;
+}
+function entryMenu(e, anchor){
+  popMenu(anchor, [
+    {label:'Chuyển vào nhóm…', icon:'layers', keep:true, run:() => pickGroup([e], anchor)},
+    {label:'Đổi danh mục…', icon:'folder', keep:true, run:() => pickCat([e], anchor)},
+    {label:'Màu của mục', icon:'palette', keep:true, run:() => pickEntryColor([e], anchor)},
+    {label:e.locked ? 'Bỏ khoá riêng' : 'Khoá riêng mục này', sub:e.locked ? '' : 'Phải xác nhận vân tay / mật khẩu chính mới xem được', icon:e.locked ? 'unlock' : 'lock', run:() => lockEntries([e], !e.locked)},
+    {label:'Nhân đôi', icon:'copy', run:() => dupEntries([e])},
+    {label:'Chi tiết', icon:'info', run:() => showInfo()},
+  ]);
+}
 
 function renderOverview(a){
   const total = liveEntries().length;
@@ -1857,7 +2113,7 @@ function renderOverview(a){
     <div class="card ov-top">
       <div class="ring" style="--p:${a.score};--c:${col}"><div><div><b>${a.score}</b><small>điểm an toàn</small></div></div></div>
       <div><h2 style="margin:0 0 6px;font-size:20px">Tổng quan bảo mật</h2><p style="margin:0 0 14px;color:var(--muted)">${msg}</p>
-      <div class="btn-row"><button class="btn primary ico-only-m" data-act="new" title="Thêm mục mới" aria-label="Thêm mục mới">${ic('plus', 16)}<span class="bl"> Thêm mục mới</span></button><button class="btn ico-only-m" data-act="gen" title="Tạo mật khẩu" aria-label="Tạo mật khẩu">${ic('dice', 16)}<span class="bl"> Tạo mật khẩu</span></button></div></div>
+      <div class="btn-row"><button class="btn add ico-only-m" data-act="new" title="Thêm mật khẩu" aria-label="Thêm mật khẩu">${ic('plus', 16)}<span class="bl"> Thêm mật khẩu</span></button><button class="btn add ico-only-m" data-act="gen" title="Tạo mật khẩu" aria-label="Tạo mật khẩu">${ic('dice', 16)}<span class="bl"> Tạo mật khẩu</span></button></div></div>
     </div>
     <div class="stats">
       ${stat('all', total, 'Tổng số mục', 'key', 'var(--accent)')}
@@ -1875,15 +2131,31 @@ function renderOverview(a){
 
 /* ---------------- entry dialog ---------------- */
 let editing = null;
-$('#ef-cat').innerHTML = CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+function efGroups(sel){
+  const cat = $('#ef-cat').value, gs = groupsFor(cat);
+  $('#ef-grp').innerHTML = '<option value="">Không thuộc nhóm</option>' + gs.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('') + '<option value="__new">＋ Tạo nhóm mới…</option>';
+  $('#ef-grp').value = gs.some(g => g.id === sel) ? sel : '';
+}
+$('#ef-cat').addEventListener('change', () => efGroups($('#ef-grp').value));
+$('#ef-grp').addEventListener('change', async () => {
+  if ($('#ef-grp').value !== '__new') return;
+  $('#ef-grp').value = '';
+  const r = await folderDialog(null, {kind:'group'}); if (!r || r === 'delete') return;
+  const now = Date.now(), g = {id:uid(), cat:catOf($('#ef-cat').value).id, name:r.name, color:r.color, created:now, updated:now};
+  S.vault.pgroups.push(g); efGroups(g.id);
+});
 $('#ef-eye').innerHTML = ic('eye');
 $('#ef-gen').innerHTML = ic('dice', 15) + ' Tạo';
-function openEntry(e){
+async function openEntry(e, opts = {}){
+  if (e && !(await ensureEntryOpen(e))) return;
   editing = e;
   $('#entry-title').textContent = e ? 'Sửa mục' : 'Thêm mục mới';
   $('#ef-title').value = e?.title || '';
-  $('#ef-cat').value = e?.category || (CATS.some(c => c.id === S.filter) ? S.filter : 'login');
+  $('#ef-cat').innerHTML = cats().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('#ef-cat').value = e ? catOf(e.category).id : opts.group ? catOf(opts.group.cat).id : catOf(isCat(S.filter) ? S.filter : 'login').id;
+  efGroups(e ? entryGroup(e)?.id : opts.group?.id);
   $('#ef-fav').checked = e ? !!e.fav : S.filter === 'fav';
+  $('#ef-lock').checked = !!e?.locked;
   $('#ef-user').value = e?.username || ''; $('#ef-pw').value = e?.password || '';
   $('#ef-url').value = e?.url || ''; $('#ef-notes').value = e?.notes || '';
   $('#ef-pw').type = 'password'; $('#ef-eye').innerHTML = ic('eye');
@@ -1905,14 +2177,16 @@ $('#form-entry').addEventListener('submit', async ev => {
   const now = Date.now(), title = $('#ef-title').value.trim();
   if (!title) return $('#ef-title').focus();
   const data = {title, category:$('#ef-cat').value, fav:$('#ef-fav').checked, username:$('#ef-user').value.trim(),
-    password:$('#ef-pw').value, url:$('#ef-url').value.trim(), notes:$('#ef-notes').value};
+    password:$('#ef-pw').value, url:$('#ef-url').value.trim(), notes:$('#ef-notes').value, groupId:$('#ef-grp').value || undefined, locked:$('#ef-lock').checked || undefined};
   if (editing) {
     const cur = S.vault.entries.find(x => x.id === editing.id);
     if (cur) editing = cur; else { S.vault.entries.push(editing); delete S.vault.deleted[editing.id]; }
     if (editing.password !== data.password) data.pwUpdated = now;
     Object.assign(editing, data, {updated:now}); S.sel = editing.id;
+    if (!editing.groupId) delete editing.groupId; if (!editing.locked) delete editing.locked; else S.openLockedE = editing.id;
   } else {
     const e = Object.assign({id:uid(), created:now, updated:now, pwUpdated:now}, data);
+    if (!e.groupId) delete e.groupId; if (!e.locked) delete e.locked; else S.openLockedE = e.id;
     S.vault.entries.push(e); S.sel = e.id;
     if (S.filter !== 'all' && S.filter !== e.category && !(S.filter === 'fav' && e.fav)) S.filter = 'all';
   }
@@ -2215,7 +2489,7 @@ function mergeVaults(local, remote){
   }
   return out;
 }
-const COLLS = ['entries', 'notes', 'notebooks'];
+const COLLS = ['entries', 'notes', 'notebooks', 'cats', 'pgroups', 'porder'];
 const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
   : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
   : JSON.stringify(v ?? null);
@@ -2992,7 +3266,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -3201,18 +3475,31 @@ function flushEditing(){
 }
 
 /* ---------- thư mục (lưu trong vault.notebooks) ---------- */
-function folderDialog(b){
+/* hộp thoại tên + màu dùng chung: thư mục ghi chú, nhóm mật khẩu, danh mục mật khẩu (thêm biểu tượng) */
+function folderDialog(b, opts = {}){
+  const kind = opts.kind || 'folder', K = {folder:['Tạo thư mục', 'Sửa thư mục', 'Tên thư mục'], group:['Tạo nhóm', 'Sửa nhóm', 'Tên nhóm (VD: Facebook, Zalo)'], cat:['Thêm danh mục', 'Sửa danh mục', 'Tên danh mục']}[kind];
+  const palette = kind === 'cat' ? CAT_COLORS : NB_COLORS;
+  const used = kind === 'folder' ? S.vault.notebooks : kind === 'group' ? S.vault.pgroups : cats();
   return new Promise(res => {
-    const d = $('#dlg-folder'); let color = b ? okHex(b.color, NB_COLORS[7]) : NB_COLORS.find(c => !S.vault.notebooks.some(x => x.color === c)) || NB_COLORS[(S.vault.notebooks.length + 1) % NB_COLORS.length];
-    $('#fd-title').textContent = b ? 'Sửa thư mục' : 'Tạo thư mục';
+    const d = $('#dlg-folder'); let color = b ? okHex(b.color, palette[7]) : palette.find(c => !used.some(x => x.color === c)) || palette[(used.length + 1) % palette.length];
+    let icon = b && b.icon || 'folder';
+    $('#fd-title').textContent = b ? K[1] : K[0];
     $('#fd-ok').textContent = b ? 'Lưu' : 'Thêm';
-    $('#fd-del').hidden = !b;
-    $('#fd-name').value = b ? b.name : '';
-    const paint = () => { $('#fd-colors').innerHTML = NB_COLORS.map(c => `<button type="button" class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="Màu ${c}">${c === color ? ic('check', 16) : ''}</button>`).join(''); $('#fd-dot').style.background = color; };
+    $('#fd-del').hidden = !b || opts.noDel;
+    $('#fd-name').value = b ? b.name : opts.name || '';
+    $('#fd-name').placeholder = K[2];
+    $('#fd-ih').hidden = $('#fd-icons').hidden = kind !== 'cat';
+    const paint = () => {
+      $('#fd-colors').innerHTML = palette.map(c => `<button type="button" class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="Màu ${c}">${c === color ? ic('check', 16) : ''}</button>`).join('');
+      $('#fd-dot').style.background = color;
+      $('#fd-dot').innerHTML = kind === 'cat' ? ic(icon, 15) : kind === 'group' ? ic('layers', 15) : '';
+      if (kind === 'cat') $('#fd-icons').innerHTML = CAT_ICONS.map(i => `<button type="button" class="fd-ic ${i === icon ? 'on' : ''}" data-i="${i}" style="--c:${color}" aria-label="${i}">${ic(i, 18)}</button>`).join('');
+    };
     paint();
     $('#fd-colors').onclick = e => { const s = e.target.closest('[data-c]'); if (s) { color = s.dataset.c; paint(); } };
+    $('#fd-icons').onclick = e => { const s = e.target.closest('[data-i]'); if (s) { icon = s.dataset.i; paint(); } };
     let done = false; const fin = v => { if (done) return; done = true; d.close(); res(v); };
-    $('#fd-ok').onclick = () => { const name = $('#fd-name').value.trim(); if (!name) { $('#fd-name').focus(); return; } fin({name:name.slice(0, 60), color}); };
+    $('#fd-ok').onclick = () => { const name = $('#fd-name').value.trim(); if (!name) { $('#fd-name').focus(); return; } fin({name:name.slice(0, 60), color, icon}); };
     $('#fd-name').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#fd-ok').click(); } };
     $('#fd-cancel').onclick = () => fin(null);
     $('#fd-del').onclick = () => fin('delete');
@@ -3252,11 +3539,11 @@ function renderFolders(){
   $('#fm-pick').textContent = FM.pick ? 'Xong' : 'Chọn';
   $('#fm-del').hidden = !FM.pick; $('#fm-del').disabled = !FM.sel.size;
   $('#fm-del').textContent = FM.sel.size ? `Xoá (${FM.sel.size})` : 'Xoá';
-  L.innerHTML = bs.length ? bs.map(b => `<li class="fm-row" data-fid="${b.id}">
+  L.innerHTML = bs.length ? bs.map(b => `<li class="fm-row ${b.hidden ? 'off' : ''}" data-fid="${b.id}">
       ${FM.pick ? `<span class="rad ${FM.sel.has(b.id) ? 'on' : ''}">${FM.sel.has(b.id) ? ic('check', 13) : ''}</span>` : ''}
       <span class="fdot" style="--c:${okHex(b.color, '#9ca3af')}">${ic('folder', 15)}</span>
-      <span class="fm-n">${esc(b.name)}</span><span class="fm-c">${ns.filter(n => n.notebookId === b.id).length}</span>
-      ${FM.pick ? '' : `<span class="grip" data-grip title="Kéo để sắp xếp">${ic('updown', 18)}</span>`}</li>`).join('')
+      <span class="fm-n">${esc(b.name)}${b.hidden ? ' <small class="fm-hid">đang ẩn</small>' : ''}</span><span class="fm-c">${ns.filter(n => n.notebookId === b.id).length}</span>
+      ${FM.pick ? '' : `<button type="button" class="icon-btn fm-eye" data-fhide="${b.id}" title="${b.hidden ? 'Hiện thư mục' : 'Ẩn thư mục'}" aria-label="${b.hidden ? 'Hiện thư mục' : 'Ẩn thư mục'}">${ic(b.hidden ? 'eyeoff' : 'eye', 18)}</button><span class="grip" data-grip title="Kéo để sắp xếp">${ic('updown', 18)}</span>`}</li>`).join('')
     : `<li class="empty" style="padding:24px">${ic('folder', 32)}<div>Chưa có thư mục nào.</div></li>`;
 }
 function openFolders(){
@@ -3265,6 +3552,7 @@ function openFolders(){
   if (!d.open) d.showModal();
 }
 $('#fm-list').addEventListener('click', e => {
+  const eye = e.target.closest('[data-fhide]'); if (eye) { const b = bookOf(eye.dataset.fhide); return hideBook(b, !b.hidden); }
   const row = e.target.closest('[data-fid]'); if (!row || e.target.closest('[data-grip]')) return;
   const b = bookOf(row.dataset.fid); if (!b) return;
   if (FM.pick) { FM.sel.has(b.id) ? FM.sel.delete(b.id) : FM.sel.add(b.id); renderFolders(); }
@@ -3301,6 +3589,11 @@ function dragSort(list, rowSel, onDone){
     g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
   });
 }
+dragSort($('#cm-list'), '.fm-row', async ids => {
+  const now = Date.now();
+  ids.forEach((id, i) => { const c = cats().find(x => x.id === id); if (c && c.order !== (i + 1) * 10) Object.assign(catRec(id), {order:(i + 1) * 10, updated:now}); });
+  await save(); renderCats(); render();
+});
 dragSort($('#fm-list'), '.fm-row', async ids => {
   const now = Date.now();
   ids.forEach((id, i) => { const b = bookOf(id); if (b && b.order !== (i + 1) * 10) { b.order = (i + 1) * 10; b.updated = now; } });
@@ -3312,10 +3605,9 @@ const SORTS = {
   createdDesc:['created', -1], createdAsc:['created', 1], updatedDesc:['updated', -1], updatedAsc:['updated', 1], nameAsc:['name', 1], nameDesc:['name', -1],
 };
 function visibleNotes(){
-  let ns = liveNotes();
+  let ns = bookOf(S.nb) ? liveNotes().filter(n => n.notebookId === S.nb) : shownNotes();
   if (S.nb === 'fav') ns = ns.filter(n => n.fav);
   else if (S.nb === 'locked') ns = ns.filter(n => n.locked);
-  else if (bookOf(S.nb)) ns = ns.filter(n => n.notebookId === S.nb);
   const q = S.query.trim().toLowerCase();
   if (q) ns = ns.filter(n => noteSearchText(n).includes(q));
   const [k, dir] = SORTS[nset().sort] || SORTS.updatedDesc;
@@ -3357,12 +3649,12 @@ function renderNoteList(){
   const L = $('#list'), o = nset();
   L.className = 'list';
   if (S.nb === '__books') {
-    const q = S.query.trim().toLowerCase(), ns = liveNotes();
-    const bs = books().filter(b => !q || b.name.toLowerCase().includes(q));
+    const q = S.query.trim().toLowerCase(), ns = liveNotes(), nHid = S.vault.notebooks.filter(b => b.hidden).length;
+    const bs = shownBooks().filter(b => !q || b.name.toLowerCase().includes(q));
     $('#list-title').textContent = 'Thư mục'; $('#list-count').textContent = bs.length; $('#list-hint').textContent = '';
     L.innerHTML = bs.length ? bs.map(b => `<li class="item" data-nbopen="${b.id}"><div class="avatar" style="background:${okHex(b.color, '#9ca3af')}">${ic('folder', 20)}</div><div class="meta"><div class="t">${esc(b.name)}</div><div class="u">${ns.filter(n => n.notebookId === b.id).length} ghi chú</div></div></li>`).join('')
-      + `<li class="fm-link"><button class="btn sm" data-la="manage">${ic('sliders', 14)} Quản lý thư mục</button></li>`
-      : `<li class="empty">${ic('folder', 36)}<div>Chưa có thư mục nào.<br><button class="btn sm" style="margin-top:12px" data-la-empty>${ic('plus', 14)} Tạo thư mục</button></div></li>`;
+      + `<li class="fm-link">${nHid ? `<div class="hint" style="font-size:12.5px;margin-bottom:8px">${ic('eyeoff', 13)} ${nHid} thư mục đang ẩn</div>` : ''}<button class="btn sm" data-la="manage">${ic('sliders', 14)} Quản lý thư mục</button></li>`
+      : `<li class="empty">${ic('folder', 36)}<div>${nHid && !q ? `${nHid} thư mục đang ẩn.<br><button class="btn sm" style="margin-top:12px" data-la="manage">${ic('sliders', 14)} Quản lý thư mục</button>` : `Chưa có thư mục nào.<br><button class="btn sm add" style="margin-top:12px" data-la-empty>${ic('plus', 14)} Tạo thư mục</button>`}</div></li>`;
     return;
   }
   const ns = visibleNotes(), b = bookOf(S.nb);
@@ -3387,52 +3679,78 @@ function renderNoteList(){
 }
 function renderListActs(){
   let h = '';
+  const viewBtn = v => `<button class="icon-btn" data-la="view" title="Kiểu xem">${ic({gridL:'gridL', gridS:'all', list:'listV', simple:'menu'}[v] || 'gridL', 19)}</button>`;
+  const more = `<button class="icon-btn" data-la="more" title="Thêm: sắp xếp, chọn nhiều…">${ic('more', 19)}</button>`;
   if (S.view === 'notes') {
     if (S.nb === '__books') h = `<button class="icon-btn" data-la="newnb" title="Tạo thư mục (Ctrl+Shift+B)">${ic('folderPlus', 19)}</button><button class="icon-btn" data-la="manage" title="Quản lý thư mục">${ic('sliders', 18)}</button>`;
-    else h = `<button class="icon-btn" data-la="view" title="Kiểu xem">${ic({gridL:'gridL', gridS:'all', list:'listV', simple:'menu'}[nset().view] || 'gridL', 19)}</button><button class="icon-btn" data-la="sort" title="Sắp xếp">${ic('sort', 19)}</button><button class="icon-btn" data-la="more" title="Thêm">${ic('more', 19)}</button>`;
-  } else if (S.view === 'trash' && trashItems().length) h = `<button class="btn sm" data-la="empty" title="Dọn sạch thùng rác (Ctrl+E)">${ic('trash', 14)} Dọn sạch</button>`;
+    else h = viewBtn(nset().view) + more;
+  } else if (S.view === 'pw') h = viewBtn(pset().view) + more;
+  else if (S.view === 'trash' && trashItems().length) h = `<button class="btn sm" data-la="empty" title="Dọn sạch thùng rác (Ctrl+E)">${ic('trash', 14)} Dọn sạch</button>`;
   $('#list-acts').innerHTML = h;
-  $('.list-tools').hidden = S.view === 'notes';
 }
 $('#list-acts').addEventListener('click', e => {
   const b = e.target.closest('[data-la]'); if (!b) return;
   listAct(b.dataset.la, b);
 });
 $('#list').addEventListener('click', e => { const m = e.target.closest('[data-la]'); if (m) return listAct(m.dataset.la, m); if (e.target.closest('[data-la-empty]')) newNotebook(); });
+const VIEW_NAMES = [['gridL', 'Lưới (lớn)'], ['gridS', 'Lưới (nhỏ)'], ['list', 'Danh sách'], ['simple', 'Danh sách đơn giản']];
 function listAct(a, el){
-  const nb = bookOf(S.nb);
+  const nb = bookOf(S.nb), pw = S.view === 'pw';
   if (a === 'newnb') return newNotebook();
   if (a === 'manage') return openFolders();
   if (a === 'empty') return emptyTrash();
   if (a === 'sort') return openSort();
-  if (a === 'view') return popMenu(el, [['gridL', 'Lưới (lớn)'], ['gridS', 'Lưới (nhỏ)'], ['list', 'Danh sách'], ['simple', 'Danh sách đơn giản']].map(([v, t]) => ({label:t, check:nset().view === v, run:async () => { nset().view = v; await save({sync:false}); renderListActs(); renderNoteList(); }})));
+  if (a === 'view') {
+    const o = pw ? pset() : nset();
+    return popMenu(el, VIEW_NAMES.map(([v, t]) => ({label:t, check:o.view === v, run:async () => { o.view = v; await save({sync:false}); renderList(analyze()); }})));
+  }
+  if (a === 'more' && pw) {
+    const cat = isCat(S.filter) ? S.filter : null;
+    return popMenu(el, [
+      {label:'Sắp xếp theo…', icon:'sort', run:openSort},
+      {label:'Chọn mục', icon:'checkSq', run:() => nselStart()},
+      {label:cat ? `Tạo nhóm trong “${catOf(cat).name}”` : 'Tạo nhóm…', icon:'layers', run:() => cat ? newGroup(cat) : pickCatThen(el, c => newGroup(c))},
+      {label:'Quản lý danh mục', icon:'sliders', run:openCats},
+      '-',
+      {label:'Thêm mật khẩu', icon:'plus', run:() => openEntry(null)},
+      {label:'Tạo mật khẩu ngẫu nhiên', icon:'dice', run:() => openGen()},
+    ]);
+  }
   if (a === 'more') return popMenu(el, [
+    {label:'Sắp xếp theo…', icon:'sort', run:openSort},
     {label:'Chọn ghi chú', icon:'checkSq', run:() => nselStart()},
     {label:'Tạo thư mục', icon:'folderPlus', run:newNotebook},
     {label:'Quản lý thư mục', icon:'folder', run:openFolders},
     nb && {label:'Sửa thư mục này', icon:'edit', run:() => editNotebook(nb)},
+    nb && {label:nb.hidden ? 'Hiện thư mục này' : 'Ẩn thư mục này', sub:nb.hidden ? '' : 'Ghi chú trong thư mục không hiện ở “Tất cả ghi chú” và tìm kiếm', icon:nb.hidden ? 'eye' : 'eyeoff', run:() => hideBook(nb, !nb.hidden)},
     '-',
     {label:'Kiểu ghi chú mặc định', icon:'palette', run:() => openStyle(null)},
     {label:'Tuỳ chỉnh thanh công cụ', icon:'sliders', run:openTools},
   ]);
 }
-/* Sắp xếp theo… (kiểu Samsung): 3 trường × 2 chiều + Nhóm theo ngày */
+function pickCatThen(anchor, fn){
+  popMenu(anchor, cats().map(c => ({html:`<span class="pc-dot" style="--c:${c.color}">${ic(c.icon, 13)}</span> ${esc(c.name)}`, run:() => fn(c.id)})), {head:'<div class="pop-h">Nhóm thuộc danh mục…</div>', cls:'pop-wide'});
+}
+/* Sắp xếp theo… (kiểu Samsung): 3 trường × 2 chiều; ghi chú thêm “Nhóm theo ngày”, mật khẩu thêm “Tuỳ chỉnh” (kéo thả) */
 function openSort(){
-  const d = $('#dlg-sort'), o = nset(); let cur = SORTS[o.sort] ? o.sort : 'updatedDesc', grp = !!o.groupDate;
+  const pw = S.view !== 'notes', d = $('#dlg-sort'), o = pw ? pset() : nset();
+  let cur = SORTS[o.sort] || (pw && o.sort === 'manual') ? o.sort : pw ? 'nameAsc' : 'updatedDesc', grp = !!o.groupDate;
   const paint = () => {
     $('#sort-body').innerHTML = [['created', 'Ngày tạo', 'Tăng dần', 'Giảm dần'], ['updated', 'Ngày sửa đổi', 'Tăng dần', 'Giảm dần'], ['name', 'Tên', 'A đến Z', 'Z đến A']].map(([k, t, a, z]) => {
       const on = cur.startsWith(k), asc = cur.endsWith('Asc');
       return `<div class="srow ${on ? 'on' : ''}" data-sk="${k}"><span class="rad ${on ? 'on' : ''}"></span><span class="sname">${t}</span>
-        <span class="seg mini"><button type="button" data-sd="${k}${k === 'name' ? 'Asc' : 'Asc'}" class="${on && asc ? 'on' : ''}">${a}</button><button type="button" data-sd="${k}Desc" class="${on && !asc ? 'on' : ''}">${z}</button></span></div>`;
-    }).join('') + `<label class="tgl" style="margin-top:6px"><span>Nhóm theo ngày</span><input type="checkbox" id="sort-grp" ${grp ? 'checked' : ''} ${cur.startsWith('name') ? 'disabled' : ''}><i></i></label>`;
+        <span class="seg mini"><button type="button" data-sd="${k}Asc" class="${on && asc ? 'on' : ''}">${a}</button><button type="button" data-sd="${k}Desc" class="${on && !asc ? 'on' : ''}">${z}</button></span></div>`;
+    }).join('') + (pw
+      ? `<div class="srow ${cur === 'manual' ? 'on' : ''}" data-sk="manual"><span class="rad ${cur === 'manual' ? 'on' : ''}"></span><span class="sname">Tuỳ chỉnh<small>Kéo thả để sắp xếp theo ý mình</small></span></div>`
+      : `<label class="tgl" style="margin-top:6px"><span>Nhóm theo ngày</span><input type="checkbox" id="sort-grp" ${grp ? 'checked' : ''} ${cur.startsWith('name') ? 'disabled' : ''}><i></i></label>`);
   };
   paint();
   $('#sort-body').onclick = e => {
     const sd = e.target.closest('[data-sd]'); if (sd) { cur = sd.dataset.sd; return paint(); }
-    const r = e.target.closest('[data-sk]'); if (r && !e.target.closest('.seg')) { const k = r.dataset.sk; if (!cur.startsWith(k)) cur = k + (k === 'name' ? 'Asc' : 'Desc'); paint(); }
+    const r = e.target.closest('[data-sk]'); if (r && !e.target.closest('.seg')) { const k = r.dataset.sk; if (!cur.startsWith(k)) cur = k === 'manual' ? k : k + (k === 'name' ? 'Asc' : 'Desc'); paint(); }
   };
   $('#sort-body').onchange = e => { if (e.target.id === 'sort-grp') grp = e.target.checked; };
-  $('#sort-ok').onclick = async () => { o.sort = cur; o.groupDate = grp; d.close(); await save({sync:false}); renderNoteList(); };
+  $('#sort-ok').onclick = async () => { o.sort = cur; if (!pw) o.groupDate = grp; d.close(); await save({sync:false}); renderList(analyze()); };
   $('#sort-cancel').onclick = () => d.close();
   d.showModal();
 }
@@ -3465,35 +3783,217 @@ document.addEventListener('pointerdown', e => {
 }, true);
 addEventListener('resize', closePop);
 
+/* =========================================================
+   MẬT KHẨU: NHÓM, DANH MỤC, MÀU, KHOÁ RIÊNG (1.7.0)
+   ========================================================= */
+async function moveToGroup(es, g, quiet){
+  const now = Date.now();
+  es.forEach(e => { if (g) { e.groupId = g.id; e.category = g.cat; } else delete e.groupId; e.updated = now; });
+  if (g && UI.fold.includes(g.id)) { UI.fold = UI.fold.filter(x => x !== g.id); saveUI(); }
+  await save(); if (S.nselOn) nselEnd(); render();
+  if (!quiet) toast(g ? `Đã chuyển ${es.length} mục vào nhóm “${g.name}”` : 'Đã bỏ khỏi nhóm', 'layers');
+}
+async function newGroup(cat, es = [], name = ''){
+  const r = await folderDialog(null, {kind:'group', name}); if (!r || r === 'delete') return null;
+  const now = Date.now(), g = {id:uid(), cat:catOf(cat).id, name:r.name, color:r.color, created:now, updated:now};
+  S.vault.pgroups.push(g);
+  if (es.length) await moveToGroup(es, g, true); else { await save(); render(); }
+  toast(`Đã tạo nhóm “${g.name}”`, 'layers');
+  return g;
+}
+async function editGroup(g){
+  if (!g) return;
+  const r = await folderDialog(g, {kind:'group'}); if (!r) return;
+  if (r === 'delete') return deleteGroup(g);
+  g.name = r.name; g.color = r.color; g.updated = Date.now(); await save(); render();
+}
+async function deleteGroup(g){
+  if (!g) return;
+  const es = S.vault.entries.filter(e => e.groupId === g.id), live = es.filter(e => !e.trashed).length;
+  if (!(await ask({title:`Xoá nhóm “${g.name}”?`, msg:live ? `${live} mục trong nhóm vẫn được giữ nguyên, chỉ không còn thuộc nhóm này.` : 'Nhóm đang trống.', ok:'Xoá nhóm', danger:true}))) return;
+  const now = Date.now(); es.forEach(e => { delete e.groupId; e.updated = now; });
+  S.vault.pgroups = S.vault.pgroups.filter(x => x !== g); S.vault.deleted[g.id] = now;
+  await save(); render(); toast('Đã xoá nhóm', 'trash');
+}
+function groupMenu(g, anchor){
+  if (!g) return;
+  popMenu(anchor, [
+    {label:'Thêm mật khẩu vào nhóm', icon:'plus', run:() => openEntry(null, {group:g})},
+    {label:'Chọn các mục trong nhóm', icon:'checkSq', run:() => { nselStart(); liveEntries().filter(e => entryGroup(e) === g).forEach(e => S.nsel.add(e.id)); renderNsel(); renderList(analyze()); }},
+    {label:'Sửa tên / màu nhóm', icon:'edit', run:() => editGroup(g)},
+    '-',
+    {label:'Xoá nhóm (giữ các mục)', icon:'trash', danger:true, run:() => deleteGroup(g)},
+  ]);
+}
+function pickGroup(es, anchor){
+  const cs = [...new Set(es.map(e => catOf(e.category).id))], one = cs.length === 1;
+  const gs = groupsFor(one ? cs[0] : null), cur = es.length === 1 ? entryGroup(es[0]) : null;
+  popMenu(anchor, [
+    {label:'Không thuộc nhóm nào', icon:'ungroup', check:es.length === 1 && !cur, run:() => moveToGroup(es, null)},
+    ...gs.map(g => ({label:g.name, sub:one ? '' : catOf(g.cat).name, icon:'layers', check:cur === g, run:() => moveToGroup(es, g)})),
+    '-',
+    {label:'Tạo nhóm mới…', icon:'plus', run:() => newGroup(one ? cs[0] : isCat(S.filter) ? S.filter : cs[0], es)},
+  ], {head:`<div class="pop-h">Chuyển ${es.length} mục vào nhóm</div>`, cls:'pop-wide'});
+}
+function pickCat(es, anchor){
+  const cur = es.length === 1 ? catOf(es[0].category).id : null;
+  popMenu(anchor, cats().map(c => ({html:`<span class="pc-dot" style="--c:${c.color}">${ic(c.icon, 13)}</span> ${esc(c.name)}`, check:cur === c.id, run:() => moveToCat(es, c.id)})),
+    {head:`<div class="pop-h">Đổi danh mục cho ${es.length} mục</div>`, cls:'pop-wide'});
+}
+async function moveToCat(es, cat){
+  const now = Date.now();
+  es.forEach(e => { if (catOf(e.category).id === cat) return; e.category = cat; delete e.groupId; e.updated = now; });
+  await save(); if (S.nselOn) nselEnd(); render(); toast(`Đã chuyển sang “${catOf(cat).name}”`, 'folder');
+}
+function pickEntryColor(es, anchor){
+  const cur = es.length === 1 ? okHex(es[0].color) : null;
+  const sw = ['', ...NB_COLORS].map(c => `<button type="button" class="sw ${c ? '' : 'none'} ${c === cur ? 'on' : ''}" data-ec="${c}" style="--c:${c || 'transparent'}" aria-label="${c ? 'Màu ' + c : 'Không màu'}">${c && c === cur ? ic('check', 16) : ''}</button>`).join('');
+  popMenu(anchor, [], {cls:'pop-wide', head:`<div class="cp"><div class="cp-h"><b>Màu của ${es.length > 1 ? es.length + ' mục' : 'mục'}</b></div><div class="cp-sw">${sw}</div></div>`,
+    onClick:ev => {
+      const b = ev.target.closest('[data-ec]'); if (!b) return false;
+      closePop(); const now = Date.now();
+      es.forEach(e => { if (b.dataset.ec) e.color = b.dataset.ec; else delete e.color; e.updated = now; });
+      save().then(() => { if (S.nselOn) renderNsel(); render(); });
+      return false;
+    }});
+}
+async function lockEntries(es, on){
+  if (!on && es.some(e => e.locked) && !(await confirmUser('Bỏ khoá riêng'))) return;
+  const now = Date.now();
+  es.forEach(e => { if (on) e.locked = true; else delete e.locked; e.updated = now; });
+  if (on && es.some(e => e.id === S.sel)) S.openLockedE = null;
+  await save(); if (S.nselOn) renderNsel(); render();
+  toast(on ? `Đã khoá riêng ${es.length} mục` : 'Đã bỏ khoá riêng', on ? 'lock' : 'unlock');
+}
+async function dupEntries(es){
+  if (es.some(e => e.locked && S.openLockedE !== e.id) && !(await confirmUser('Nhân đôi mục đã khoá riêng'))) return;
+  const now = Date.now();
+  for (const e of es) { const x = JSON.parse(JSON.stringify(e)); x.id = uid(); x.title = e.title + ' (bản sao)'; x.created = x.updated = now; S.vault.entries.push(x); }
+  await save(); if (S.nselOn) nselEnd(); render(); toast(`Đã nhân đôi ${es.length} mục`, 'copy');
+}
+
+/* ---------- quản lý danh mục mật khẩu ---------- */
+function catRec(id){
+  let r = S.vault.cats.find(c => c.id === id);
+  if (!r) { r = {id, created:Date.now()}; S.vault.cats.push(r); }
+  return r;
+}
+function renderCats(){
+  const es = liveEntries(), all = cats(true);
+  const live = all.filter(c => !c.removed || c.id === 'other'), gone = all.filter(c => c.removed && c.builtin && c.id !== 'other');
+  $('#cm-list').innerHTML = live.map(c => `<li class="fm-row" data-fid="${c.id}">
+      <span class="fdot" style="--c:${c.color}">${ic(c.icon, 15)}</span>
+      <span class="fm-n">${esc(c.name)}</span><span class="fm-c">${es.filter(e => catOf(e.category).id === c.id).length}</span>
+      <span class="grip" data-grip title="Kéo để sắp xếp">${ic('updown', 18)}</span></li>`).join('')
+    + (gone.length ? `<li class="cm-gone"><h5>Danh mục có sẵn đã xoá</h5>${gone.map(c => `<button type="button" class="btn sm" data-restore="${c.id}">${ic('plus', 14)} ${esc(c.name)}</button>`).join('')}</li>` : '');
+}
+function openCats(){
+  renderCats();
+  const d = $('#dlg-cats'); d.onclose = () => { if (S.vault) render(); };
+  if (!d.open) d.showModal();
+}
+async function newCat(){
+  const r = await folderDialog(null, {kind:'cat'}); if (!r || r === 'delete') return;
+  const now = Date.now(), c = {id:'c' + uid(), name:r.name, color:r.color, icon:r.icon, order:Math.max(0, ...cats().map(x => x.order || 0)) + 10, created:now, updated:now};
+  S.vault.cats.push(c); await save(); renderCats(); render(); toast(`Đã thêm danh mục “${c.name}”`, 'folder');
+}
+async function editCat(c){
+  const r = await folderDialog(c, {kind:'cat', noDel:c.id === 'other'}); if (!r) return;
+  if (r === 'delete') return deleteCat(c);
+  Object.assign(catRec(c.id), {name:r.name, color:r.color, icon:r.icon, updated:Date.now()});
+  await save(); renderCats(); render();
+}
+async function deleteCat(c){
+  if (c.id === 'other') return;
+  const es = S.vault.entries.filter(e => e.category === c.id), n = es.filter(e => !e.trashed).length, other = catOf('other').name;
+  if (!(await ask({title:`Xoá danh mục “${c.name}”?`, msg:n ? `${n} mục trong danh mục sẽ được chuyển sang “${other}”. Không mục nào bị xoá.` : 'Danh mục đang trống.', ok:'Xoá', danger:true}))) return;
+  const now = Date.now();
+  es.forEach(e => { e.category = 'other'; e.updated = now; });
+  S.vault.pgroups.filter(g => g.cat === c.id).forEach(g => { g.cat = 'other'; g.updated = now; });
+  if (CATS_DEF.some(d => d.id === c.id)) Object.assign(catRec(c.id), {removed:true, updated:now});
+  else { S.vault.cats = S.vault.cats.filter(x => x.id !== c.id); S.vault.deleted[c.id] = now; }
+  if (S.filter === c.id) S.filter = 'all';
+  await save(); renderCats(); render(); toast('Đã xoá danh mục', 'trash');
+}
+$('#cm-list').addEventListener('click', async e => {
+  const rs = e.target.closest('[data-restore]');
+  if (rs) { const r = catRec(rs.dataset.restore); delete r.removed; r.updated = Date.now(); await save(); renderCats(); render(); return; }
+  const row = e.target.closest('[data-fid]'); if (!row || e.target.closest('[data-grip]')) return;
+  const c = cats().find(x => x.id === row.dataset.fid); if (c) editCat(c);
+});
+$('#cm-new').onclick = newCat;
+/* ẩn / hiện thư mục ghi chú */
+const shownBooks = () => books().filter(b => !b.hidden);
+const shownNotes = () => { const hid = new Set(S.vault.notebooks.filter(b => b.hidden).map(b => b.id)); return liveNotes().filter(n => !hid.has(n.notebookId)); };
+async function hideBook(b, on){
+  if (!b) return;
+  if (on) b.hidden = true; else delete b.hidden;
+  b.updated = Date.now(); await save();
+  if (on && S.nb === b.id && !$('#dlg-folders').open) S.nb = 'all';
+  render(); if ($('#dlg-folders').open) renderFolders();
+  toast(on ? `Đã ẩn thư mục “${b.name}”` : `Đã hiện thư mục “${b.name}”`, on ? 'eyeoff' : 'eye');
+}
+
 /* ---------- chọn nhiều ghi chú ---------- */
 function nselStart(id){
   S.nselOn = true; S.nsel.clear(); if (id) S.nsel.add(id);
-  document.body.classList.add('nsel-on'); renderNsel(); renderNoteList();
+  document.body.classList.add('nsel-on'); renderNsel(); relist();
 }
 function nselEnd(){
   S.nselOn = false; S.nsel.clear(); document.body.classList.remove('nsel-on');
-  $('#nsel-top').hidden = $('#nsel-bar').hidden = true; if (S.view === 'notes' && S.vault) renderNoteList();
+  $('#nsel-top').hidden = $('#nsel-bar').hidden = true; if (S.vault && S.view !== 'trash') relist();
 }
-function nselToggle(id){ S.nsel.has(id) ? S.nsel.delete(id) : S.nsel.add(id); renderNsel(); renderNoteList(); }
+const relist = () => { if (S.view === 'notes') renderNoteList(); else if (S.view === 'pw') renderList(analyze()); };
+function nselToggle(id){ S.nsel.has(id) ? S.nsel.delete(id) : S.nsel.add(id); renderNsel(); relist(); }
+const selVisible = () => S.view === 'pw' ? visibleEntries(analyze()) : S.nb === '__books' ? [] : visibleNotes();
 function renderNsel(){
-  const on = S.nselOn && S.view === 'notes';
+  const on = S.nselOn && (S.view === 'notes' || S.view === 'pw');
   $('#nsel-top').hidden = $('#nsel-bar').hidden = !on; if (!on) return;
-  const vis = S.nb === '__books' ? [] : visibleNotes(), all = vis.length && vis.every(n => S.nsel.has(n.id));
+  const vis = selVisible(), all = vis.length && vis.every(n => S.nsel.has(n.id));
   $('#nsel-all').classList.toggle('on', !!all); $('#nsel-all').innerHTML = all ? ic('check', 13) : '';
-  $('#nsel-count').textContent = S.nsel.size ? `${S.nsel.size} đã chọn` : 'Chọn ghi chú';
+  $('#nsel-count').textContent = S.nsel.size ? `${S.nsel.size} đã chọn` : S.view === 'pw' ? 'Chọn mục' : 'Chọn ghi chú';
+  if (S.view === 'pw') {
+    const es = selEntries(), allLocked = es.length && es.every(e => e.locked);
+    $('#nsel-bar').innerHTML = [['group', 'layers', 'Nhóm'], ['lock', allLocked ? 'unlock' : 'lock', allLocked ? 'Mở khoá' : 'Khoá'], ['color', 'palette', 'Màu'], ['del', 'trash', 'Xoá'], ['more', 'more', 'N.hơn']]
+      .map(([a, i, t]) => `<button type="button" data-sa="${a}" ${es.length ? '' : 'disabled'}>${ic(i, 21)}<span>${t}</span></button>`).join('');
+    return;
+  }
   const ns = selNotes(), allLocked = ns.length && ns.every(n => n.locked);
   $('#nsel-bar').innerHTML = [['move', 'folder', 'Di chuyển'], ['lock', allLocked ? 'unlock' : 'lock', allLocked ? 'Mở khoá' : 'Khoá'], ['share', 'share', 'Chia sẻ'], ['del', 'trash', 'Xoá'], ['more', 'more', 'N.hơn']]
     .map(([a, i, t]) => `<button type="button" data-sa="${a}" ${ns.length ? '' : 'disabled'}>${ic(i, 21)}<span>${t}</span></button>`).join('');
 }
 const selNotes = () => S.vault ? [...S.nsel].map(id => S.vault.notes.find(n => n.id === id && !n.trashed)).filter(Boolean) : [];
+const selEntries = () => S.vault ? [...S.nsel].map(entryOf).filter(Boolean) : [];
 $('#nsel-all').onclick = () => {
-  const vis = visibleNotes(), all = vis.every(n => S.nsel.has(n.id));
+  const vis = selVisible(), all = vis.every(n => S.nsel.has(n.id));
   if (all) S.nsel.clear(); else vis.forEach(n => S.nsel.add(n.id));
-  renderNsel(); renderNoteList();
+  renderNsel(); relist();
 };
+/* thanh tác vụ khi chọn nhiều mật khẩu */
+async function pwSelAct(a, b){
+  const es = selEntries(); if (!es.length) return;
+  if (a === 'group') pickGroup(es, b);
+  else if (a === 'color') pickEntryColor(es, b);
+  else if (a === 'lock') lockEntries(es, !es.every(e => e.locked));
+  else if (a === 'del') {
+    if (!(await ask({title:`Chuyển ${es.length} mục vào thùng rác?`, msg:`Có thể khôi phục trong ${TRASH_DAYS} ngày.`, ok:'Xoá', danger:true}))) return;
+    if (es.some(e => e.locked && S.openLockedE !== e.id) && !(await confirmUser('Xoá mục đã khoá riêng'))) return;
+    const now = Date.now(); es.forEach(e => { e.trashed = now; e.updated = now; });
+    if (es.some(e => e.id === S.sel)) { S.sel = null; document.body.classList.remove('show-detail'); }
+    await save(); nselEnd(); render(); toast(`Đã chuyển ${es.length} mục vào thùng rác`, 'trash');
+  } else if (a === 'more') {
+    const allFav = es.every(e => e.fav);
+    popMenu(b, [
+      {label:'Đổi danh mục…', icon:'folder', keep:true, run:() => pickCat(es, b)},
+      {label:allFav ? 'Xoá khỏi mục yêu thích' : 'Thêm vào mục yêu thích', icon:'star', run:async () => { const now = Date.now(); es.forEach(e => { e.fav = !allFav; e.updated = now; }); await save(); renderNsel(); render(); }},
+      {label:'Nhân đôi', icon:'copy', run:() => dupEntries(es)},
+    ]);
+  }
+}
 $('#nsel-exit').onclick = nselEnd;
 $('#nsel-bar').addEventListener('click', async e => {
   const b = e.target.closest('[data-sa]'); if (!b) return;
+  if (S.view === 'pw') return pwSelAct(b.dataset.sa, b);
   const ns = selNotes(); if (!ns.length) return;
   const a = b.dataset.sa;
   if (a === 'move') {
@@ -3952,7 +4452,7 @@ function renderNotesHome(){
       <div class="ring" style="--p:100;--c:var(--accent)"><div><div><b>${ns.length}</b><small>ghi chú</small></div></div></div>
       <div><h2 style="margin:0 0 6px;font-size:20px">Ghi chú bảo mật</h2>
       <p style="margin:0 0 14px;color:var(--muted)">Ghi chú được mã hoá cùng két mật khẩu và đồng bộ qua Google Drive (nếu bật).${nb ? ` Đang mở thư mục <b>${esc(nb.name)}</b>.` : ''}</p>
-      <div class="btn-row"><button class="btn primary ico-only-m" data-nact="new" title="Ghi chú mới" aria-label="Ghi chú mới">${ic('plus', 16)}<span class="bl"> Ghi chú mới</span></button><button class="btn ico-only-m" data-nact="newbook" title="Tạo thư mục" aria-label="Tạo thư mục">${ic('folderPlus', 16)}<span class="bl"> Tạo thư mục</span></button></div></div>
+      <div class="btn-row"><button class="btn add ico-only-m" data-nact="new" title="Thêm ghi chú" aria-label="Thêm ghi chú">${ic('plus', 16)}<span class="bl"> Thêm ghi chú</span></button><button class="btn add ico-only-m" data-nact="newbook" title="Tạo thư mục" aria-label="Tạo thư mục">${ic('folderPlus', 16)}<span class="bl"> Tạo thư mục</span></button></div></div>
     </div>
     <div class="card tips"><h3>💡 Mẹo</h3><ul>
       <li>Bấm ${ic('scribble', 14)} <b>Viết tay</b> ở thanh công cụ dưới để viết, vẽ, tô dạ quang trực tiếp lên trang. Chạm lại vào công cụ đang chọn để đổi loại bút, cỡ, màu.</li>
@@ -4853,8 +5353,10 @@ function showInfo(nArg){
   } else if (e) {
     const st = strength(e.password);
     title = e.title;
-    rows = [['Danh mục', catOf(e.category).name], ['Tạo lúc', fmtDateTime(e.created)], ['Cập nhật', fmtDateTime(e.updated)],
-      ['Đổi mật khẩu', e.password ? relTime(e.pwUpdated || e.created) : '—'], ['Độ mạnh', e.password ? `${st.label} (≈ ${st.bits} bit)` : '—']];
+    const hide = e.locked && S.openLockedE !== e.id;
+    rows = [['Danh mục', catOf(e.category).name], ['Nhóm', entryGroup(e)?.name || '—'], ['Tạo lúc', fmtDateTime(e.created)], ['Cập nhật', fmtDateTime(e.updated)],
+      ['Đổi mật khẩu', e.password ? relTime(e.pwUpdated || e.created) : '—'], ['Độ mạnh', hide ? 'Đã khoá riêng' : e.password ? `${st.label} (≈ ${st.bits} bit)` : '—'],
+      ['Trạng thái', [e.fav && 'Yêu thích', e.locked && 'Khoá riêng'].filter(Boolean).join(', ') || '—']];
   } else {
     title = 'Két Mật Khẩu';
     rows = [['Mật khẩu', liveEntries().length], ['Ghi chú', liveNotes().length], ['Thư mục', S.vault.notebooks.length],
@@ -4866,7 +5368,7 @@ function showInfo(nArg){
   $('#dlg-info').showModal();
 }
 const SHORTCUTS = [
-  ['Các phím tắt phổ biến', [['Thư mục mới', 'Ctrl + Shift + B'], ['Thông tin', 'Ctrl + I'], ['Khoá', 'Ctrl + L'], ['Xoá (chuyển vào thùng rác)', 'Ctrl + Del'], ['Thiết lập', 'Ctrl + S'], ['Phím tắt', 'Ctrl + /'], ['Tìm kiếm', 'Ctrl + K'], ['Tất cả thư mục', 'Ctrl + B'], ['Tất cả ghi chú', 'A'], ['Mục mới (mật khẩu / ghi chú)', 'N'], ['Sửa mật khẩu đang xem', 'E'], ['Chọn mục trên / dưới', '↑ / ↓'], ['Chọn nhiều ghi chú', 'Ctrl + bấm / giữ / chuột phải']]],
+  ['Các phím tắt phổ biến', [['Thư mục mới', 'Ctrl + Shift + B'], ['Thông tin', 'Ctrl + I'], ['Khoá', 'Ctrl + L'], ['Xoá (chuyển vào thùng rác)', 'Ctrl + Del'], ['Thiết lập', 'Ctrl + S'], ['Phím tắt', 'Ctrl + /'], ['Tìm kiếm', 'Ctrl + K'], ['Tất cả thư mục', 'Ctrl + B'], ['Tất cả ghi chú', 'A'], ['Mục mới (mật khẩu / ghi chú)', 'N'], ['Sửa mật khẩu đang xem', 'E'], ['Chọn mục trên / dưới', '↑ / ↓'], ['Thu gọn / hiện danh sách', 'Ctrl + \\'], ['Thu gọn / mở rộng menu bên', 'Ctrl + Shift + \\'], ['Chọn nhiều ghi chú', 'Ctrl + bấm / giữ / chuột phải']]],
   ['Các ghi chú', [['Viết tay ↔ gõ chữ', 'W'], ['Hoàn tác / làm lại', 'Ctrl + Z / Ctrl + Y'], ['Thẻ văn bản mới', 'Shift + N'], ['Thẻ hình ảnh mới', 'Shift + P'], ['Thẻ tập tin mới', 'Shift + F'], ['Thẻ việc cần làm mới', 'Shift + C'], ['Thẻ hình vẽ mới', 'Shift + D'], ['Chọn nhiều thẻ', 'Ctrl + bấm vào thẻ'], ['Di chuyển thẻ ghi chú', 'Ctrl + Shift + C'], ['Sao chép thẻ ghi chú', 'Ctrl + Shift + M'], ['Nhóm các thẻ ghi chú', 'Ctrl + G'], ['Bỏ nhóm các thẻ ghi chú', 'Ctrl + Shift + G'], ['Bỏ chọn / thoát', 'Esc']]],
   ['Trình biên tập', [['Đậm / nghiêng / gạch chân', 'Ctrl + B / I / U'], ['Danh sách theo thứ tự', 'Ctrl + Shift + O'], ['Danh sách không theo thứ tự', 'Ctrl + Shift + U'], ['Căn trái', 'Ctrl + L'], ['Căn giữa', 'Ctrl + E'], ['Căn phải', 'Ctrl + R'], ['Căn đều', 'Ctrl + J']]],
   ['Thùng rác', [['Thùng rác', 'T'], ['Dọn sạch thùng rác', 'Ctrl + E']]],
@@ -5807,7 +6309,7 @@ function findTrashed(id){
 }
 const daysLeft = t => Math.max(0, TRASH_DAYS - Math.floor((Date.now() - t) / 864e5));
 function renderTrashList(){
-  const xs = trashItems();
+  const xs = trashItems(); $('#list').className = 'list';
   $('#list-title').textContent = 'Thùng rác'; $('#list-count').textContent = xs.length;
   $('#list-hint').textContent = `Tự xoá vĩnh viễn sau ${TRASH_DAYS} ngày`;
   if (!xs.length) { $('#list').innerHTML = `<li class="empty">${ic('trash', 36)}<div>${S.query ? 'Không tìm thấy.' : 'Thùng rác trống.'}</div></li>`; return; }
@@ -6064,6 +6566,183 @@ function openPdf(c){
   });
 }
 
+/* ---------- mật khẩu: kéo thả để sắp xếp, gom nhóm, đổi danh mục ----------
+   Chuột: nhấn giữ và kéo. Cảm ứng: giữ ~0,45 giây rồi kéo (giữ mà không kéo = chọn nhiều).
+   Thả lên mục khác: chèn trước/sau (sắp xếp “Tuỳ chỉnh”); thả vào giữa mục chưa nhóm: tạo nhóm mới;
+   thả lên tiêu đề nhóm: vào nhóm; thả vào “Chưa nhóm”: bỏ nhóm; thả lên danh mục ở menu bên: đổi danh mục. */
+const DR = {on:false, armed:false, touchT:0};
+{
+  const L = $('#list');
+  L.addEventListener('pointerdown', e => {
+    if (S.view !== 'pw' || e.button > 0 || e.target.closest('button, .rad, a')) return;
+    const row = e.target.closest('.pe[data-id]'), gh = !row && e.target.closest('.pg-h[data-gid]'), el = row || gh;
+    if (!el) return;
+    const touch = e.pointerType !== 'mouse', x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
+    if (touch) DR.touchT = Date.now(); else e.preventDefault();
+    let timer = null, started = false;
+    S.lpFired = false;
+    if (touch) timer = setTimeout(() => { DR.armed = true; el.classList.add('lift'); try { navigator.vibrate && navigator.vibrate(15); } catch {} }, 450);
+    const off = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    const mv = ev => {
+      if (ev.pointerId !== pid) return;
+      if (started) return dragMove(ev);
+      const d = Math.hypot(ev.clientX - x0, ev.clientY - y0);
+      if (touch) { if (!DR.armed) { if (d > 10) { clearTimeout(timer); off(); } return; } if (d > 8) { started = true; startDrag(el, ev, !!gh); } }
+      else if (d > 6) { started = true; startDrag(el, ev, !!gh); }
+    };
+    const up = ev => {
+      if (ev.pointerId !== pid) return;
+      clearTimeout(timer); off();
+      const lifted = DR.armed; DR.armed = false; el.classList.remove('lift');
+      if (started) { S.lpFired = true; dragEnd(ev.type === 'pointercancel'); return; }
+      if (lifted && row) { S.lpFired = true; if (!S.nselOn) nselStart(row.dataset.id); else nselToggle(row.dataset.id); }
+      else if (lifted) S.lpFired = true;
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  /* đang giữ để kéo: chặn cuộn trang */
+  L.addEventListener('touchmove', e => { if (DR.armed || DR.on) e.preventDefault(); }, {passive:false});
+  L.addEventListener('contextmenu', e => {
+    if (S.view !== 'pw') return;
+    const row = e.target.closest('.pe[data-id]'); if (!row && !e.target.closest('.pg-h')) return;
+    e.preventDefault();
+    if (Date.now() - DR.touchT < 1500 || !row) return;      // giữ trên màn hình cảm ứng: đã xử lý ở trên
+    if (!S.nselOn) nselStart(row.dataset.id); else nselToggle(row.dataset.id);
+  });
+}
+function startDrag(el, ev, isGroup){
+  closePop();
+  DR.on = true; DR.group = isGroup; DR.drop = null;
+  DR.ids = isGroup ? [el.dataset.gid] : S.nselOn && S.nsel.has(el.dataset.id) ? [...S.nsel] : [el.dataset.id];
+  const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+  g.classList.remove('tap', 'lift', 'sel'); g.classList.add('drag-ghost');
+  Object.assign(g.style, {width:r.width + 'px', left:r.left + 'px', top:r.top + 'px'});
+  if (DR.ids.length > 1) g.insertAdjacentHTML('beforeend', `<span class="dg-n">${DR.ids.length}</span>`);
+  document.body.appendChild(g); DR.ghost = g; DR.dx = ev.clientX - r.left; DR.dy = ev.clientY - r.top;
+  DR.src = isGroup ? [el.closest('.pg')] : DR.ids.map(id => $('#list').querySelector(`.pe[data-id="${CSS.escape(id)}"]`)).filter(Boolean);
+  DR.src.forEach(x => x.classList.add('drag-src'));
+  document.body.classList.add('dragging');
+  if (innerWidth <= 860 && !isGroup) toast('Thả lên tiêu đề nhóm để gom nhóm, hoặc giữa hai mục để sắp xếp', 'layers');
+  dragMove(ev); scrollLoop();
+}
+function clearDrop(){ document.querySelectorAll('.drop-in, .drop-before, .drop-after').forEach(x => x.classList.remove('drop-in', 'drop-before', 'drop-after')); }
+function dragMove(ev){
+  if (!DR.on) return;
+  const x = ev.clientX, y = ev.clientY;
+  DR.ghost.style.left = (x - DR.dx) + 'px'; DR.ghost.style.top = (y - DR.dy) + 'px';
+  const lr = $('#list').getBoundingClientRect();
+  DR.scroll = y < lr.top + 48 ? -1 : y > lr.bottom - 48 ? 1 : 0;
+  DR.x = x; DR.y = y;
+  clearDrop();
+  const t = document.elementFromPoint(x, y); let drop = null;
+  if (t) {
+    const nav = t.closest('#nav [data-f]');
+    if (!DR.group && nav && (isCat(nav.dataset.f) || nav.dataset.f === 'fav')) drop = {kind:'cat', el:nav, id:nav.dataset.f};
+    else if (t.closest('#list')) {
+      if (DR.group) {
+        const pg = t.closest('.pg[data-gid]');
+        if (pg && pg.dataset.gid !== DR.ids[0]) { const r = pg.getBoundingClientRect(); drop = {kind:'gord', el:pg, id:pg.dataset.gid, after:y > r.top + Math.min(r.height, 60) / 2}; }
+      } else {
+        const h = t.closest('.pg-h[data-gid]'), row = t.closest('.pe[data-id]');
+        if (h) drop = {kind:'group', el:h, id:h.dataset.gid};
+        else if (row && !DR.ids.includes(row.dataset.id)) {
+          const r = row.getBoundingClientRect(), grid = row.classList.contains('pt');
+          const f = grid ? (x - r.left) / r.width : (y - r.top) / r.height, te = entryOf(row.dataset.id);
+          if (pwShowGroups() && te && !entryGroup(te) && f > .3 && f < .7) drop = {kind:'merge', el:row, id:row.dataset.id};
+          else drop = {kind:'ord', el:row, id:row.dataset.id, after:f >= .5};
+        } else {
+          const pg = t.closest('.pg[data-gid]'), ug = t.closest('.ungrp');
+          if (pg) drop = {kind:'group', el:pg.querySelector('.pg-h'), id:pg.dataset.gid};
+          else if (ug) drop = {kind:'ungroup', el:ug};
+        }
+      }
+    }
+  }
+  DR.drop = drop;
+  if (drop) drop.el.classList.add(drop.kind === 'ord' || drop.kind === 'gord' ? (drop.after ? 'drop-after' : 'drop-before') : 'drop-in');
+}
+function scrollLoop(){
+  if (!DR.on) return;
+  if (DR.scroll) { $('#list').scrollTop += DR.scroll * 10; dragMove({clientX:DR.x, clientY:DR.y}); }
+  requestAnimationFrame(scrollLoop);
+}
+async function dragEnd(cancel){
+  const d = DR.drop; DR.on = false; DR.scroll = 0; clearDrop();
+  DR.ghost && DR.ghost.remove(); DR.ghost = null;
+  (DR.src || []).forEach(x => x.classList.remove('drag-src')); document.body.classList.remove('dragging');
+  if (cancel || !d) return;
+  if (DR.group) return reorderGroups(DR.ids[0], d.id, d.after);
+  const es = DR.ids.map(entryOf).filter(Boolean); if (!es.length) return;
+  const now = Date.now();
+  if (d.kind === 'cat') {
+    if (d.id === 'fav') es.forEach(e => { e.fav = true; e.updated = now; });
+    else return moveToCat(es, d.id);
+    await save(); if (S.nselOn) nselEnd(); render(); toast('Đã thêm vào mục yêu thích', 'star');
+  } else if (d.kind === 'group') moveToGroup(es, groupOf(d.id));
+  else if (d.kind === 'ungroup') moveToGroup(es, null);
+  else if (d.kind === 'merge') {
+    const t = entryOf(d.id), w = (t.title || '').trim().split(/\s+/)[0] || '';
+    newGroup(catOf(t.category).id, [t, ...es], w.charAt(0).toUpperCase() + w.slice(1));
+  } else if (d.kind === 'ord') reorderEntries(es, d.id, d.after);
+}
+async function reorderEntries(es, tid, after){
+  const t = entryOf(tid); if (!t) return;
+  const cur = liveEntries().sort(entrySorter()).map(e => e.id), ids = es.map(e => e.id);
+  const switched = pset().sort !== 'manual'; pset().sort = 'manual';
+  const base = cur.filter(id => !ids.includes(id)), i = base.indexOf(tid);
+  base.splice(after ? i + 1 : i, 0, ...ids); setOrder('e', base);
+  const g = entryGroup(t), now = Date.now();
+  es.forEach(e => { const eg = entryGroup(e); if ((eg && eg.id) !== (g && g.id)) { if (g) { e.groupId = g.id; e.category = g.cat; } else delete e.groupId; e.updated = now; } });
+  await save(); render();
+  if (switched) toast('Đã chuyển sang sắp xếp “Tuỳ chỉnh” (kéo thả)', 'sort');
+}
+async function reorderGroups(gid, tid, after){
+  if (!tid || gid === tid) return;
+  const base = groupsFor(null).map(g => g.id).filter(id => id !== gid), i = base.indexOf(tid); if (i < 0) return;
+  base.splice(after ? i + 1 : i, 0, gid); setOrder('g', base);
+  await save(); render();
+}
+
+/* ---------- bố cục máy tính / máy tính bảng: thu gọn menu bên, thu gọn danh sách, kéo đổi độ rộng ---------- */
+function layoutVars(){
+  const k = S.view === 'notes' ? 'notes' : 'pw', sbw = UI.side ? 76 : innerWidth <= 1100 ? 220 : 248;
+  const avail = innerWidth - sbw - 40, def = k === 'pw' ? Math.round(avail * 0.62) : innerWidth <= 1100 ? 300 : 340;
+  const lw = Math.round(Math.max(260, Math.min(UI.lw[k] || def, avail - 420)));
+  return {k, sbw, lw};
+}
+function applyLayout(){
+  const desk = innerWidth > 860, R = document.documentElement.style, {sbw, lw} = layoutVars();
+  document.body.classList.toggle('side-rail', !!UI.side && desk);
+  document.body.classList.toggle('list-hidden', !!UI.listHidden && desk);
+  R.setProperty('--sbw', sbw + 'px'); R.setProperty('--lw', lw + 'px');
+  $('#btn-side').title = UI.side ? 'Mở rộng menu' : 'Thu gọn menu';
+  $('#btn-side').innerHTML = ic(UI.side ? 'chevsR' : 'sideL', 19);
+}
+function toggleSide(){ UI.side = !UI.side; saveUI(); applyLayout(); }
+function toggleListPane(){ UI.listHidden = !UI.listHidden; saveUI(); applyLayout(); closePop(); }
+addEventListener('resize', applyLayout);
+$('#btn-side').onclick = toggleSide;
+$('#btn-list-hide').innerHTML = ic('chevsL', 19); $('#btn-list-hide').onclick = toggleListPane;
+$('#list-show').innerHTML = ic('chevsR', 18); $('#list-show').onclick = toggleListPane;
+$('#split').addEventListener('pointerdown', e => {
+  e.preventDefault(); const sp = e.currentTarget; sp.setPointerCapture(e.pointerId);
+  const left = $('.listpane').getBoundingClientRect().left, k = layoutVars().k;
+  document.body.classList.add('resizing');
+  const mv = ev => { UI.lw[k] = Math.round(ev.clientX - left); applyLayout(); UI.lw[k] = layoutVars().lw; };
+  const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up); document.body.classList.remove('resizing'); saveUI(); };
+  sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up);
+});
+$('#split').addEventListener('dblclick', () => { delete UI.lw[layoutVars().k]; saveUI(); applyLayout(); });
+applyLayout();
+
+/* ---------- hiệu ứng phát sáng + nảy khi chạm / bấm (mọi nền tảng) ---------- */
+const FX_SEL = '.nav button, .item, .nt, .pt, .btn, .icon-btn, .hb, .tb, .nsel-bar button, .stat, .sync-box, .pg-h, .fab, .pop-it, .list-show, .srow, .sw';
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest(FX_SEL); if (!el || el.disabled) return;
+  el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap');
+  clearTimeout(el._tapT); el._tapT = setTimeout(() => el.classList.remove('tap'), 450);
+}, {passive:true, capture:true});
+
 /* ---------------- theme ---------------- */
 function applyTheme(t){
   document.documentElement.dataset.theme = t; localStorage.setItem(THEME, t);
@@ -6073,6 +6752,7 @@ applyTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: da
 
 /* ---------------- wiring ---------------- */
 $('#brand-logo').innerHTML = ic('lock', 18);
+document.querySelectorAll('.cm-pl').forEach(x => { x.outerHTML = ic('plus', 16); });
 $('#btn-new').innerHTML = ic('plus', 16) + '<span class="bl"> Thêm mục mới</span>';
 $('#btn-gen').innerHTML = ic('dice'); $('#btn-settings').innerHTML = ic('sliders'); $('#btn-lock').innerHTML = ic('lock'); $('#btn-menu').innerHTML = ic('menu');
 $('#search-ic').outerHTML = ic('search', 16);
@@ -6118,6 +6798,7 @@ document.addEventListener('keydown', e => {
   if (mod && !sh && k === 'b') return go(() => setNotes('__books'));
   if (mod && !sh && k === 'i') return go(showInfo);
   if (mod && !sh && k === 'l') return go(() => { lock(); toast('Đã khoá két', 'lock'); });
+  if (mod && (e.code === 'Backslash' || k === '\\') && innerWidth > 860) return go(sh ? toggleSide : toggleListPane);
   if (mod && !sh && k === 's') return go(() => openSettings());
   if (mod && !sh && k === 'e' && S.view === 'trash') return go(emptyTrash);
   if (notes && mod && !sh && k === 'g') return go(() => groupCards(true));
