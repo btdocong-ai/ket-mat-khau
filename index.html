@@ -40,8 +40,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.ghost:hover{background:var(--hover)}
 .btn.sm{padding:6px 10px;font-size:13px}
 .btn.block{width:100%}
-.lock-now{justify-content:center;font-weight:600}
-.lock-now:hover{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
 .lock-mini{color:var(--text)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
@@ -384,7 +382,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--wall)
 /* nút dạng viên thuốc có viền phản sáng */
 .btn{border-radius:999px;background:var(--panel);border:1px solid var(--glass-edge);box-shadow:var(--glass-hi),0 1px 2px rgba(20,30,60,.06)}
 .btn:hover{background:var(--glass-strong)}
-.btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),var(--accent);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none;filter:none}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000);filter:none}
+/* nút có biểu tượng + chữ: trên điện thoại chỉ hiện biểu tượng */
+@media (max-width:860px){.btn.ico-only-m .bl{display:none}.btn.ico-only-m{width:44px;height:44px;padding:0;justify-content:center;flex:none;border-radius:999px}}
 .btn.danger{background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0) 55%),var(--danger)}
 .btn.ghost{box-shadow:none;border-color:transparent;background:transparent}
 .icon-btn{border-radius:999px}
@@ -729,6 +730,25 @@ body.ne-full .detail{border-radius:0}
   .ntools{max-width:calc(100% - 12px)}
 }
 @media (hover:none){.note-ed .ncard:hover:not(.act):not(.sel):not(:focus-within)>.ncard-bar{display:none}}
+
+/* nhập ghi chú */
+.imp-drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:22px;background:color-mix(in srgb,var(--accent) 5%,transparent);color:var(--muted);transition:background .15s,border-color .15s}
+.imp-drop b{color:var(--text);font-size:15px}.imp-drop .btn{margin-top:8px}
+.imp-drop.over{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:var(--accent)}
+.imp-how details{border-bottom:1px solid var(--border);padding:8px 2px}.imp-how summary{cursor:pointer;font-weight:600;font-size:13.5px}.imp-how p{margin:6px 0 2px;font-size:13px;color:var(--muted);line-height:1.5}
+.imp-busy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 10px;text-align:center}.imp-busy small{color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.imp-bar{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font-size:13px}
+.imp-bar .rad.on{background:var(--accent);border-color:var(--accent)}
+.imp-list{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
+.imp-it{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer}
+.imp-it:last-child{border-bottom:0}.imp-it:not(.on){opacity:.6}
+.imp-it input{margin-top:3px;accent-color:var(--accent);width:17px;height:17px;flex:none}
+.imp-t{display:flex;flex-direction:column;gap:2px;min-width:0}.imp-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-t small{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}.imp-t small em{color:var(--danger);font-style:normal}
+.imp-t .imp-x{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-warn{margin-top:10px;font-size:12.5px}.imp-warn summary{cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:6px}.imp-warn ul{margin:6px 0 0;padding-left:18px;color:var(--muted);max-height:160px;overflow:auto}
 </style>
 </head>
 <body>
@@ -776,11 +796,10 @@ body.ne-full .detail{border-radius:0}
 <div id="app" class="app" hidden>
   <aside class="sidebar">
     <div class="brand"><div class="logo" id="brand-logo"></div>Két Mật Khẩu</div>
-    <button class="btn primary block" id="btn-new"></button>
+    <button class="btn primary block ico-only-m" id="btn-new"></button>
     <nav class="nav" id="nav"></nav>
     <button class="sync-box" id="sync-box" style="margin-top:auto" title="Đồng bộ Google Drive"><span class="sd" id="sync-dot"></span><span class="st"><b id="sync-t">Google Drive</b><span id="sync-s">Chưa kết nối</span></span></button>
     <button class="btn block" id="btn-qr-scan" hidden title="Quét mã QR trên trang web để đăng nhập"></button>
-    <button class="btn block lock-now" id="btn-lock-now" title="Khoá ngay (Ctrl+L)"></button>
     <div class="side-foot" style="margin-top:0">
       <button class="icon-btn" id="btn-gen" title="Tạo mật khẩu"></button>
       <button class="icon-btn" id="btn-theme" title="Đổi giao diện sáng/tối"></button>
@@ -898,6 +917,16 @@ body.ne-full .detail{border-radius:0}
         <div id="note-settings" class="tgls"></div>
       </div>
       <div class="sect">
+        <h4>Nhập ghi chú</h4>
+        <p class="hint">Chuyển ghi chú từ app khác vào két: Google Keep (Google Takeout), Evernote (.enex), Xodo (PDF, chú thích .xfdf), Samsung Notes / OneNote / Word (.docx, .pdf, .txt), Simplenote, Standard Notes, Notion, Obsidian, Joplin (Markdown, HTML), ảnh, ghi âm, bảng tính .csv và tệp .zip chứa các loại trên.</p>
+        <div class="btn-row"><button type="button" class="btn" id="imp-open"></button></div>
+      </div>
+      <div class="sect">
+        <h4>Phím tắt</h4>
+        <p class="hint">Dùng bàn phím trên máy tính để thao tác nhanh. Bấm <kbd>Ctrl</kbd> + <kbd>/</kbd> ở bất cứ đâu để xem.</p>
+        <div class="btn-row"><button type="button" class="btn" id="keys-open"></button></div>
+      </div>
+      <div class="sect">
         <h4>Xác minh 2 lớp (email + SMS)</h4>
         <div id="tf-body"></div>
       </div>
@@ -994,6 +1023,14 @@ body.ne-full .detail{border-radius:0}
     <footer><button type="button" class="btn primary" data-close>Đóng</button></footer>
   </form>
 </dialog>
+<dialog id="dlg-import" class="dlg" style="width:min(640px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3 id="imp-title">Nhập ghi chú</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body" id="imp-body"></div>
+    <footer id="imp-foot"></footer>
+  </form>
+</dialog>
+<input type="file" id="pick-import" multiple hidden>
 <dialog id="dlg-keys" class="dlg" style="width:min(520px,calc(100vw - 24px))">
   <form onsubmit="return false">
     <header><h3>Phím tắt</h3><button type="button" class="icon-btn" data-close></button></header>
@@ -1206,6 +1243,8 @@ const P = {
   music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/>',
   sticky:'<path d="M15.5 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10.5z"/><path d="M15 21v-6h6"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+  clip:'<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
   table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
   pdf:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 18v-5h1.5a1.5 1.5 0 0 1 0 3H8M13 13v5h1a2.5 2.5 0 0 0 0-5z"/>',
   print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
@@ -1625,6 +1664,7 @@ function enterApp(){
   if (!NATIVE && S.vault.settings.lock.screen) screenWatch(false);
   render(); renderSyncUI();
   if (S.vault.settings.sync.on) loadWebToken().then(() => { storeWebToken(); syncNow(false); });
+  if (NATIVE) setTimeout(pullShared, 400);
 }
 function render(){
   const a = analyze(); renderNav(a); renderList(a);
@@ -1664,7 +1704,7 @@ function renderNav(a){
     '<h4>Danh mục mật khẩu</h4>' +
     CATS.map(c => btn(c.id, c.name, c.icon, n(c.id), c.color)).join('');
   const notes = S.view === 'notes';
-  $('#btn-new').innerHTML = ic('plus', 16) + (notes ? ' Ghi chú mới' : ' Thêm mật khẩu');
+  $('#btn-new').innerHTML = ic('plus', 16) + `<span class="bl"> ${notes ? 'Ghi chú mới' : 'Thêm mật khẩu'}</span>`; $('#btn-new').title = notes ? 'Ghi chú mới' : 'Thêm mật khẩu';
   $('#fab-new').hidden = S.view === 'trash';
   $('#q').placeholder = notes ? 'Tìm trong ghi chú…' : S.view === 'trash' ? 'Tìm trong thùng rác…' : 'Tìm tên, email, website…';
   $('#sort').value = notes ? S.nsort : S.sort;
@@ -1817,7 +1857,7 @@ function renderOverview(a){
     <div class="card ov-top">
       <div class="ring" style="--p:${a.score};--c:${col}"><div><div><b>${a.score}</b><small>điểm an toàn</small></div></div></div>
       <div><h2 style="margin:0 0 6px;font-size:20px">Tổng quan bảo mật</h2><p style="margin:0 0 14px;color:var(--muted)">${msg}</p>
-      <div class="btn-row"><button class="btn primary" data-act="new">${ic('plus', 16)} Thêm mục mới</button><button class="btn" data-act="gen">${ic('dice', 16)} Tạo mật khẩu</button></div></div>
+      <div class="btn-row"><button class="btn primary ico-only-m" data-act="new" title="Thêm mục mới" aria-label="Thêm mục mới">${ic('plus', 16)}<span class="bl"> Thêm mục mới</span></button><button class="btn ico-only-m" data-act="gen" title="Tạo mật khẩu" aria-label="Tạo mật khẩu">${ic('dice', 16)}<span class="bl"> Tạo mật khẩu</span></button></div></div>
     </div>
     <div class="stats">
       ${stat('all', total, 'Tổng số mục', 'key', 'var(--accent)')}
@@ -2952,7 +2992,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -3912,7 +3952,7 @@ function renderNotesHome(){
       <div class="ring" style="--p:100;--c:var(--accent)"><div><div><b>${ns.length}</b><small>ghi chú</small></div></div></div>
       <div><h2 style="margin:0 0 6px;font-size:20px">Ghi chú bảo mật</h2>
       <p style="margin:0 0 14px;color:var(--muted)">Ghi chú được mã hoá cùng két mật khẩu và đồng bộ qua Google Drive (nếu bật).${nb ? ` Đang mở thư mục <b>${esc(nb.name)}</b>.` : ''}</p>
-      <div class="btn-row"><button class="btn primary" data-nact="new">${ic('plus', 16)} Ghi chú mới</button><button class="btn" data-nact="newbook">${ic('folderPlus', 16)} Tạo thư mục</button><button class="btn" data-nact="keys">${ic('kbd', 16)} Phím tắt</button></div></div>
+      <div class="btn-row"><button class="btn primary ico-only-m" data-nact="new" title="Ghi chú mới" aria-label="Ghi chú mới">${ic('plus', 16)}<span class="bl"> Ghi chú mới</span></button><button class="btn ico-only-m" data-nact="newbook" title="Tạo thư mục" aria-label="Tạo thư mục">${ic('folderPlus', 16)}<span class="bl"> Tạo thư mục</span></button></div></div>
     </div>
     <div class="card tips"><h3>💡 Mẹo</h3><ul>
       <li>Bấm ${ic('scribble', 14)} <b>Viết tay</b> ở thanh công cụ dưới để viết, vẽ, tô dạ quang trực tiếp lên trang. Chạm lại vào công cụ đang chọn để đổi loại bút, cỡ, màu.</li>
@@ -4857,6 +4897,769 @@ $('#note-settings').addEventListener('click', e => {
   ({style:() => openStyle(null), tools:openTools, folders:openFolders})[b.dataset.nsb]();
 });
 
+/* =========================================================
+   NHẬP GHI CHÚ từ tệp & app khác (Google Keep, Evernote, Xodo, Samsung Notes, Word,
+   OneNote, Notion, Obsidian, Simplenote, Standard Notes…). Mọi tệp được đọc ngay trên máy,
+   không gửi đi đâu; ảnh/tệp trên mạng không bao giờ được tải về.
+   ========================================================= */
+const IMP = {items:[], warns:[], busy:false, step:'pick'};
+const IMP_MAX_IN = 300 * 1024 * 1024, IMP_MAX_ENTRY = 80 * 1024 * 1024, IMP_MAX_NOTES = 5000;
+const extOf = n => (/\.([a-z0-9]{1,6})$/i.exec(n || '') || ['', ''])[1].toLowerCase();
+const baseName = n => String(n || '').split(/[\\/]/).pop();
+const stemOf = n => baseName(n).replace(/\.[^.]+$/, '');
+const MIME_BY_EXT = {jpg:'image/jpeg', jpeg:'image/jpeg', jfif:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp', bmp:'image/bmp', heic:'image/heic', heif:'image/heif', avif:'image/avif', pdf:'application/pdf',
+  mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', wav:'audio/wav', ogg:'audio/ogg', oga:'audio/ogg', opus:'audio/ogg', weba:'audio/webm', '3gp':'audio/3gpp', '3gpp':'audio/3gpp', amr:'audio/amr', flac:'audio/flac'};
+const NOTE_EXT = /^(txt|text|md|markdown|mdown|mkd|html|htm|xhtml|json|enex|docx|docm|dotx|odt|pptx|rtf|csv|tsv|vnt|xfdf)$/;
+const MEDIA_EXT = /^(jpg|jpeg|jfif|png|gif|webp|bmp|heic|heif|avif|pdf|mp3|m4a|aac|wav|ogg|oga|opus|weba|3gp|3gpp|amr|flac)$/;
+const KEEP_COLORS = {RED:'#fecbcf', ORANGE:'#fec59a', YELLOW:'#feea93', GREEN:'#c7efe3', TEAL:'#a6cbcd', BLUE:'#c5dcf8', CERULEAN:'#c5dcf8', DARK_BLUE:'#aeb2cc', PURPLE:'#e5dcf9', PINK:'#f3dce0', BROWN:'#efc9bc', GRAY:'#e4e4e4', GREY:'#e4e4e4'};
+
+/* ---------- tiện ích byte / chữ ---------- */
+function decodeText(u8){
+  if (u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) return new TextDecoder().decode(u8.subarray(3));
+  if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+  if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+  try { return new TextDecoder('utf-8', {fatal:true}).decode(u8); } catch { return new TextDecoder('windows-1258').decode(u8); }
+}
+const xmlDoc = t => { const d = new DOMParser().parseFromString(t, 'application/xml'); if (d.getElementsByTagName('parsererror').length) throw new Error('Tệp XML bị lỗi'); return d; };
+const htmlDoc = t => new DOMParser().parseFromString(t, 'text/html');   // tài liệu "trơ": không chạy script, không tải ảnh
+const kids = (el, ln) => [...el.children].filter(c => c.localName === ln);
+const kid = (el, ln) => el && [...el.children].find(c => c.localName === ln);
+const descs = (el, ln) => [...el.getElementsByTagName('*')].filter(c => c.localName === ln);
+const attr = (el, ln) => { if (!el) return null; for (const a of el.attributes) if (a.localName === ln) return a.value; return null; };
+function parseDate(v){
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return v > 1e14 ? Math.round(v / 1000) : v > 1e11 ? v : v * 1000;   // µs / ms / s
+  const s = String(v).trim();
+  let m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z?$/.exec(s);   // 20230115T083000Z (Evernote, vNote)
+  if (m) return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  if (/^\d{10,17}$/.test(s)) return parseDate(+s);
+  const t = Date.parse(s); return isNaN(t) ? 0 : t;
+}
+const okTime = t => t > 946684800000 && t < Date.now() + 86400000 ? t : 0;   // 2000 → mai
+
+/* ---------- đọc ZIP (docx, Google Takeout, Notion…) bằng DecompressionStream có sẵn ---------- */
+async function unzipEntries(u8){
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('Tệp nén ZIP bị hỏng hoặc không đầy đủ');
+  let n = dv.getUint16(e + 10, true), off = dv.getUint32(e + 16, true);
+  if ((n === 0xffff || off === 0xffffffff) && e >= 20 && dv.getUint32(e - 20, true) === 0x07064b50) {
+    const z = Number(dv.getBigUint64(e - 12, true)); n = Number(dv.getBigUint64(z + 32, true)); off = Number(dv.getBigUint64(z + 48, true));
+  }
+  const out = [], td = new TextDecoder();
+  for (let i = 0; i < n && off + 46 <= u8.length; i++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const flags = dv.getUint16(off + 8, true), method = dv.getUint16(off + 10, true);
+    let csize = dv.getUint32(off + 20, true), usize = dv.getUint32(off + 24, true);
+    const fl = dv.getUint16(off + 28, true), xl = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true);
+    let lho = dv.getUint32(off + 42, true);
+    const name = td.decode(u8.subarray(off + 46, off + 46 + fl)).replace(/\\/g, '/');
+    if (csize === 0xffffffff || usize === 0xffffffff || lho === 0xffffffff) {
+      for (let p = off + 46 + fl, end = p + xl; p + 4 <= end;) {
+        const id = dv.getUint16(p, true), sz = dv.getUint16(p + 2, true);
+        if (id === 1) { let q = p + 4; if (usize === 0xffffffff) { usize = Number(dv.getBigUint64(q, true)); q += 8; } if (csize === 0xffffffff) { csize = Number(dv.getBigUint64(q, true)); q += 8; } if (lho === 0xffffffff) lho = Number(dv.getBigUint64(q, true)); }
+        p += 4 + sz;
+      }
+    }
+    off += 46 + fl + xl + cl;
+    if (name.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$|Thumbs\.db$)/.test(name)) continue;
+    out.push({name, size:usize, enc:!!(flags & 1), read:async () => {
+      if (flags & 1) throw new Error('Tệp trong ZIP có mật khẩu');
+      if (usize > IMP_MAX_ENTRY) throw new Error('Tệp quá lớn');
+      const lfl = dv.getUint16(lho + 26, true), lxl = dv.getUint16(lho + 28, true), st = lho + 30 + lfl + lxl;
+      const data = u8.subarray(st, st + csize);
+      if (method === 0) return data;
+      if (method !== 8) throw new Error('Kiểu nén ZIP không hỗ trợ');
+      if (typeof DecompressionStream === 'undefined') throw new Error('Trình duyệt quá cũ, không giải nén được ZIP');
+      const r = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      if (r.length > IMP_MAX_ENTRY) throw new Error('Tệp quá lớn');
+      return r;
+    }});
+  }
+  return out;
+}
+const isZip = u8 => u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4b && (u8[2] === 3 || u8[2] === 5);
+
+/* ---------- MD5 (Evernote dùng mã MD5 để gắn ảnh vào đúng chỗ trong ghi chú) ---------- */
+function md5hex(u8){
+  const K = new Uint32Array(64), R = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+  const len = u8.length, nb = ((len + 8) >>> 6) + 1, w = new Uint32Array(nb * 16);
+  for (let i = 0; i < len; i++) w[i >> 2] |= u8[i] << ((i % 4) * 8);
+  w[len >> 2] |= 0x80 << ((len % 4) * 8); w[nb * 16 - 2] = (len * 8) >>> 0; w[nb * 16 - 1] = Math.floor(len / 536870912);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  for (let o = 0; o < w.length; o += 16) {
+    let a = a0, b = b0, c = c0, d = d0;
+    for (let i = 0; i < 64; i++) {
+      let f, g;
+      if (i < 16) { f = (b & c) | (~b & d); g = i; } else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+      else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; } else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+      const t = d; d = c; c = b;
+      const x = (a + f + K[i] + w[o + g]) | 0, s = R[(i >> 4) * 4 + (i % 4)];
+      b = (b + ((x << s) | (x >>> (32 - s)))) | 0; a = t;
+    }
+    a0 = (a0 + a) | 0; b0 = (b0 + b) | 0; c0 = (c0 + c) | 0; d0 = (d0 + d) | 0;
+  }
+  return [a0, b0, c0, d0].map(v => [0, 8, 16, 24].map(s => ((v >>> s) & 255).toString(16).padStart(2, '0')).join('')).join('');
+}
+
+/* ---------- dựng các thẻ của ghi chú ---------- */
+function cardBuilder(){
+  const b = {cards:[], buf:'', checks:null, list:null,
+    endList(){ if (b.list) { b.buf += `<${b.list.t}>${b.list.items.map(x => `<li>${x}</li>`).join('')}</${b.list.t}>`; b.list = null; } },
+    endChecks(){ if (b.checks) { b.cards.push({type:'check', items:b.checks}); b.checks = null; } },
+    endText(){ b.endList(); if (b.buf) { const html = sanitizeHTML(b.buf); if (plainText(html).trim()) b.cards.push({type:'text', html}); b.buf = ''; } },
+    text(html){ b.endChecks(); b.endList(); b.buf += html; },
+    li(tag, html){ b.endChecks(); if (!b.list || b.list.t !== tag) { b.endList(); b.list = {t:tag, items:[]}; } b.list.items.push(html); },
+    todo(text, done){ text = String(text || '').replace(/\s+/g, ' ').trim(); if (!text) return; b.endText(); (b.checks ||= []).push({text:text.slice(0, 2000), done:!!done}); },
+    card(c){ b.endText(); b.endChecks(); b.cards.push(c); },
+    done(){ b.endText(); b.endChecks(); return b.cards; }};
+  return b;
+}
+function normRows(rows){
+  rows = rows.filter(r => r.some(c => String(c).trim())).slice(0, 100);
+  const w = Math.min(12, Math.max(1, ...rows.map(r => r.length)));
+  return rows.map(r => Array.from({length:w}, (_, i) => String(r[i] ?? '').replace(/\s+/g, ' ').trim().slice(0, 2000)));
+}
+const TODO_SYM = /^\s*([☐□☑☒✓✔✅■])\s*/;
+/* chữ thuần / Markdown → thẻ (danh sách việc cần làm, bảng, ảnh nhúng) */
+function textCards(src, md, ctx){
+  const b = cardBuilder(); let code = false, table = null; const meta = {};
+  let lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+  if (md && lines[0] === '---') {   // front matter (Obsidian, Joplin, Bear…)
+    const end = lines.indexOf('---', 1);
+    if (end > 0 && end < 60) {
+      let key = '';
+      for (const l of lines.slice(1, end)) {
+        let m = /^([\w-]+):\s*(.*)$/.exec(l);
+        if (m) { key = m[1].toLowerCase(); const v = m[2].trim().replace(/^["']|["']$/g, ''); if (key === 'tags' && v) meta.tags = v.replace(/^\[|\]$/g, '').split(/[,\s]+/).map(t => t.replace(/^#/, '')).filter(Boolean); else meta[key] = v; continue; }
+        if ((m = /^\s*-\s+(.+)$/.exec(l)) && key === 'tags') (meta.tags ||= []).push(m[1].trim().replace(/^#/, ''));
+      }
+      lines = lines.slice(end + 1);
+    }
+  }
+  const inline = s => {
+    s = esc(s);
+    if (!md) return s;
+    return s.replace(/!\[[^\]]*\]\([^)]*\)|!\[\[[^\]]*\]\]/g, '')
+      .replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, (m, t, u) => t === u ? u : `${t} (${u})`)
+      .replace(/\*\*(.+?)\*\*|__(.+?)__/g, (m, x, y) => `<b>${x || y}</b>`)
+      .replace(/(^|[\s(])[*_](?=\S)(.+?)(?<=\S)[*_](?=[\s).,!?:;]|$)/g, '$1<i>$2</i>')
+      .replace(/~~(.+?)~~/g, '<s>$1</s>').replace(/==(.+?)==/g, '<span style="background-color:#feea93">$1</span>')
+      .replace(/`([^`]+)`/g, '$1');
+  };
+  const unMd = s => md ? s.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, '$1').replace(/\*\*|__|~~|`/g, '').trim() : s.trim();
+  const flushTable = () => { if (table) { b.card({type:'table', rows:normRows(table)}); table = null; } };
+  let first = true;
+  for (const raw of lines) {
+    if (md && /^\s*(```|~~~)/.test(raw)) { code = !code; continue; }
+    if (code) { flushTable(); b.text(`<div>${esc(raw) || '<br>'}</div>`); continue; }
+    let m;
+    if ((m = /^\s*(?:[-*+]\s+|\d+[.)]\s+)?\[( |x|X)\]\s+(.*)$/.exec(raw)) || (m = /^\s*(?:[-*+]\s+)?([☐□☑☒✓✔✅■])\s*(.+)$/.exec(raw))) { flushTable(); b.todo(unMd(m[2]), /[xX☑☒✓✔✅■]/.test(m[1])); first = false; continue; }
+    if (md && /^\s*\|.*\|\s*$/.test(raw)) {
+      if (/^[\s|:\-]+$/.test(raw)) continue;
+      b.endText(); b.endChecks(); (table ||= []).push(raw.trim().replace(/^\||\|$/g, '').split('|').map(unMd)); continue;
+    }
+    flushTable();
+    if (md && ctx) for (const im of raw.matchAll(/!\[([^\]]*)\]\(<?([^)\s>]+)>?[^)]*\)|!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) {   // ảnh trong Markdown / Obsidian
+      const ph = ctx.asset(im[2] || im[3]); if (ph) b.card(ph);
+    }
+    if (md && (m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(raw))) {
+      if (first && m[1].length === 1 && !meta.title) { meta.title = unMd(m[2]); first = false; continue; }
+      const h = m[1].length === 1 ? 'h2' : m[1].length === 2 ? 'h3' : 'h4'; b.text(`<${h}>${inline(m[2])}</${h}>`); first = false; continue;
+    }
+    if (md && (m = /^\s*[-*+]\s+(.*)$/.exec(raw))) { b.li('ul', inline(m[1])); first = false; continue; }
+    if (md && (m = /^\s*\d+[.)]\s+(.*)$/.exec(raw))) { b.li('ol', inline(m[1])); first = false; continue; }
+    if (md && /^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(raw)) { b.text('<div><br></div>'); continue; }
+    if (md && /!\[/.test(raw) && !raw.replace(/!\[[^\]]*\]\([^)]*\)|!\[\[[^\]]*\]\]/g, '').trim()) continue;
+    const t = md ? raw.replace(/^\s*>\s?/, '') : raw;
+    if (!t.trim()) { if (!first) b.text('<div><br></div>'); continue; }
+    b.text(`<div>${inline(t)}</div>`); first = false;
+  }
+  flushTable();
+  const cards = b.done();
+  while (cards.length && cards[cards.length - 1].type === 'text' && !plainText(cards[cards.length - 1].html).trim()) cards.pop();
+  return {cards, meta};
+}
+/* việc cần làm theo kiểu của từng app → [{text, done}] hoặc null */
+function todosOf(el){
+  const ln = el.localName, st = el.getAttribute && (el.getAttribute('style') || '');
+  if (el.classList?.contains('listitem')) {   // Google Keep (HTML)
+    const bl = el.querySelector('.bullet'); const tx = el.querySelector('.text');
+    return [{text:(tx || el).textContent.replace(bl ? bl.textContent : '', ''), done:/[☑✓✔✅]/.test(bl ? bl.textContent : '') || el.classList.contains('checked')}];
+  }
+  if (ln === 'li' && /--en-todo\s*:\s*true/.test(el.parentElement?.getAttribute('style') || '')) return [{text:el.textContent, done:/--en-checked\s*:\s*true/.test(st)}];   // Evernote mới
+  if (el.querySelector && el.querySelector(':scope > en-todo, :scope > span > en-todo') && !el.querySelector('div,p,li,table')) {   // Evernote cũ: <en-todo/>việc<br/>
+    const items = []; let cur = null;
+    for (const c of el.childNodes) {
+      if (c.localName === 'en-todo' || (c.querySelector && c.querySelector('en-todo'))) { const td = c.localName === 'en-todo' ? c : c.querySelector('en-todo'); cur = {text:c.localName === 'en-todo' ? '' : c.textContent, done:td.getAttribute('checked') === 'true'}; items.push(cur); continue; }
+      if (c.localName === 'br') { cur = null; continue; }
+      if (cur) cur.text += c.textContent; else if (c.textContent.trim()) items.push({text:c.textContent, done:false, plain:true});
+    }
+    return items.length && !items.some(i => i.plain) ? items : null;
+  }
+  if (ln === 'li' || ln === 'div' || ln === 'p' || ln === 'label') {
+    const cb = el.querySelector(':scope > input[type=checkbox], :scope > label > input[type=checkbox], :scope > .checkbox, :scope > span > input[type=checkbox]');
+    if (cb && !el.querySelector(':scope li, :scope p, :scope div div')) return [{text:el.textContent, done:cb.hasAttribute('checked') || cb.classList.contains('checkbox-on') || el.classList.contains('checked')}];   // HTML thường, Notion
+    if (el.getAttribute('aria-checked') != null && ln === 'li') return [{text:el.textContent, done:el.getAttribute('aria-checked') === 'true'}];
+    if (!el.querySelector('div,p,li,ul,ol,table,img')) { const m = TODO_SYM.exec(el.textContent); if (m) return [{text:el.textContent.replace(TODO_SYM, ''), done:/[☑☒✓✔✅■]/.test(m[1])}]; }
+  }
+  return null;
+}
+const SPECIAL_SEL = 'img,en-media,table,en-todo,input[type=checkbox],.checkbox,.listitem,li[aria-checked],ul[style*="--en-todo"]';
+const SKIP_TAGS = /^(script|style|head|title|meta|link|noscript|template|iframe|object|embed|svg|math|button|select|textarea|nav|form)$/i;
+/* HTML (Keep, Evernote, Notion, OneNote, bản xuất web) → thẻ */
+function htmlCards(root, ctx){
+  const b = cardBuilder();
+  const walk = el => {
+    const lst = /^(ul|ol)$/.test(el.localName) ? el.localName : '';
+    let run = '';
+    const endRun = () => { if (run.trim()) b.text(lst ? `<${lst}>${run}</${lst}>` : run); run = ''; };
+    for (const ch of [...el.childNodes]) {
+      if (ch.nodeType === 3) { if (ch.nodeValue.trim() && b.checks) { endRun(); b.endChecks(); } run += esc(ch.nodeValue); continue; }
+      if (ch.nodeType !== 1 || SKIP_TAGS.test(ch.localName)) continue;
+      const tag = ch.localName;
+      const td = todosOf(ch);
+      if (td) { endRun(); for (const t of td) b.todo(t.text, t.done); continue; }
+      if (tag === 'img' || tag === 'en-media') { endRun(); const ph = ctx.media(ch); if (ph) b.card(ph); continue; }
+      if (tag === 'table') { endRun(); const rows = [...ch.querySelectorAll('tr')].map(r => [...r.children].filter(c => /^t[dh]$/.test(c.localName)).map(c => c.textContent)); if (rows.length) b.card({type:'table', rows:normRows(rows)}); continue; }
+      if (tag === 'a' && ctx.link) { const ph = ctx.link(ch); if (ph) { endRun(); b.card(ph); continue; } }
+      if (ch.matches(SPECIAL_SEL) || ch.querySelector(SPECIAL_SEL) || (ctx.link && ch.querySelector('a[href]') && [...ch.querySelectorAll('a[href]')].some(a => ctx.link(a, true)))) { endRun(); walk(ch); if (/^(div|p|li|h\d|section|article|blockquote|figure)$/.test(tag)) b.text(''); continue; }
+      if (b.checks && ch.textContent.trim()) { endRun(); b.endChecks(); }
+      run += ch.outerHTML;
+    }
+    endRun();
+  };
+  walk(root);
+  return b.done();
+}
+/* ảnh nhúng dạng data: URI */
+function dataUriAsset(src, name){
+  const m = /^data:([\w.+-]+\/[\w.+-]+)?(;charset=[\w-]+)?(;base64)?,(.*)$/s.exec(src || '');
+  if (!m || !m[3]) return null;
+  const mime = m[1] || 'application/octet-stream', b64 = m[4];
+  return {type:'_media', name:name || ('anh.' + (mime.split('/')[1] || 'bin')), mime, size:Math.round(b64.length * 0.75), get:async () => fromB64(b64.replace(/\s+/g, ''))};
+}
+
+/* ---------- tìm tệp đính kèm trong cùng thư mục / ZIP ---------- */
+function assetFinder(entries, dir, warns){
+  const map = new Map(entries.map(e => [e.name.toLowerCase(), e]));
+  const used = assetFinder.used;
+  const norm = p => { const out = []; for (const s of p.split('/')) { if (s === '..') out.pop(); else if (s && s !== '.') out.push(s); } return out.join('/'); };
+  const find = rel => {
+    if (!rel || /^[a-z][\w+.-]*:/i.test(rel)) return null;
+    let r = rel.split(/[?#]/)[0]; try { r = decodeURIComponent(r); } catch {}
+    let e = map.get(norm((dir ? dir + '/' : '') + r).toLowerCase()) || map.get(norm(r).toLowerCase());
+    if (!e) {   // Google Takeout đôi khi ghi .jpeg nhưng tệp là .jpg; Obsidian chỉ ghi tên tệp
+      const bn = baseName(r).toLowerCase(), st = stemOf(r).toLowerCase();
+      const same = entries.filter(x => baseName(x.name).toLowerCase() === bn);
+      e = same.length === 1 ? same[0] : entries.find(x => (!dir || x.name.startsWith(dir + '/')) && stemOf(x.name).toLowerCase() === st && MEDIA_EXT.test(extOf(x.name)));
+    }
+    return e || null;
+  };
+  const ph = (e, mime) => { used.add(e); return {type:'_media', name:baseName(e.name), mime:mime || MIME_BY_EXT[extOf(e.name)] || '', size:e.size, get:() => e.read()}; };
+  const remote = {n:0};
+  return {
+    find, ph,
+    asset(rel){ if (/^data:/i.test(rel)) return dataUriAsset(rel); if (/^https?:/i.test(rel)) { remote.n++; return null; } const e = find(rel); return e ? ph(e) : null; },
+    media(el){
+      const src = el.getAttribute('src') || '';
+      if (/^data:/i.test(src)) return dataUriAsset(src, el.getAttribute('alt') || '');
+      if (/^(https?:)?\/\//i.test(src)) { remote.n++; return null; }   // không tải ảnh trên mạng
+      const e = find(src); return e ? ph(e) : null;
+    },
+    link(a, test){ const h = a.getAttribute('href') || ''; if (/^[a-z][\w+.-]*:|^#/i.test(h) || !MEDIA_EXT.test(extOf(h.split(/[?#]/)[0]))) return null; const e = find(h); return e ? (test ? true : ph(e)) : null; },
+    remote,
+  };
+}
+assetFinder.used = new Set();
+
+/* ---------- từng định dạng ---------- */
+function draft(o){ return Object.assign({title:'', cards:[], created:0, updated:0, tags:[], fav:false, bg:'', trashed:false, archived:false, src:'Tệp'}, o); }
+function parseKeepJSON(j, ctx){
+  const b = [];
+  if (j.textContentHtml) b.push(...htmlCards(htmlDoc(j.textContentHtml).body, ctx));
+  else if (j.textContent) b.push(...textCards(j.textContent, false).cards);
+  if (Array.isArray(j.listContent) && j.listContent.length) b.push({type:'check', items:j.listContent.map(i => ({text:String(i.text || '').slice(0, 2000), done:!!i.isChecked})).filter(i => i.text.trim())});
+  const links = (j.annotations || []).filter(a => a && a.url);
+  if (links.length) b.push({type:'text', html:sanitizeHTML(links.map(a => `<div>${esc(a.title ? a.title + ' — ' : '')}${esc(a.url)}</div>`).join(''))});
+  for (const a of j.attachments || []) { const e = ctx.find(a.filePath); if (e) b.push(ctx.ph(e, a.mimetype)); else IMP.warns.push(`Google Keep: không thấy tệp đính kèm “${a.filePath}” của ghi chú “${j.title || 'không tên'}”`); }
+  return draft({title:j.title || '', cards:b, created:parseDate(j.createdTimestampUsec), updated:parseDate(j.userEditedTimestampUsec), tags:(j.labels || []).map(l => l.name).filter(Boolean),
+    fav:!!j.isPinned, bg:KEEP_COLORS[j.color] || '', trashed:!!j.isTrashed, archived:!!j.isArchived, src:'Google Keep'});
+}
+function parseKeepHTML(doc, ctx){
+  const note = doc.querySelector('.note'); if (!note) return null;
+  const title = note.querySelector('.title')?.textContent.trim() || '';
+  const tags = [...note.querySelectorAll('.label-name')].map(x => x.textContent.trim()).filter(Boolean);
+  const when = parseDate(note.querySelector('.heading')?.textContent.trim());
+  note.querySelectorAll('.title, .heading, .chips, .label, .labels').forEach(x => x.remove());
+  return draft({title, cards:htmlCards(note, ctx), created:when, updated:when, tags, fav:note.classList.contains('pinned'), archived:note.classList.contains('archived'), trashed:note.classList.contains('trashed'), src:'Google Keep'});
+}
+function parseHTMLNote(text, name, ctx){
+  const doc = htmlDoc(text);
+  if (doc.querySelector('.note > .content, .note > .title, .note .listitem')) return parseKeepHTML(doc, ctx);
+  const h1 = doc.querySelector('h1.page-title, header h1, body > h1:first-child');   // Notion / bản xuất web
+  const title = (h1?.textContent || doc.title || stemOf(name)).trim();
+  h1?.remove(); doc.querySelectorAll('header, .page-header-icon, .properties, footer').forEach(x => x.remove());
+  const src = doc.querySelector('meta[name=generator]')?.getAttribute('content') || '';
+  return draft({title, cards:htmlCards(doc.body, ctx), src:/notion/i.test(text.slice(0, 3000)) ? 'Notion' : /onenote/i.test(src) ? 'OneNote' : /evernote/i.test(src + text.slice(0, 2000)) ? 'Evernote' : 'HTML'});
+}
+function parseEnex(text){
+  const doc = xmlDoc(text), out = [];
+  for (const nn of doc.getElementsByTagName('note')) {
+    const g = t => kid(nn, t)?.textContent || '';
+    const res = [];
+    for (const r of kids(nn, 'resource')) {
+      const d = kid(r, 'data'); if (!d) continue;
+      const ra = kid(r, 'resource-attributes'), mime = kid(r, 'mime')?.textContent || '';
+      res.push({b64:d.textContent.replace(/\s+/g, ''), mime, name:kid(ra, 'file-name')?.textContent || ('tep.' + (mime.split('/')[1] || 'bin')), used:false});
+    }
+    let byHash = null;
+    const ph = r => { r.used = true; return {type:'_media', name:r.name, mime:r.mime, size:Math.round(r.b64.length * 0.75), get:async () => fromB64(r.b64)}; };
+    const ctx = {media(el){
+      if (el.localName === 'img') return dataUriAsset(el.getAttribute('src'));
+      byHash ||= new Map(res.map(r => [md5hex(fromB64(r.b64)), r]));
+      const r = byHash.get((el.getAttribute('hash') || '').toLowerCase()); return r && !r.used ? ph(r) : null;
+    }};
+    const content = g('content').replace(/<(en-todo|en-media)([^>]*?)\/>/gi, '<$1$2></$1>');
+    const hd = htmlDoc(content), body = hd.querySelector('en-note') || hd.body;
+    const cards = htmlCards(body, ctx);
+    for (const r of res) if (!r.used) cards.push(ph(r));
+    const na = kid(nn, 'note-attributes');
+    out.push(draft({title:g('title'), cards, created:parseDate(g('created')), updated:parseDate(g('updated')), tags:kids(nn, 'tag').map(t => t.textContent.trim()).filter(Boolean), src:/joplin/i.test(kid(na, 'source-application')?.textContent || '') ? 'Joplin' : 'Evernote'}));
+  }
+  if (!out.length) throw new Error('Không có ghi chú nào trong tệp .enex');
+  return out;
+}
+function lexicalText(o){   // ghi chú "Super" của Standard Notes
+  const lines = [];
+  const walk = (n, pre) => {
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'listitem' && n.checked != null) { lines.push((n.checked ? '[x] ' : '[ ] ') + (n.children || []).map(c => c.text || '').join('')); return; }
+    if (/^(paragraph|heading|listitem|quote|code)$/.test(n.type)) { lines.push((n.type === 'heading' ? '## ' : n.type === 'listitem' ? '- ' : '') + (n.children || []).map(function t(c){ return c.text || (c.children || []).map(t).join(''); }).join('')); return; }
+    (n.children || []).forEach(c => walk(c, pre));
+  };
+  walk(o.root || o); return lines.join('\n');
+}
+function parseJSONNotes(j, name, ctx){
+  if (j && typeof j === 'object' && !Array.isArray(j) && (j.salt || j.iter) && (j.data || j.ct || j.vault)) throw new Error('Đây là bản sao lưu của Két Mật Khẩu — hãy dùng Cài đặt → Sao lưu & khôi phục → Khôi phục');
+  if (j && (j.textContent !== undefined || j.listContent !== undefined) && (j.createdTimestampUsec || j.userEditedTimestampUsec || j.title !== undefined)) return [parseKeepJSON(j, ctx)];
+  if (j && Array.isArray(j.activeNotes)) {   // Simplenote
+    const one = (x, trashed) => { const t = String(x.content || ''), i = t.indexOf('\n'), r = textCards(i < 0 ? '' : t.slice(i + 1), !!x.markdown);
+      return draft({title:(i < 0 ? t : t.slice(0, i)).trim(), cards:r.cards, created:parseDate(x.creationDate), updated:parseDate(x.lastModified), tags:x.tags || [], fav:!!x.pinned, trashed, src:'Simplenote'}); };
+    return [...j.activeNotes.map(x => one(x, false)), ...(j.trashedNotes || []).map(x => one(x, true))];
+  }
+  if (j && Array.isArray(j.items) && j.items.some(x => x && x.content_type)) {   // Standard Notes
+    const notes = j.items.filter(x => x.content_type === 'Note');
+    if (notes.some(x => typeof x.content === 'string')) { IMP.warns.push('Standard Notes: bản sao lưu đang được mã hoá. Hãy tải bản sao lưu “không mã hoá” (Decrypted) rồi nhập lại.'); }
+    const tagOf = new Map();
+    for (const t of j.items.filter(x => x.content_type === 'Tag' && x.content && typeof x.content === 'object')) for (const r of t.content.references || []) (tagOf.get(r.uuid) || tagOf.set(r.uuid, []).get(r.uuid)).push(t.content.title);
+    return notes.filter(x => x.content && typeof x.content === 'object').map(x => {
+      let tx = String(x.content.text || ''); if (/^\s*\{"root"/.test(tx)) { try { tx = lexicalText(JSON.parse(tx)); } catch {} }
+      return draft({title:x.content.title || '', cards:textCards(tx, true, ctx).cards, created:parseDate(x.created_at), updated:parseDate(x.updated_at), tags:tagOf.get(x.uuid) || [], fav:!!x.content.pinned || !!x.content.appData?.['org.standardnotes.sn']?.pinned,
+        trashed:!!x.content.trashed, archived:!!x.content.archived || !!x.content.appData?.['org.standardnotes.sn']?.archived, src:'Standard Notes'});
+    });
+  }
+  const arr = Array.isArray(j) ? j : Array.isArray(j?.notes) ? j.notes : Array.isArray(j?.data) ? j.data : null;   // JSON chung
+  if (arr && arr.some(x => x && typeof x === 'object')) {
+    const out = arr.filter(x => x && typeof x === 'object').map(x => {
+      if (x.textContent !== undefined || x.listContent !== undefined) return parseKeepJSON(x, ctx);
+      const html = x.html || x.contentHtml || x.body_html, body = x.content ?? x.body ?? x.text ?? x.note ?? x.markdown ?? x.description ?? '';
+      const cards = html ? htmlCards(htmlDoc(String(html)).body, ctx) : textCards(typeof body === 'string' ? body : JSON.stringify(body, null, 2), typeof body === 'string' && /[#*_\[\]]/.test(body), ctx).cards;
+      return draft({title:String(x.title || x.name || x.subject || '').trim(), cards, created:parseDate(x.created ?? x.createdAt ?? x.created_at ?? x.creationDate ?? x.date), updated:parseDate(x.updated ?? x.updatedAt ?? x.updated_at ?? x.modified ?? x.lastModified),
+        tags:Array.isArray(x.tags) ? x.tags.map(t => typeof t === 'string' ? t : t?.name || t?.title || '').filter(Boolean) : [], fav:!!(x.pinned || x.favorite || x.starred), src:'JSON'});
+    }).filter(d => d.title || d.cards.length);
+    if (out.length) return out;
+  }
+  throw new Error('Không nhận ra cấu trúc của tệp JSON này');
+}
+async function parseDocx(entries, name){
+  const get = p => entries.find(e => e.name.toLowerCase() === p.toLowerCase());
+  const xml = async p => { const e = get(p); return e ? xmlDoc(decodeText(await e.read())) : null; };
+  const doc = await xml('word/document.xml'); if (!doc) throw new Error('Không phải tệp Word hợp lệ');
+  const rels = new Map(), styles = new Map(), numFmt = new Map();
+  const rd = await xml('word/_rels/document.xml.rels'); if (rd) for (const r of descs(rd, 'Relationship')) rels.set(r.getAttribute('Id'), r.getAttribute('Target'));
+  const sd = await xml('word/styles.xml'); if (sd) for (const s of descs(sd, 'style')) styles.set(attr(s, 'styleId'), (attr(kid(s, 'name'), 'val') || '').toLowerCase());
+  const nd = await xml('word/numbering.xml');
+  if (nd) {
+    const abs = new Map(descs(nd, 'abstractNum').map(a => [attr(a, 'abstractNumId'), attr(kid(kids(a, 'lvl')[0], 'numFmt'), 'val')]));
+    for (const n of descs(nd, 'num')) numFmt.set(attr(n, 'numId'), abs.get(attr(kid(n, 'abstractNumId'), 'val')));
+  }
+  const media = rid => { const t = rels.get(rid); if (!t) return null; const p = t.startsWith('/') ? t.slice(1) : 'word/' + t.replace(/^\.\//, ''); const e = entries.find(x => x.name.toLowerCase() === p.toLowerCase()); return e ? {type:'_media', name:baseName(e.name), mime:MIME_BY_EXT[extOf(e.name)] || '', size:e.size, get:() => e.read()} : null; };
+  const HL = {yellow:'#feea93', green:'#c7efe3', cyan:'#c5dcf8', magenta:'#f3dce0', red:'#fecbcf', blue:'#c5dcf8', darkYellow:'#fec59a', lightGray:'#e4e4e4', darkGray:'#aeb2cc'};
+  const on = el => el && !/^(0|false|none)$/i.test(attr(el, 'val') || '');
+  const runHTML = r => {
+    const pr = kid(r, 'rPr'); let t = '';
+    for (const c of r.children) { const ln = c.localName; if (ln === 't') t += esc(c.textContent); else if (ln === 'tab' || ln === 'ptab') t += ' '; else if (ln === 'br' || ln === 'cr') t += '<br>'; else if (ln === 'noBreakHyphen') t += '-'; }
+    if (!t || !pr) return t;
+    if (on(kid(pr, 'b'))) t = `<b>${t}</b>`; if (on(kid(pr, 'i'))) t = `<i>${t}</i>`; if (on(kid(pr, 'u'))) t = `<u>${t}</u>`; if (on(kid(pr, 'strike')) || on(kid(pr, 'dstrike'))) t = `<s>${t}</s>`;
+    const col = attr(kid(pr, 'color'), 'val'), hl = HL[attr(kid(pr, 'highlight'), 'val')] || (/^[0-9a-f]{6}$/i.test(attr(kid(pr, 'shd'), 'fill') || '') && !/^(ffffff|auto)$/i.test(attr(kid(pr, 'shd'), 'fill')) ? '#' + attr(kid(pr, 'shd'), 'fill') : '');
+    if ((col && /^[0-9a-f]{6}$/i.test(col) && col !== '000000') || hl) t = `<span style="${col && /^[0-9a-f]{6}$/i.test(col) && col !== '000000' ? 'color:#' + col + ';' : ''}${hl ? 'background-color:' + hl : ''}">${t}</span>`;
+    return t;
+  };
+  const parHTML = p => { let h = ''; const walk = el => { for (const c of el.children) { const ln = c.localName; if (ln === 'r') h += runHTML(c); else if (/^(hyperlink|smartTag|ins|fldSimple|customXml)$/.test(ln)) walk(c); else if (ln === 'sdt') { const sc = kid(c, 'sdtContent'); if (sc) walk(sc); } } }; walk(p); return h; };
+  const b = cardBuilder(); let title = '';
+  const block = el => {
+    for (const c of el.children) {
+      const ln = c.localName;
+      if (ln === 'sdt') { const sc = kid(c, 'sdtContent'); if (sc) block(sc); continue; }
+      if (ln === 'tbl') { const rows = kids(c, 'tr').map(tr => kids(tr, 'tc').map(tc => descs(tc, 'p').map(p => descs(p, 't').map(t => t.textContent).join('')).join(' '))); if (rows.length) b.card({type:'table', rows:normRows(rows)}); continue; }
+      if (ln !== 'p') continue;
+      const pPr = kid(c, 'pPr'), sid = attr(kid(pPr, 'pStyle'), 'val') || '', sname = styles.get(sid) || sid.toLowerCase();
+      const html = parHTML(c), plain = descs(c, 't').map(t => t.textContent).join('');
+      const imgs = [...descs(c, 'blip').map(x => attr(x, 'embed')), ...descs(c, 'imagedata').map(x => attr(x, 'id'))].filter(Boolean);
+      const cbx = descs(c, 'checkbox')[0];
+      if (cbx || TODO_SYM.test(plain)) b.todo(plain.replace(TODO_SYM, ''), cbx ? attr(kid(cbx, 'checked'), 'val') === '1' : /[☑☒✓✔✅■]/.test(TODO_SYM.exec(plain)[1]));
+      else if (/^title$/.test(sname) && !title && plain.trim()) title = plain.trim();
+      else if (/heading ?(\d)|^(\d)$/.test(sname) && plain.trim()) { const lv = +(/(\d)/.exec(sname)[1]); const h = lv <= 1 ? 'h2' : lv === 2 ? 'h3' : 'h4'; b.text(`<${h}>${html}</${h}>`); }
+      else if (kid(pPr, 'numPr') && plain.trim()) b.li(/decimal|roman|letter/i.test(numFmt.get(attr(kid(kid(pPr, 'numPr'), 'numId'), 'val')) || '') ? 'ol' : 'ul', html);
+      else { const jc = attr(kid(pPr, 'jc'), 'val'); const al = jc === 'center' ? 'center' : jc === 'right' || jc === 'end' ? 'right' : jc === 'both' ? 'justify' : ''; if (html || !imgs.length) b.text(`<div${al ? ` style="text-align:${al}"` : ''}>${html || '<br>'}</div>`); }
+      for (const id of imgs) { const ph = media(id); if (ph) b.card(ph); }
+    }
+  };
+  const body = descs(doc, 'body')[0]; if (body) block(body);
+  const cards = b.done();
+  const cp = await xml('docProps/core.xml');
+  const g = ln => cp ? descs(cp, ln)[0]?.textContent || '' : '';
+  return [draft({title:title || g('title') || stemOf(name), cards, created:parseDate(g('created')), updated:parseDate(g('modified')), src:'Word'})];
+}
+async function parseOdt(entries, name){
+  const e = entries.find(x => x.name === 'content.xml'); if (!e) throw new Error('Không phải tệp ODT hợp lệ');
+  const doc = xmlDoc(decodeText(await e.read())), b = cardBuilder();
+  const txt = el => { let s = ''; for (const c of el.childNodes) { if (c.nodeType === 3) s += c.nodeValue; else if (c.localName === 's') s += ' '.repeat(+(attr(c, 'c') || 1)); else if (c.localName === 'tab') s += ' '; else if (c.localName === 'line-break') s += '\n'; else if (c.nodeType === 1 && c.localName !== 'note') s += txt(c); } return s; };
+  const walk = (el, inList) => {
+    for (const c of el.children) {
+      const ln = c.localName;
+      if (ln === 'h') b.text(`<h3>${esc(txt(c))}</h3>`);
+      else if (ln === 'p') { const t = txt(c); if (TODO_SYM.test(t)) b.todo(t.replace(TODO_SYM, ''), /[☑☒✓✔✅■]/.test(TODO_SYM.exec(t)[1])); else if (inList) b.li('ul', esc(t)); else b.text(`<div>${esc(t).replace(/\n/g, '<br>') || '<br>'}</div>`); }
+      else if (ln === 'list') walk(c, true);
+      else if (ln === 'list-item') walk(c, true);
+      else if (ln === 'table') b.card({type:'table', rows:normRows(descs(c, 'table-row').map(r => kids(r, 'table-cell').map(txt)))});
+      else if (ln === 'frame') { const im = descs(c, 'image')[0], h = attr(im, 'href'); const x = h && entries.find(y => y.name === h); if (x) b.card({type:'_media', name:baseName(x.name), mime:MIME_BY_EXT[extOf(x.name)] || '', size:x.size, get:() => x.read()}); }
+      else if (/^(section|text|body|span|a|sequence-decls)$/.test(ln) || ln === 'tracked-changes') { if (ln !== 'sequence-decls' && ln !== 'tracked-changes') walk(c, inList); }
+    }
+  };
+  walk(descs(doc, 'body')[0] || doc.documentElement, false);
+  return [draft({title:stemOf(name), cards:b.done(), src:'OpenDocument'})];
+}
+async function parsePptx(entries, name){
+  const slides = entries.filter(e => /^ppt\/slides\/slide\d+\.xml$/i.test(e.name)).sort((a, c) => +/(\d+)\.xml$/.exec(a.name)[1] - +/(\d+)\.xml$/.exec(c.name)[1]);
+  if (!slides.length) throw new Error('Không có trang chiếu nào');
+  const b = cardBuilder();
+  for (const [i, s] of slides.entries()) {
+    const doc = xmlDoc(decodeText(await s.read()));
+    const paras = descs(doc, 'p').map(p => descs(p, 't').map(t => t.textContent).join('')).filter(t => t.trim());
+    if (!paras.length) continue;
+    b.text(`<h3>Trang ${i + 1}: ${esc(paras[0])}</h3>`); for (const t of paras.slice(1)) b.li('ul', esc(t));
+  }
+  return [draft({title:stemOf(name), cards:b.done(), src:'PowerPoint'})];
+}
+function rtfToText(s){
+  let out = '', i = 0, skip = false, uc = 1, pend = 0; const stack = [];
+  const DEST = /^(fonttbl|colortbl|stylesheet|info|pict|object|header|footer|headerl|headerr|headerf|footerl|footerr|footerf|listtable|listoverridetable|rsidtbl|generator|themedata|colorschememapping|datastore|latentstyles|xmlnstbl|mmathPr|pgdsctbl|filetbl|revtbl|fldinst|bkmkstart|bkmkend|field|xe|tc)$/;
+  const bytes = []; const flushB = () => { if (bytes.length) { if (!skip) out += new TextDecoder('windows-1258').decode(new Uint8Array(bytes)); bytes.length = 0; } };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '{') { flushB(); stack.push([skip, uc]); i++; continue; }
+    if (c === '}') { flushB(); [skip, uc] = stack.pop() || [false, 1]; i++; continue; }
+    if (c === '\\') {
+      const m = /^\\(?:([a-z]{1,32})(-?\d{1,10})? ?|'([0-9a-f]{2})|(.))/is.exec(s.slice(i, i + 48));
+      if (!m) { i++; continue; }
+      i += m[0].length;
+      if (m[3]) { if (pend > 0) { pend--; continue; } bytes.push(parseInt(m[3], 16)); continue; }
+      flushB();
+      if (m[4]) { if (m[4] === '*') skip = true; else if (m[4] === '\n' || m[4] === '\r') { if (!skip) out += '\n'; } else if (!skip && /[\\{}]/.test(m[4])) out += m[4]; else if (m[4] === '~' && !skip) out += ' '; continue; }
+      const w = m[1], n = m[2];
+      if (DEST.test(w)) skip = true;
+      else if (w === 'uc') uc = +n;
+      else if (w === 'u') { if (!skip) { let k = +n; if (k < 0) k += 65536; out += String.fromCharCode(k); } pend = uc; }
+      else if (!skip && (w === 'par' || w === 'line' || w === 'row' || w === 'sect' || w === 'page')) out += '\n';
+      else if (!skip && w === 'tab') out += '\t';
+      else if (!skip && w === 'cell') out += '\t';
+      continue;
+    }
+    if (c === '\r' || c === '\n') { i++; continue; }
+    flushB();
+    if (pend > 0) { pend--; i++; continue; }
+    if (!skip) out += c; i++;
+  }
+  flushB();
+  return out.replace(/\n{3,}/g, '\n\n').trim();
+}
+function parseVnt(text){
+  const out = [];
+  const un = text.replace(/\r\n?/g, '\n').replace(/=\n/g, '\u0000').replace(/\n[ \t]/g, '').replace(/\u0000/g, '=\n');
+  for (const blk of un.split(/BEGIN:VNOTE/i).slice(1)) {
+    const prop = k => { const m = new RegExp('^' + k + '((?:;[^:\\n]*)?):(.*(?:=\\n.*)*)', 'mi').exec(blk); if (!m) return ''; let v = m[2];
+      if (/QUOTED-PRINTABLE/i.test(m[1])) { v = v.replace(/=\n/g, ''); const bs = []; for (let i = 0; i < v.length; i++) { if (v[i] === '=' && /^[0-9a-f]{2}$/i.test(v.substr(i + 1, 2))) { bs.push(parseInt(v.substr(i + 1, 2), 16)); i += 2; } else bs.push(...new TextEncoder().encode(v[i])); } v = new TextDecoder().decode(new Uint8Array(bs)); }
+      return v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); };
+    const body = prop('BODY'), nl = body.indexOf('\n');
+    out.push(draft({title:(nl < 0 ? body : body.slice(0, nl)).trim().slice(0, 120), cards:textCards(nl < 0 ? '' : body.slice(nl + 1), false).cards, created:parseDate(prop('DCREATED')), updated:parseDate(prop('LAST-MODIFIED')), src:'vNote'}));
+  }
+  if (!out.length) throw new Error('Tệp .vnt không có ghi chú');
+  return out;
+}
+function parseCSV(text, tab){
+  const d = tab ? '\t' : (text.split('\n', 1)[0].split(';').length > text.split('\n', 1)[0].split(',').length ? ';' : ',');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true; else if (c === d) { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += c;
+    if (rows.length > 101) break;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function parseXfdf(text, name){
+  const doc = xmlDoc(text), KIND = {text:'Ghi chú', highlight:'Tô sáng', underline:'Gạch chân', strikeout:'Gạch ngang', squiggly:'Gạch lượn', freetext:'Hộp chữ', ink:'Nét vẽ', square:'Hình chữ nhật', circle:'Hình tròn', line:'Đường thẳng', polygon:'Đa giác', polyline:'Đường gấp khúc', stamp:'Con dấu', caret:'Chèn chữ', fileattachment:'Tệp đính kèm', sound:'Âm thanh'};
+  const annots = descs(doc, 'annots')[0]; if (!annots) throw new Error('Tệp XFDF không có chú thích');
+  const pdf = attr(descs(doc, 'f')[0], 'href') || stemOf(name);
+  const byPage = new Map(); let silent = 0;
+  for (const a of annots.children) {
+    const k = KIND[a.localName]; if (!k) continue;
+    const ct = (kid(a, 'contents')?.textContent || descs(a, 'contents-richtext')[0]?.textContent || '').trim();
+    if (!ct) { silent++; continue; }
+    const p = +(a.getAttribute('page') || 0) + 1;
+    (byPage.get(p) || byPage.set(p, []).get(p)).push({k, ct, who:a.getAttribute('title') || '', at:parseDate(String(a.getAttribute('date') || '').replace(/^D:(\d{14}).*/, '$1').replace(/^(\d{8})(\d{6})$/, '$1T$2Z'))});
+  }
+  const b = cardBuilder();
+  for (const p of [...byPage.keys()].sort((x, y) => x - y)) { b.text(`<h3>Trang ${p}</h3>`); for (const x of byPage.get(p)) b.li('ul', `<b>${esc(x.k)}:</b> ${esc(x.ct)}${x.who ? ` <i>— ${esc(x.who)}</i>` : ''}`); }
+  if (silent) b.text(`<div><i>Và ${silent} chú thích không có lời (tô sáng, nét vẽ…). Mở tệp PDF gốc để xem.</i></div>`);
+  return [draft({title:'Chú thích: ' + baseName(pdf).replace(/\.pdf$/i, ''), cards:b.done(), src:'Xodo / PDF'})];
+}
+async function audioDur(u8, mime){
+  return new Promise(res => { const a = new Audio(), u = URL.createObjectURL(new Blob([u8], {type:mime})); const fin = v => { URL.revokeObjectURL(u); res(v); }; a.preload = 'metadata'; a.onloadedmetadata = () => fin(isFinite(a.duration) ? Math.round(a.duration) : 0); a.onerror = () => fin(0); a.src = u; setTimeout(() => fin(0), 3000); });
+}
+async function mediaCard(name, mime, u8){
+  mime = (mime || MIME_BY_EXT[extOf(name)] || 'application/octet-stream').split(';')[0].toLowerCase();
+  if (/^image\//.test(mime) && !/heic|heif/.test(mime)) { try { return await imageCard(new File([u8], name || 'anh', {type:mime})); } catch {} }
+  if (u8.length > MAX_FILE) { IMP.warns.push(`Bỏ qua tệp đính kèm “${name}” (${fmtSize(u8.length)}) — tối đa 5 MB mỗi tệp`); return null; }
+  const data = toB64(u8);
+  if (/^audio\//.test(mime)) return {id:uid(), type:'audio', name:name || 'am-thanh', mime, size:u8.length, dur:await audioDur(u8, mime), data};
+  return {id:uid(), type:'file', name:name || 'tep', mime:/^(application\/pdf|image\/(png|jpeg|gif|webp|bmp|heic|heif|avif))$/.test(mime) ? mime : 'application/octet-stream', size:u8.length, data};
+}
+function mediaDraft(name, mime, size, get, src){ return draft({title:stemOf(name), cards:[{type:'_media', name:baseName(name), mime, size, get}], src}); }
+
+/* ---------- đọc một tệp (hoặc tệp trong ZIP) ---------- */
+const SRC_BY_EXT = {enex:'Evernote', docx:'Word', docm:'Word', dotx:'Word', odt:'OpenDocument', pptx:'PowerPoint', rtf:'RTF', md:'Markdown', markdown:'Markdown', mdown:'Markdown', mkd:'Markdown', txt:'Văn bản', text:'Văn bản', csv:'Bảng tính', tsv:'Bảng tính', vnt:'vNote', xfdf:'Xodo / PDF'};
+async function parseOne(name, u8, entries, dir){
+  const ext = extOf(name), ctx = assetFinder(entries || [], dir || '', IMP.warns);
+  if (/^(docx|docm|dotx|odt|pptx)$/.test(ext)) {
+    if (!isZip(u8)) throw new Error('Tệp bị hỏng');
+    const es = await unzipEntries(u8);
+    return ext === 'odt' ? parseOdt(es, name) : ext === 'pptx' ? parsePptx(es, name) : parseDocx(es, name);
+  }
+  if (ext === 'sdocx' || ext === 'sdoc' || ext === 'spd' || ext === 'snb') throw new Error('Định dạng riêng của Samsung Notes. Trong Samsung Notes, mở ghi chú → ⋮ → Lưu dưới dạng tệp → Microsoft Word / PDF / Tệp văn bản, hoặc bấm Chia sẻ → Két Mật Khẩu');
+  if (ext === 'one' || ext === 'onepkg') throw new Error('Định dạng riêng của OneNote. Trong OneNote chọn Tệp → Xuất → Word (.docx) hoặc PDF rồi nhập tệp đó');
+  if (ext === 'doc' || ext === 'ppt' || ext === 'xls' || ext === 'xlsx') throw new Error('Hãy lưu lại thành .docx (Word mới), .pdf hoặc .csv rồi nhập');
+  const text = () => decodeText(u8);
+  if (ext === 'enex') return parseEnex(text());
+  if (ext === 'json') { let j; try { j = JSON.parse(text()); } catch { throw new Error('Tệp JSON bị lỗi'); } return parseJSONNotes(j, name, ctx); }
+  if (/^(html|htm|xhtml)$/.test(ext)) { const d = parseHTMLNote(text(), name, ctx); if (ctx.remote.n) IMP.warns.push(`“${baseName(name)}”: bỏ qua ${ctx.remote.n} ảnh trên mạng (két không tải gì từ Internet)`); return d ? [d] : []; }
+  if (/^(md|markdown|mdown|mkd)$/.test(ext)) { const r = textCards(text(), true, ctx); return [draft({title:r.meta.title || stemOf(name), cards:r.cards, created:parseDate(r.meta.created || r.meta.date), updated:parseDate(r.meta.updated || r.meta.modified), tags:r.meta.tags || [], src:'Markdown'})]; }
+  if (ext === 'txt' || ext === 'text') { const r = textCards(text(), false); return [draft({title:stemOf(name), cards:r.cards, src:'Văn bản'})]; }
+  if (ext === 'rtf') return [draft({title:stemOf(name), cards:textCards(rtfToText(new TextDecoder('latin1').decode(u8)), false).cards, src:'RTF'})];
+  if (ext === 'vnt') return parseVnt(text());
+  if (ext === 'xfdf') return parseXfdf(text(), name);
+  if (ext === 'csv' || ext === 'tsv') { const rows = parseCSV(text(), ext === 'tsv'); if (rows.length > 100) IMP.warns.push(`“${baseName(name)}”: chỉ lấy 100 dòng đầu`); return [draft({title:stemOf(name), cards:[{type:'table', rows:normRows(rows)}], src:'Bảng tính'})]; }
+  if (MEDIA_EXT.test(ext)) return [mediaDraft(name, MIME_BY_EXT[ext], u8.length, async () => u8, ext === 'pdf' ? 'PDF' : /^audio/.test(MIME_BY_EXT[ext]) ? 'Âm thanh' : 'Ảnh')];
+  // không rõ đuôi: thử nhận dạng theo nội dung
+  const head = new TextDecoder().decode(u8.subarray(0, 400)).trimStart();
+  if (head.startsWith('{\\rtf')) return parseOne(stemOf(name) + '.rtf', u8);
+  if (/^<\?xml[\s\S]*<en-export|^<en-export/.test(head)) return parseOne(stemOf(name) + '.enex', u8);
+  if (/^<\?xml[\s\S]*<xfdf/.test(head)) return parseOne(stemOf(name) + '.xfdf', u8);
+  if (/^[[{]/.test(head)) return parseOne(stemOf(name) + '.json', u8, entries, dir);
+  if (/^<(!doctype|html)/i.test(head)) return parseOne(stemOf(name) + '.html', u8, entries, dir);
+  if (/^%PDF/.test(head)) return parseOne(stemOf(name) + '.pdf', u8);
+  if (/^BEGIN:VNOTE/i.test(head)) return parseOne(stemOf(name) + '.vnt', u8);
+  if (u8.length < 2e6 && !/[\u0000-\u0008\u000e-\u001f]/.test(head)) return parseOne(stemOf(name) + '.txt', u8);
+  throw new Error('Định dạng chưa hỗ trợ');
+}
+async function parseZip(name, u8, depth = 0){
+  const es = await unzipEntries(u8), out = [];
+  if (es.some(e => e.enc)) IMP.warns.push(`“${baseName(name)}”: có tệp đặt mật khẩu, đã bỏ qua`);
+  if (es.some(e => e.name === 'word/document.xml')) return parseOne(stemOf(name) + '.docx', u8);
+  const noteFiles = es.filter(e => !e.enc && NOTE_EXT.test(extOf(e.name)) && !/(^|\/)(archive_browser\.html|Labels\.txt|index\.html?)$/i.test(e.name));
+  // Google Takeout có cả .json và .html cho mỗi ghi chú: dùng .json (đủ thông tin hơn)
+  const jsonStems = new Set(noteFiles.filter(e => extOf(e.name) === 'json').map(e => e.name.replace(/\.json$/i, '').toLowerCase()));
+  for (const e of noteFiles) {
+    if (/^html?$/.test(extOf(e.name)) && jsonStems.has(e.name.replace(/\.html?$/i, '').toLowerCase())) continue;
+    IMP.progress(baseName(e.name));
+    try { const dir = e.name.includes('/') ? e.name.slice(0, e.name.lastIndexOf('/')) : ''; out.push(...await parseOne(e.name, await e.read(), es, dir)); }
+    catch (err) { IMP.warns.push(`“${e.name}”: ${err.message}`); }
+    if (out.length > IMP_MAX_NOTES) break;
+  }
+  for (const e of es.filter(x => !x.enc && /^zip$/.test(extOf(x.name))) ) {
+    if (depth > 1) break;
+    try { out.push(...await parseZip(e.name, await e.read(), depth + 1)); } catch (err) { IMP.warns.push(`“${e.name}”: ${err.message}`); }
+  }
+  const loose = es.filter(e => !e.enc && MEDIA_EXT.test(extOf(e.name)) && !assetFinder.used.has(e));
+  for (const e of loose) { const d = mediaDraft(e.name, MIME_BY_EXT[extOf(e.name)], e.size, () => e.read(), 'Tệp trong ZIP'); d.loose = noteFiles.length > 0; out.push(d); }
+  return out;
+}
+async function parseFiles(files){
+  const out = [];
+  for (const f of files) {
+    IMP.progress(f.name);
+    try {
+      if (f.size > IMP_MAX_IN) throw new Error(`quá lớn (${fmtSize(f.size)}), tối đa ${fmtSize(IMP_MAX_IN)}`);
+      const u8 = new Uint8Array(await f.arrayBuffer());
+      const ds = extOf(f.name) === 'zip' || (isZip(u8) && !/^(docx|docm|dotx|odt|pptx|sdocx)$/.test(extOf(f.name))) ? await parseZip(f.name, u8) : await parseOne(f.name, u8);
+      const zsrc = /notion|^export[-_][0-9a-f]{8}/i.test(f.name) ? 'Notion' : /simplenote/i.test(f.name) ? 'Simplenote' : /obsidian/i.test(f.name) ? 'Obsidian' : /joplin/i.test(f.name) ? 'Joplin' : /bear/i.test(f.name) ? 'Bear' : /takeout/i.test(f.name) ? 'Google Keep' : '';
+      for (const d of ds) { if (zsrc && /^(Tệp|HTML|Văn bản|Markdown|JSON)$/.test(d.src)) d.src = zsrc; d.file = f.name; }
+      out.push(...ds);
+    } catch (err) { IMP.warns.push(`“${f.name}”: ${err.message}`); }
+    if (out.length > IMP_MAX_NOTES) { IMP.warns.push(`Chỉ nhập tối đa ${IMP_MAX_NOTES} ghi chú mỗi lần`); break; }
+  }
+  return out.slice(0, IMP_MAX_NOTES);
+}
+const sigOf = (title, cards) => (title || '').trim().toLowerCase() + '|' + cards.map(c => c.type === 'text' ? plainText(c.html) : c.type === 'check' ? (c.items || []).map(i => i.text).join('\n') : c.type === 'table' ? (c.rows || []).flat().join(' ') : '').join('\n').replace(/\s+/g, ' ').trim().slice(0, 300);
+
+/* ---------- giao diện ---------- */
+const IMP_HOWTO = [
+  ['Google Keep', 'Vào takeout.google.com → chỉ chọn Keep → Tạo bản xuất → tải tệp .zip về rồi chọn tệp đó. Trên điện thoại: mở ghi chú trong Keep → ⋮ → Gửi → Két Mật Khẩu.'],
+  ['Evernote', 'Evernote trên máy tính → chọn ghi chú hoặc sổ tay → ⋯ → Xuất → định dạng ENEX (.enex).'],
+  ['Xodo', 'Mở tài liệu → ⋮ → Chia sẻ / Lưu bản sao (PDF). Chú thích: ⋮ → Xuất chú thích (.xfdf).'],
+  ['Samsung Notes', 'Mở ghi chú → ⋮ → Lưu dưới dạng tệp → Microsoft Word, PDF hoặc Tệp văn bản. Hoặc bấm Chia sẻ → Két Mật Khẩu.'],
+  ['OneNote / Word', 'Tệp → Xuất / Lưu thành → Word (.docx) hoặc PDF.'],
+  ['Notion', 'Settings → Export all workspace content → Markdown & CSV (hoặc HTML) → tệp .zip.'],
+  ['Simplenote, Standard Notes', 'Simplenote: Settings → Export notes (.zip). Standard Notes: Backups → Download backup (không mã hoá).'],
+  ['Obsidian, Joplin, Bear, Apple Notes', 'Chọn các tệp .md / .txt / .html (hoặc nén cả thư mục thành .zip). Joplin cũng xuất được .enex.'],
+];
+function openImport(files){
+  if (!S.vault) return;
+  if ($('#dlg-settings').open) $('#dlg-settings').close();
+  IMP.items = []; IMP.warns = []; IMP.step = 'pick';
+  renderImport(); const d = $('#dlg-import'); if (!d.open) d.showModal();
+  if (files && files.length) runImport(files);
+}
+function renderImport(){
+  const body = $('#imp-body'), foot = $('#imp-foot');
+  if (IMP.step === 'pick') {
+    $('#imp-title').textContent = 'Nhập ghi chú';
+    body.innerHTML = `<div class="imp-drop" id="imp-drop">${ic('upload', 30)}<b>Chọn hoặc kéo thả tệp vào đây</b><span>Có thể chọn nhiều tệp một lúc, kể cả tệp .zip</span><button type="button" class="btn primary" id="imp-pick">${ic('folder', 16)} Chọn tệp…</button></div>
+      <p class="hint" style="font-size:12.5px">Tệp được đọc ngay trên ${NATIVE ? 'điện thoại' : 'máy'} này, không gửi đi đâu. Ghi chú sau khi nhập được mã hoá như mọi dữ liệu khác trong két.</p>
+      <div class="imp-how"><h5 class="set-h">Cách lấy tệp từ app khác</h5>${IMP_HOWTO.map(([a, t]) => `<details><summary>${esc(a)}</summary><p>${esc(t)}</p></details>`).join('')}</div>`;
+    foot.innerHTML = `<button type="button" class="btn ghost" data-close>Đóng</button>`;
+    return;
+  }
+  if (IMP.step === 'busy') { body.innerHTML = `<div class="imp-busy"><span class="spin"></span><b id="imp-prog-t">Đang đọc tệp…</b><small id="imp-prog">&nbsp;</small></div>`; foot.innerHTML = ''; return; }
+  // xem trước
+  const its = IMP.items, srcs = [...new Set(its.map(x => x.src))], sel = its.filter(x => x.on).length;
+  const est = its.filter(x => x.on).reduce((a, x) => a + x.cards.reduce((s, c) => s + (c.type === '_media' ? c.size || 0 : 0), 0), 0);
+  const books_ = books(), defName = srcs.length === 1 ? srcs[0] : 'Ghi chú đã nhập';
+  $('#imp-title').textContent = its.length ? `Tìm thấy ${its.length.toLocaleString('vi-VN')} ghi chú` : 'Không tìm thấy ghi chú';
+  body.innerHTML = (its.length ? `
+    <div class="field"><label for="imp-folder">Đưa vào thư mục</label><select id="imp-folder">
+        <option value="__new">Thư mục mới: ${esc(defName)}</option><option value="">Không thuộc thư mục</option>
+        ${books_.map(b => `<option value="${esc(b.id)}" ${b.name.toLowerCase() === defName.toLowerCase() ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>
+    <div class="tgls" style="margin:0 0 6px"><label class="tgl"><span>Giữ ngày tạo / sửa gốc</span><input type="checkbox" id="imp-dates" checked><i></i></label></div>
+    <div class="imp-bar"><button type="button" class="rad ${sel === its.length ? 'on' : ''}" id="imp-all" aria-label="Chọn tất cả">${sel === its.length ? ic('check', 14) : ''}</button><span>Đã chọn <b>${sel}</b>/${its.length}${est ? ` · đính kèm ~${fmtSize(est)}` : ''}</span><span class="hint" style="margin-left:auto">${srcs.map(esc).join(', ')}</span></div>
+    <div class="imp-list" id="imp-list">${its.map((x, i) => {
+      const text = sigOf('', x.cards).replace(/^\|/, '').slice(0, 110), att = x.cards.filter(c => c.type === '_media').length, todo = x.cards.filter(c => c.type === 'check').reduce((a, c) => a + c.items.length, 0), tb = x.cards.filter(c => c.type === 'table').length;
+      const flags = [x.dup && 'đã có trong két', x.trashed && 'trong thùng rác', x.archived && 'đã lưu trữ', x.loose && 'tệp lẻ', x.fav && '★'].filter(Boolean);
+      return `<label class="imp-it ${x.on ? 'on' : ''}" data-i="${i}"><input type="checkbox" ${x.on ? 'checked' : ''}><span class="imp-t"><b>${esc(x.title || 'Không tiêu đề')}</b><small>${esc(x.src)}${x.updated || x.created ? ' · ' + esc(shortDate(x.updated || x.created)) : ''}${att ? ` · ${ic('clip', 12)} ${att}` : ''}${todo ? ` · ${ic('checkSq', 12)} ${todo}` : ''}${tb ? ` · ${ic('table', 12)} ${tb}` : ''}${x.tags.length ? ' · #' + x.tags.slice(0, 3).map(esc).join(' #') : ''}${flags.length ? ` · <em>${flags.map(esc).join(', ')}</em>` : ''}</small>${text ? `<small class="imp-x">${esc(text)}</small>` : ''}</span></label>`;
+    }).join('')}</div>` : '<p class="hint">Không đọc được ghi chú nào từ các tệp đã chọn.</p>')
+    + (IMP.warns.length ? `<details class="imp-warn" ${its.length ? '' : 'open'}><summary>${ic('alert', 15)} ${IMP.warns.length} lưu ý</summary><ul>${IMP.warns.slice(0, 200).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>` : '');
+  foot.innerHTML = `<button type="button" class="btn ghost" id="imp-back">Chọn tệp khác</button>${its.length ? `<button type="button" class="btn primary" id="imp-go" ${sel ? '' : 'disabled'}>Nhập ${sel} ghi chú</button>` : ''}`;
+}
+IMP.progress = t => { const el = $('#imp-prog'); if (el) el.textContent = t; };
+async function runImport(files, extra){
+  if (IMP.busy) return; IMP.busy = true; IMP.step = 'busy'; IMP.warns = []; assetFinder.used = new Set(); renderImport();
+  try {
+    const ds = await parseFiles(files);
+    if (extra) ds.unshift(...extra);
+    const have = new Set(liveNotes().map(n => sigOf(n.title, n.cards)));
+    const seen = new Set();
+    IMP.items = ds.filter(d => d.title || d.cards.length).map(d => { const s = sigOf(d.title, d.cards); d.dup = have.has(s) || seen.has(s); seen.add(s); d.on = !d.dup && !d.trashed && !d.loose; return d; });
+  } catch (err) { IMP.warns.push(err.message); IMP.items = []; }
+  IMP.busy = false; IMP.step = 'preview'; renderImport();
+}
+async function commitImport(){
+  const sel = IMP.items.filter(x => x.on); if (!sel.length || IMP.busy) return;
+  const keepDates = $('#imp-dates')?.checked !== false; let nb = $('#imp-folder')?.value ?? '';
+  IMP.busy = true; IMP.step = 'busy'; IMP.warns = []; renderImport(); $('#imp-prog-t').textContent = 'Đang nhập…';
+  const now = Date.now();
+  if (nb === '__new') {
+    const srcs = [...new Set(sel.map(x => x.src))], name = srcs.length === 1 ? srcs[0] : 'Ghi chú đã nhập';
+    const ex = S.vault.notebooks.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (ex) nb = ex.id;
+    else { const b = {id:uid(), name, color:NB_COLORS.find(c => !S.vault.notebooks.some(x => x.color === c)) || NB_COLORS[1], order:Math.max(0, ...S.vault.notebooks.map(x => x.order || 0)) + 10, created:now, updated:now}; S.vault.notebooks.push(b); nb = b.id; }
+  }
+  let k = 0;
+  for (const d of sel) {
+    IMP.progress(`${++k}/${sel.length}: ${d.title || 'Không tiêu đề'}`);
+    const cards = [];
+    for (const c of d.cards) {
+      if (c.type === '_media') { try { const u8 = await c.get(); const mc = u8 && await mediaCard(c.name, c.mime, u8); if (mc) cards.push(mc); } catch (err) { IMP.warns.push(`“${c.name}”: ${err.message}`); } continue; }
+      if (c.type === 'check') { if (c.items.length) cards.push({id:uid(), type:'check', items:c.items.map(i => ({id:uid(), text:i.text, done:!!i.done}))}); continue; }
+      cards.push(Object.assign({id:uid()}, c));
+    }
+    const created = keepDates && okTime(d.created) || (keepDates && okTime(d.updated)) || now, updated = keepDates && okTime(d.updated) || created;
+    const n = {id:uid(), notebookId:nb || null, title:String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 200), cards, created, updated};
+    const tags = [...new Set((d.tags || []).map(t => String(t).trim().replace(/^#/, '').slice(0, 40)).filter(Boolean))].slice(0, 20); if (tags.length) n.tags = tags;
+    if (d.fav) n.fav = true;
+    const st = nset().style; if (d.bg || (st && (st.bg || st.tpl !== 'blank' || st.page !== 'scroll'))) n.style = Object.assign({}, st, d.bg ? {bg:d.bg} : {});
+    S.vault.notes.push(n);
+    if (k % 20 === 0) await new Promise(r => setTimeout(r));
+  }
+  await save(); IMP.busy = false;
+  const warns = IMP.warns.slice();
+  $('#dlg-import').close();
+  setNotes(nb || 'all'); sizeWarn();
+  toast(`Đã nhập ${sel.length.toLocaleString('vi-VN')} ghi chú${warns.length ? ` (${warns.length} tệp đính kèm bị bỏ qua)` : ''}`, 'check');
+}
+$('#imp-body').addEventListener('click', e => {
+  if (e.target.closest('#imp-pick')) return $('#pick-import').click();
+  if (e.target.closest('#imp-all')) { const all = IMP.items.every(x => x.on); IMP.items.forEach(x => { x.on = !all; }); return renderImport(); }
+});
+$('#imp-body').addEventListener('change', e => {
+  const it = e.target.closest('.imp-it'); if (!it) return;
+  IMP.items[+it.dataset.i].on = e.target.checked; it.classList.toggle('on', e.target.checked);
+  const sel = IMP.items.filter(x => x.on).length;
+  $('#imp-go') && ($('#imp-go').disabled = !sel, $('#imp-go').textContent = `Nhập ${sel} ghi chú`);
+  const bar = $('#imp-body .imp-bar b'); if (bar) bar.textContent = sel;
+  $('#imp-all').classList.toggle('on', sel === IMP.items.length); $('#imp-all').innerHTML = sel === IMP.items.length ? ic('check', 14) : '';
+});
+$('#imp-foot').addEventListener('click', e => {
+  if (e.target.closest('#imp-back')) { IMP.step = 'pick'; IMP.items = []; return renderImport(); }
+  if (e.target.closest('#imp-go')) commitImport();
+});
+$('#dlg-import').addEventListener('cancel', e => { if (IMP.busy) e.preventDefault(); });
+for (const ev of ['dragenter', 'dragover']) $('#dlg-import').addEventListener(ev, e => { if (IMP.step !== 'pick' || !e.dataTransfer?.types?.includes('Files')) return; e.preventDefault(); $('#imp-drop')?.classList.add('over'); });
+$('#dlg-import').addEventListener('dragleave', e => { if (!e.relatedTarget || !$('#dlg-import').contains(e.relatedTarget)) $('#imp-drop')?.classList.remove('over'); });
+$('#dlg-import').addEventListener('drop', e => { if (IMP.step !== 'pick') return; e.preventDefault(); const fs = [...(e.dataTransfer?.files || [])]; if (fs.length) runImport(fs); });
+$('#pick-import').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) runImport(fs); };
+$('#imp-open').innerHTML = ic('upload', 16) + ' Nhập ghi chú từ tệp…'; $('#imp-open').onclick = () => openImport();
+$('#keys-open').innerHTML = ic('kbd', 16) + ' Xem phím tắt'; $('#keys-open').onclick = () => { $('#dlg-settings').close(); openShortcuts(); };
+
+/* Android: ghi chú / tệp được chia sẻ từ app khác (Keep, Samsung Notes, Xodo, trình quản lý tệp…) vào Két */
+let sharedPulling = false;
+async function pullShared(){
+  if (!NATIVE || !S.vault || sharedPulling || IMP.busy) return;
+  sharedPulling = true;
+  try {
+    const r = await nat('sharedTake'); if (!r || !r.has) return;
+    const files = [];
+    for (let i = 0; i < (r.files || []).length; i++) { const f = r.files[i]; try { const {b64} = await nat('sharedFile', {i}); files.push(new File([fromB64(b64)], f.name || 'tep', {type:f.mime || ''})); } catch {} }
+    nat('sharedClear').catch(() => {});
+    const extra = [], text = String(r.text || '').trim(), subj = String(r.subject || '').trim();
+    if (text && !(files.length && /^(content|file):/.test(text))) {
+      let title = subj, body = text;
+      if (!title) { const nl = text.indexOf('\n'); if (nl > 0 && nl <= 100) { title = text.slice(0, nl).trim(); body = text.slice(nl + 1); } else title = text.length <= 60 ? text : ''; if (title === text) body = ''; }
+      else if (body.startsWith(title)) body = body.slice(title.length).replace(/^\s*\n/, '');
+      extra.push(draft({title, cards:textCards(body, false).cards, src:'Chia sẻ từ app khác'}));
+    }
+    for (const n of r.skipped || []) IMP.warns.push(`“${n}”: quá lớn để chia sẻ vào app — hãy dùng Cài đặt → Nhập ghi chú → Chọn tệp`);
+    if (!files.length && !extra.length) return;
+    const pre = IMP.warns.slice();
+    openImport(); await runImport(files, extra); IMP.warns.unshift(...pre); renderImport();
+  } catch {} finally { sharedPulling = false; }
+}
+if (NATIVE) window.Capacitor.nativeCallback('KetNative', 'addListener', {eventName:'shared'}, () => { if (S.vault) setTimeout(pullShared, 200); });
+
 /* ---------- tệp & ảnh ---------- */
 function readDataURL(f){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error('Không đọc được tệp')); r.readAsDataURL(f); }); }
 async function compressImage(f){
@@ -5270,7 +6073,7 @@ applyTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: da
 
 /* ---------------- wiring ---------------- */
 $('#brand-logo').innerHTML = ic('lock', 18);
-$('#btn-new').innerHTML = ic('plus', 16) + ' Thêm mục mới';
+$('#btn-new').innerHTML = ic('plus', 16) + '<span class="bl"> Thêm mục mới</span>';
 $('#btn-gen').innerHTML = ic('dice'); $('#btn-settings').innerHTML = ic('sliders'); $('#btn-lock').innerHTML = ic('lock'); $('#btn-menu').innerHTML = ic('menu');
 $('#search-ic').outerHTML = ic('search', 16);
 const newItem = () => S.view === 'notes' ? newNote() : openEntry(null);
@@ -5280,7 +6083,7 @@ $('#btn-gen').onclick = () => openGen();
 $('#btn-settings').onclick = () => openSettings();
 const lockNow = () => { lock(); toast('Đã khoá két', 'lock'); };
 $('#btn-lock').onclick = lockNow;
-$('#btn-lock-now').innerHTML = ic('lock', 16) + ' Khoá ngay'; $('#btn-lock-now').onclick = lockNow;
+
 $('#btn-qr-scan').innerHTML = ic('qr', 16) + ' Đăng nhập web bằng QR'; $('#btn-qr-scan').onclick = qrScan; $('#btn-qr-scan').hidden = !NATIVE;
 $('#sync-qr').innerHTML = ic('qr', 16) + ' Quét QR đăng nhập web'; $('#sync-qr').onclick = () => { $('#dlg-settings').close(); qrScan(); };
 $('#qr-login').innerHTML = ic('phone', 16) + ' Đăng nhập bằng điện thoại (mã QR)'; $('#qr-login').onclick = qrLogin;
