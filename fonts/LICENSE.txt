@@ -1,0 +1,10 @@
+Phông chữ đi kèm Notekey
+========================
+- Open Sans (Regular, Light) — Copyright 2020 The Open Sans Project Authors — SIL Open Font License 1.1
+- Bitter (Regular, Medium) — Copyright 2011 The Bitter Project Authors — SIL Open Font License 1.1
+- Literata (Light) — Copyright 2017 The Literata Project Authors — SIL Open Font License 1.1
+- Charis SIL (Regular) — Copyright (c) 1997-2022 SIL International, Reserved Font Names "Charis" và "SIL" — SIL Open Font License 1.1 (tệp gốc, không chỉnh sửa)
+- Droid Serif (Regular) — Digitized data copyright © 2007, Google Corporation — Apache License 2.0
+
+Các tệp .woff2 là bản rút gọn (chỉ chữ Latin + tiếng Việt) của phông gốc, đổi định dạng sang WOFF2 để tải nhanh.
+Toàn văn giấy phép: SIL Open Font License 1.1 — https://openfontlicense.org ; Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
