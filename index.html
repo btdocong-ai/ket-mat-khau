@@ -348,10 +348,10 @@ textarea{width:100%;font:calc(12.5px * var(--fs,1)) ui-monospace,Consolas,monosp
   --blur:blur(26px) saturate(190%);
   --shadow:0 1px 2px rgba(30,50,110,.05),0 8px 26px rgba(30,50,110,.08);--radius:22px;
   --wall:
-    radial-gradient(60% 55% at 12% 8%,rgba(120,170,255,.75),transparent 70%),
-    radial-gradient(55% 60% at 95% 18%,rgba(196,160,255,.55),transparent 70%),
-    radial-gradient(70% 55% at 80% 100%,rgba(64,120,255,.7),transparent 70%),
-    radial-gradient(50% 45% at 5% 95%,rgba(255,170,205,.45),transparent 70%),
+    radial-gradient(60% 55% at 12% 8%,rgb(120 170 255 / calc(.75 * var(--wi,1))),transparent 70%),
+    radial-gradient(55% 60% at 95% 18%,rgb(196 160 255 / calc(.55 * var(--wi,1))),transparent 70%),
+    radial-gradient(70% 55% at 80% 100%,rgb(64 120 255 / calc(.7 * var(--wi,1))),transparent 70%),
+    radial-gradient(50% 45% at 5% 95%,rgb(255 170 205 / calc(.45 * var(--wi,1))),transparent 70%),
     linear-gradient(160deg,#eef3ff 0%,#dfe8fb 45%,#cfdcf8 100%);
 }
 [data-theme=dark]{
@@ -363,10 +363,10 @@ textarea{width:100%;font:calc(12.5px * var(--fs,1)) ui-monospace,Consolas,monosp
   --glass-shadow:0 12px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.3);
   --wall:
-    radial-gradient(60% 55% at 10% 5%,rgba(40,90,220,.55),transparent 70%),
-    radial-gradient(55% 60% at 98% 15%,rgba(120,70,220,.4),transparent 70%),
-    radial-gradient(70% 55% at 75% 105%,rgba(20,110,255,.5),transparent 70%),
-    radial-gradient(45% 45% at 0% 100%,rgba(200,60,140,.28),transparent 70%),
+    radial-gradient(60% 55% at 10% 5%,rgb(40 90 220 / calc(.55 * var(--wi,1))),transparent 70%),
+    radial-gradient(55% 60% at 98% 15%,rgb(120 70 220 / calc(.4 * var(--wi,1))),transparent 70%),
+    radial-gradient(70% 55% at 75% 105%,rgb(20 110 255 / calc(.5 * var(--wi,1))),transparent 70%),
+    radial-gradient(45% 45% at 0% 100%,rgb(200 60 140 / calc(.28 * var(--wi,1))),transparent 70%),
     linear-gradient(160deg,#0b1124 0%,#0a1330 50%,#071026 100%);
 }
 body{background:var(--bg)}
@@ -927,20 +927,20 @@ html[data-accent=orange]{
   --accent:#E07800;--accent2:#FF9F1C;--accent-soft:rgba(255,159,28,.16);--accent-text:#fff;--hl:#F28C0F;
   --bg:#fbf1e3;
   --wall:
-    radial-gradient(60% 55% at 12% 8%,rgba(255,213,74,.72),transparent 70%),
-    radial-gradient(55% 60% at 95% 18%,rgba(255,176,110,.5),transparent 70%),
-    radial-gradient(70% 55% at 80% 100%,rgba(255,159,28,.55),transparent 70%),
-    radial-gradient(50% 45% at 5% 95%,rgba(255,196,160,.5),transparent 70%),
+    radial-gradient(60% 55% at 12% 8%,rgb(255 213 74 / calc(.72 * var(--wi,1))),transparent 70%),
+    radial-gradient(55% 60% at 95% 18%,rgb(255 176 110 / calc(.5 * var(--wi,1))),transparent 70%),
+    radial-gradient(70% 55% at 80% 100%,rgb(255 159 28 / calc(.55 * var(--wi,1))),transparent 70%),
+    radial-gradient(50% 45% at 5% 95%,rgb(255 196 160 / calc(.5 * var(--wi,1))),transparent 70%),
     linear-gradient(160deg,#fff9ee 0%,#ffefd9 45%,#ffe3c2 100%);
 }
 html[data-theme=dark][data-accent=orange]{
   --accent:#FFA53A;--accent2:#FFBE6B;--accent-soft:rgba(255,165,58,.17);--accent-text:#1f1300;--hl:#FF9F1C;
   --bg:#150f08;
   --wall:
-    radial-gradient(60% 55% at 10% 5%,rgba(220,130,20,.45),transparent 70%),
-    radial-gradient(55% 60% at 98% 15%,rgba(200,90,30,.32),transparent 70%),
-    radial-gradient(70% 55% at 75% 105%,rgba(255,150,30,.36),transparent 70%),
-    radial-gradient(45% 45% at 0% 100%,rgba(180,70,40,.28),transparent 70%),
+    radial-gradient(60% 55% at 10% 5%,rgb(220 130 20 / calc(.45 * var(--wi,1))),transparent 70%),
+    radial-gradient(55% 60% at 98% 15%,rgb(200 90 30 / calc(.32 * var(--wi,1))),transparent 70%),
+    radial-gradient(70% 55% at 75% 105%,rgb(255 150 30 / calc(.36 * var(--wi,1))),transparent 70%),
+    radial-gradient(45% 45% at 0% 100%,rgb(180 70 40 / calc(.28 * var(--wi,1))),transparent 70%),
     linear-gradient(160deg,#1a1209 0%,#1d1308 50%,#120c06 100%);
 }
 html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
@@ -950,6 +950,65 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
 .acc-sw{width:34px;height:34px;border-radius:11px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .acc-it b{display:block;font-size:calc(14px * var(--fs,1))}
 .acc-it small{display:block;color:var(--muted);font-size:calc(12px * var(--fs,1))}
+
+/* 1.7.3 — nền Trắng / Tối hoàn toàn */
+html[data-theme][data-surface=white]{
+  --bg:#ffffff;--wall:#ffffff;--panel:#ffffff;--panel2:#f6f7f9;--hover:#f1f2f5;--border:#e8eaef;
+  --glass:#ffffff;--glass-strong:#ffffff;--glass-edge:#e6e8ee;
+  --glass-hi:inset 0 0 0 0 transparent;--glass-shadow:0 1px 2px rgba(20,30,60,.05),0 6px 22px rgba(20,30,60,.07);
+  --shadow:0 1px 2px rgba(20,30,60,.05),0 6px 20px rgba(20,30,60,.06);--paper:#ffffff;--text:#11131a;--muted:#5f6573;
+}
+html[data-theme][data-surface=black]{
+  --bg:#000000;--wall:#000000;--panel:#0c0c0e;--panel2:#060607;--hover:#18181b;--border:#1d1d21;
+  --glass:#0a0a0b;--glass-strong:#141417;--glass-edge:#222227;
+  --glass-hi:inset 0 0 0 0 transparent;--glass-shadow:0 0 0 1px rgba(255,255,255,.02);
+  --shadow:none;--paper:#0d0d10;--text:#f3f3f5;--muted:#9b9ba4;
+}
+html[data-surface=white] .nav button.active,html[data-surface=white] .item.sel{background:var(--accent-soft)}
+html[data-surface=black] .nav button.active,html[data-surface=black] .item.sel{background:var(--accent-soft)}
+.look-row{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
+.look-row>span{min-width:112px;font-size:calc(13px * var(--fs,1))}
+.look-row input{flex:1;accent-color:var(--accent)}
+.look-row b{min-width:44px;text-align:right;font-size:calc(13px * var(--fs,1))}
+.look-row.off{opacity:.45}
+.look-h{margin:14px 0 6px;font-size:calc(12px * var(--fs,1));color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+/* 1.7.3 — phần đầu ghi chú: 3 nút sát góc phải, thu gọn, tự ẩn khi cuộn */
+.ne-head{transition:margin-top .25s ease,opacity .2s ease}
+.ne-head .note-title{width:100%}
+.ne-acts{justify-self:end;margin-right:-6px}
+.note-ed.head-away .ne-head{margin-top:calc(-1 * var(--hh,120px));opacity:0;pointer-events:none}
+.ne-head.mini{padding-top:calc(6px + var(--sat));padding-bottom:4px}
+.ne-head.mini .ne-meta{display:none}
+.ne-head.mini .note-title{font-size:calc(16px * var(--fs,1));padding:2px}
+.ne-head.mini .hb{height:38px;min-width:38px;border-radius:12px;padding:0 4px}
+.ne-head.mini .hb .cap{display:none}
+.ne-head.mini .hb .ic{width:20px;height:20px}
+.ne-head.mini .back-btn{width:36px;height:36px}
+@media (prefers-reduced-motion:reduce){.ne-head{transition:none}}
+
+/* 1.7.3 — Cài đặt dạng nhóm thu gọn */
+dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
+.dlg-set .dlg-body{padding-top:6px}
+.sg{border:1px solid var(--glass-edge,var(--border));border-radius:20px;background:var(--panel2);margin-bottom:10px;overflow:hidden;transition:background .15s}
+.sg[open]{background:var(--panel)}
+.sg>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.sg>summary::-webkit-details-marker{display:none}
+.sg>summary:hover{background:var(--hover)}
+.sg>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:20px}
+.sg-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.sg-t{flex:1;min-width:0}
+.sg-t b{display:block;font-size:calc(15px * var(--fs,1))}
+.sg-t small{display:block;color:var(--muted);font-size:calc(12.5px * var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-chev{color:var(--muted);display:inline-flex;transition:transform .2s}
+.sg[open] .sg-chev{transform:rotate(90deg)}
+.sg-body{padding:2px 16px 12px;border-top:1px solid var(--border);animation:pop .18s ease-out}
+.sg-body .sect{border-top:1px dashed var(--border);padding:14px 0 6px}
+.sg-body .sect:first-child{border-top:0;padding-top:10px}
+.sg-body .sect h4{font-size:calc(12px * var(--fs,1));text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+#sg-danger .sg-t b{color:var(--danger)}
+@media (max-width:860px){.sg-t small{white-space:normal}}
+@media (prefers-reduced-motion:reduce){.sg-chev,.sg-body{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -1088,13 +1147,15 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
 </dialog>
 
 <!-- ================= SETTINGS DIALOG ================= -->
-<dialog id="dlg-settings" class="dlg">
+<dialog id="dlg-settings" class="dlg dlg-set">
   <form onsubmit="return false">
-    <header><h3>Cài đặt & sao lưu</h3><button type="button" class="icon-btn" data-close></button></header>
+    <header><h3>Cài đặt</h3><button type="button" class="icon-btn" data-close></button></header>
     <div class="dlg-body">
+      <details class="sg" id="sg-sync" data-sg="sync">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#0a84ff" data-sgic="cloud"></span><span class="sg-t"><b>Đồng bộ Google Drive</b><small>Đồng bộ điện thoại ↔ máy tính, bản sao trên Google, đăng nhập web bằng QR</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
       <div class="sect">
-        <h4>Đồng bộ Google Drive</h4>
-        <p class="hint">Két được mã hoá trước khi tải lên một thư mục ẩn trong Google Drive của anh/chị. Google chỉ thấy dữ liệu đã mã hoá.</p>
+                <p class="hint">Két được mã hoá trước khi tải lên một thư mục ẩn trong Google Drive của anh/chị. Google chỉ thấy dữ liệu đã mã hoá.</p>
         <div class="sync-status"><span class="sd" id="sync-dot2" style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none"></span><div style="flex:1;min-width:0"><b id="sync-t2">Chưa kết nối</b><div class="hint" style="font-size:12.5px" id="sync-s2"></div></div></div>
         <div class="btn-row" style="margin-bottom:12px">
           <button type="button" class="btn primary" id="sync-connect"></button>
@@ -1106,15 +1167,21 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
           <div style="margin-top:10px" id="sync-setup-body"></div>
         </details>
       </div>
-      <div class="sect" id="bio-sect" hidden>
-        <h4>Mở khoá bằng vân tay</h4>
-        <p class="hint" id="bio-hint"></p>
-        <button type="button" class="btn" id="bio-toggle"></button>
-      </div>
+        </div>
+      </details>
+      <details class="sg" id="sg-look" data-sg="look">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#ff9f1c" data-sgic="palette"></span><span class="sg-t"><b>Giao diện & chữ</b><small>Nền, màu chủ đạo, cường độ màu, độ trong suốt, cỡ chữ, kiểu chữ</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
       <div class="sect">
-        <h4>Màu giao diện</h4>
-        <p class="hint">Màu chủ đạo của nút, mục đang chọn và hình nền. Dùng được cùng chế độ sáng và tối. Lưu riêng trên thiết bị này.</p>
+        <h4>Giao diện</h4>
+        <p class="hint">Nền, màu chủ đạo, cường độ màu và độ trong suốt. Lưu riêng trên thiết bị này.</p>
+        <div class="look-h">Nền</div>
+        <div class="acc-list" id="st-surface" role="radiogroup" aria-label="Nền"></div>
+        <div class="look-h">Màu chủ đạo</div>
         <div class="acc-list" id="st-accent" role="radiogroup" aria-label="Màu giao diện"></div>
+        <div class="look-row" id="st-wi-row"><span>Cường độ màu</span><input type="range" id="st-wi" min="0" max="160" step="10" aria-label="Cường độ màu"><b id="st-wi-v"></b></div>
+        <div class="look-row"><span>Độ trong suốt</span><input type="range" id="st-op" min="0" max="100" step="5" aria-label="Độ trong suốt"><b id="st-op-v"></b></div>
+        <div class="btn-row" style="margin-top:6px"><button type="button" class="btn sm" id="st-look-reset">Đặt lại giao diện</button></div>
       </div>
       <div class="sect">
         <h4>Chữ trong ứng dụng</h4>
@@ -1124,8 +1191,13 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
         <div class="ff-list" id="st-ff" role="radiogroup" aria-label="Kiểu chữ"></div>
         <div class="btn-row" style="margin-top:8px"><button type="button" class="btn sm" id="st-font-reset">Đặt lại mặc định</button></div>
       </div>
+        </div>
+      </details>
+      <details class="sg" id="sg-notes" data-sg="notes">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#34c759" data-sgic="note"></span><span class="sg-t"><b>Ghi chú</b><small>Hiển thị, viết tay, liên kết, nhập ghi chú từ app khác</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
       <div class="sect">
-        <h4>Ghi chú</h4>
+        <h4>Tuỳ chọn ghi chú</h4>
         <div id="note-settings" class="tgls"></div>
       </div>
       <div class="sect">
@@ -1133,14 +1205,15 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
         <p class="hint">Chuyển ghi chú từ app khác vào két: Google Keep (Google Takeout), Evernote (.enex), Xodo (PDF, chú thích .xfdf), Samsung Notes / OneNote / Word (.docx, .pdf, .txt), Simplenote, Standard Notes, Notion, Obsidian, Joplin (Markdown, HTML), ảnh, ghi âm, bảng tính .csv và tệp .zip chứa các loại trên.</p>
         <div class="btn-row"><button type="button" class="btn" id="imp-open"></button></div>
       </div>
-      <div class="sect">
-        <h4>Phím tắt</h4>
-        <p class="hint">Dùng bàn phím trên máy tính để thao tác nhanh. Bấm <kbd>Ctrl</kbd> + <kbd>/</kbd> ở bất cứ đâu để xem.</p>
-        <div class="btn-row"><button type="button" class="btn" id="keys-open"></button></div>
-      </div>
-      <div class="sect">
-        <h4>Xác minh 2 lớp (email + SMS)</h4>
-        <div id="tf-body"></div>
+        </div>
+      </details>
+      <details class="sg" id="sg-lock" data-sg="lock">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#5856d6" data-sgic="lock"></span><span class="sg-t"><b>Khoá & mở khoá</b><small>Vân tay, tự khoá, khoá khi rời app, xoá bộ nhớ tạm</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
+      <div class="sect" id="bio-sect" hidden>
+        <h4>Mở khoá bằng vân tay</h4>
+        <p class="hint" id="bio-hint"></p>
+        <button type="button" class="btn" id="bio-toggle"></button>
       </div>
       <div class="sect">
         <h4>Bảo mật phiên</h4>
@@ -1153,6 +1226,11 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
         <div class="tgls" id="lock-opts"></div>
         <div class="hint" id="st-lock-hint" style="font-size:12px;margin:8px 0 0"></div>
       </div>
+        </div>
+      </details>
+      <details class="sg" id="sg-master" data-sg="master">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#af52de" data-sgic="key"></span><span class="sg-t"><b>Mật khẩu chính & xác minh 2 lớp</b><small>Đổi mật khẩu chính, xác minh qua email + SMS</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
       <div class="sect">
         <h4>Đổi mật khẩu chính</h4>
         <p class="hint">Toàn bộ dữ liệu sẽ được mã hoá lại bằng mật khẩu mới.</p>
@@ -1164,8 +1242,16 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
         <button type="button" class="btn" id="cp-btn">Đổi mật khẩu chính</button>
       </div>
       <div class="sect">
-        <h4>Sao lưu & khôi phục</h4>
-        <p class="hint">File sao lưu được mã hoá bằng mật khẩu chính — an toàn để lưu lên USB hoặc Drive.</p>
+        <h4>Xác minh 2 lớp (email + SMS)</h4>
+        <div id="tf-body"></div>
+      </div>
+        </div>
+      </details>
+      <details class="sg" id="sg-backup" data-sg="backup">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#30b0c7" data-sgic="down"></span><span class="sg-t"><b>Sao lưu & khôi phục</b><small>Xuất / nhập bản sao lưu đã mã hoá, nhập mật khẩu từ CSV</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
+      <div class="sect">
+                <p class="hint">File sao lưu được mã hoá bằng mật khẩu chính — an toàn để lưu lên USB hoặc Drive.</p>
         <div class="btn-row">
           <button type="button" class="btn" id="bk-export"></button>
           <button type="button" class="btn" id="bk-import"></button>
@@ -1174,11 +1260,32 @@ html[data-theme=dark][data-accent=orange] .btn.primary{color:#1f1300}
         <input type="file" id="file-backup" accept=".json,application/json" hidden>
         <input type="file" id="file-csv" accept=".csv,text/csv" hidden>
       </div>
+        </div>
+      </details>
+      <details class="sg" id="sg-help" data-sg="help">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#8e8e93" data-sgic="kbd"></span><span class="sg-t"><b>Phím tắt & thông tin</b><small>Phím tắt bàn phím, phiên bản ứng dụng</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
+      <div class="sect">
+        <h4>Phím tắt</h4>
+        <p class="hint">Dùng bàn phím trên máy tính để thao tác nhanh. Bấm <kbd>Ctrl</kbd> + <kbd>/</kbd> ở bất cứ đâu để xem.</p>
+        <div class="btn-row"><button type="button" class="btn" id="keys-open"></button></div>
+      </div>
+      <div class="sect">
+        <h4>Thông tin</h4>
+        <p class="hint" id="st-about"></p>
+      </div>
+        </div>
+      </details>
+      <details class="sg" id="sg-danger" data-sg="danger">
+        <summary class="sg-h"><span class="sg-ic" style="--c:#ff3b30" data-sgic="alert"></span><span class="sg-t"><b>Vùng nguy hiểm</b><small>Xoá toàn bộ dữ liệu trên thiết bị này</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <div class="sg-body">
       <div class="sect">
         <h4 style="color:var(--danger)">Vùng nguy hiểm</h4>
         <p class="hint">Xoá vĩnh viễn toàn bộ két trên trình duyệt này. Không thể hoàn tác.</p>
         <button type="button" class="btn" id="wipe-btn" style="color:var(--danger)">Xoá toàn bộ dữ liệu</button>
       </div>
+        </div>
+      </details>
     </div>
     <footer><button type="button" class="btn primary" data-close>Xong</button></footer>
   </form>
@@ -1483,6 +1590,8 @@ const P = {
   layers:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
   sideL:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
   chevsL:'<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
+  chevsU:'<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',
+  chevsD:'<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
   chevsR:'<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
   fontColor:'<path d="M6 17 12 3l6 14M8.5 11.5h7"/>',
   hilite:'<rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M8.5 7.5h7M12 7.5v7"/>',
@@ -1570,7 +1679,8 @@ const UI_KEY = 'ketmk-ui';
 const UI = (() => {
   let u = {}; try { u = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch {}
   return {side:!!u.side, listHidden:!!u.listHidden, lw:u.lw && typeof u.lw === 'object' ? u.lw : {}, fold:Array.isArray(u.fold) ? u.fold.filter(x => typeof x === 'string').slice(0, 500) : [],
-    toolsHidden:!!u.toolsHidden, accent:u.accent === 'orange' ? 'orange' : 'blue', fs:Number.isFinite(u.fs) ? Math.min(140, Math.max(80, u.fs)) : 100, ff:typeof u.ff === 'string' ? u.ff : 'system'};
+    toolsHidden:!!u.toolsHidden, headMini:!!u.headMini, accent:u.accent === 'orange' ? 'orange' : 'blue', surface:['white', 'black'].includes(u.surface) ? u.surface : 'glass',
+    wi:Number.isFinite(u.wi) ? Math.min(160, Math.max(0, u.wi)) : 100, op:Number.isFinite(u.op) ? Math.min(100, Math.max(0, u.op)) : 50, fs:Number.isFinite(u.fs) ? Math.min(140, Math.max(80, u.fs)) : 100, ff:typeof u.ff === 'string' ? u.ff : 'system'};
 })();
 const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch {} };
 /* cỡ chữ + kiểu chữ cho toàn ứng dụng (Cài đặt → Chữ trong ứng dụng). Chỉ dùng phông có sẵn trên máy, không tải phông từ mạng. */
@@ -1586,7 +1696,29 @@ const FONTS = [
   ['hand', 'Viết tay', '"Segoe Print","Comic Sans MS","Chalkboard SE","Comic Neue",casual,cursive'],
 ];
 const ACCENTS = [['blue', 'Xanh dương', 'Mặc định', 'linear-gradient(135deg,#4fb2ff,#0a6cff)'], ['orange', 'Cam Notekey', 'Theo màu logo', 'linear-gradient(135deg,#FFD54A,#FF9F1C)']];
-function applyAccent(){ if (UI.accent === 'orange') document.documentElement.dataset.accent = 'orange'; else delete document.documentElement.dataset.accent; }
+function applyAccent(){ if (UI.accent === 'orange') document.documentElement.dataset.accent = 'orange'; else delete document.documentElement.dataset.accent; applyLook(); }
+const SURFACES = [['glass', 'Kính màu', 'Mặc định, nền có màu', 'linear-gradient(135deg,#bcd3ff,#e3d3ff)'], ['white', 'Trắng', 'Nền trắng tinh, sáng', '#ffffff'], ['black', 'Tối hoàn toàn', 'Nền đen tuyền, đỡ mỏi mắt, tiết kiệm pin', '#000000']];
+/* cường độ màu (UI.wi, %) nhân độ đậm các vệt màu của nền; độ trong suốt (UI.op 0–100, 50 = mặc định) tính lại các lớp kính */
+const GLASS_VARS = ['--glass', '--glass-strong', '--panel', '--panel2'];
+function parseColor(v){
+  v = (v || '').trim(); let m;
+  if ((m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v))) { let h = m[1]; if (h.length === 3) h = [...h].map(c => c + c).join(''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1]; }
+  if ((m = /^rgba?\(([^)]+)\)$/i.exec(v))) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+  return null;
+}
+function applyLook(){
+  const R = document.documentElement;
+  if (UI.surface === 'glass') delete R.dataset.surface; else R.dataset.surface = UI.surface;
+  R.style.setProperty('--wi', String(UI.wi / 100));
+  GLASS_VARS.forEach(v => R.style.removeProperty(v));
+  if (UI.op === 50) return;
+  const cs = getComputedStyle(R), t = (UI.op - 50) / 50;
+  for (const v of GLASS_VARS) {
+    const c = parseColor(cs.getPropertyValue(v)); if (!c) continue;
+    const a = t < 0 ? c[3] + (1 - c[3]) * -t : c[3] * (1 - t * .8);
+    R.style.setProperty(v, `rgba(${c[0]},${c[1]},${c[2]},${Math.max(.08, Math.min(1, a)).toFixed(3)})`);
+  }
+}
 applyAccent();
 function applyFont(){
   const R = document.documentElement.style, f = FONTS.find(x => x[0] === UI.ff) || FONTS[0];
@@ -1595,7 +1727,7 @@ function applyFont(){
 applyFont();
 const S = {openLockedE:null, oldKeys:[], mfa:null, share:null, key:null, salt:null, iter:ITER, vault:null, view:'pw', filter:'all', nb:'all', query:'', sel:null, reveal:false, cardSel:new Set(), tmode:'text', tool:'pen', read:false, nsel:new Set(), nselOn:false, openLocked:null, lastCard:null, editCard:null, pickNote:null, fsize:16, fcolor:'', bcolor:'', lastAct:Date.now(), fails:0, waitUntil:0, saveTimer:null};
 const NOTE_DEFAULTS = {showTime:true, checkBottom:true, linkPhones:true, linkUrls:true, linkPreview:true, spell:true,
-  view:'gridL', sort:'updatedDesc', groupDate:true, style:{page:'scroll', bg:'', tpl:'blank'}, tools:null, hideScroll:true, blockBack:true, hideNav:true, finger:true, math:false,
+  view:'gridL', sort:'updatedDesc', groupDate:true, style:{page:'scroll', bg:'', tpl:'blank'}, tools:null, hideScroll:true, hideHead:true, blockBack:true, hideNav:true, finger:true, math:false,
   pen:{t:'ball', c:'#1f3dff', w:30, straight:false}, hl:{t:'chisel', c:'#ffe14d', w:40, a:45, straight:true}, eraser:{mode:'stroke', w:30, hlOnly:false}, lasso:{mode:'lasso', partial:true}};
 const PW_DEFAULTS = {view:'list', sort:'nameAsc'};
 const NOTE_NESTED = ['style', 'pen', 'hl', 'eraser', 'lasso'];
@@ -1933,7 +2065,7 @@ async function pushOnLock(ctx){
    ========================================================= */
 function enterApp(){
   $('#lock').hidden = true; $('#app').hidden = false;
-  S.lastAct = Date.now(); S.view = 'pw'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';
+  S.lastAct = Date.now(); S.view = 'notes'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';   // mở app: Tất cả ghi chú
   if (purgeOldTrash()) save();
   if (!NATIVE && S.vault.settings.lock.screen) screenWatch(false);
   render(); renderSyncUI();
@@ -1963,10 +2095,6 @@ function renderNav(a){
   const btn = (id, label, icon, count, color, bad) => item(`data-f="${id}"`, pw && S.filter === id, label, icon, count, color, bad);
   const nbtn = (id, label, icon, count, color) => item(`data-nb="${id}"`, nt && S.nb === id, label, icon, count, color);
   $('#nav').innerHTML =
-    '<h4>Mật khẩu</h4>' +
-    btn('all', 'Tất cả mật khẩu', 'all', es.length) +
-    btn('fav', 'Yêu thích', 'star', es.filter(e => e.fav).length) +
-    btn('issues', 'Kiểm tra bảo mật', 'shield', a.bad || '✓', null, a.bad > 0) +
     '<h4>Ghi chú</h4>' +
     nbtn('all', 'Tất cả ghi chú', 'note', ns.length) +
     nbtn('fav', 'Yêu thích', 'star', ns.filter(x => x.fav).length) +
@@ -1976,6 +2104,10 @@ function renderNav(a){
     nbtn('__books', 'Thư mục', 'folder', bs.length) +
     bs.map(b => nbtn(b.id, b.name, 'folder', ns.filter(x => x.notebookId === b.id).length, okHex(b.color, '#9ca3af')).replace('<button ', '<button data-sub ').replace('class="', 'class="sub ')).join('') +
     '<button data-managebooks class="nav-add" title="Quản lý thư mục">' + ic('sliders', 16) + '<span>Quản lý thư mục</span></button>' +
+    '<h4>Mật khẩu</h4>' +
+    btn('all', 'Tất cả mật khẩu', 'all', es.length) +
+    btn('fav', 'Yêu thích', 'star', es.filter(e => e.fav).length) +
+    btn('issues', 'Kiểm tra bảo mật', 'shield', a.bad || '✓', null, a.bad > 0) +
     '<h4>Danh mục mật khẩu</h4>' +
     cats().map(c => btn(c.id, c.name, c.icon, n(c.id), c.color)).join('') +
     '<button data-managecats class="nav-add" title="Thêm, bớt, sửa danh mục">' + ic('sliders', 16) + '<span>Quản lý danh mục</span></button>';
@@ -2340,18 +2472,46 @@ $('#ef-gen').title = 'Tạo mật khẩu mạnh (chuột phải để tuỳ ch�
 $('#bk-export').innerHTML = ic('down', 16) + ' Xuất bản sao lưu';
 $('#bk-import').innerHTML = ic('up', 16) + ' Khôi phục từ bản sao lưu';
 $('#csv-import').innerHTML = ic('file', 16) + ' Nhập CSV từ trình duyệt';
+/* Cài đặt: các nhóm thu gọn (dòng chính + mũi tên), mỗi lần mở một nhóm */
+document.querySelectorAll('#dlg-settings [data-sgic]').forEach(x => { x.innerHTML = ic(x.dataset.sgic, x.classList.contains('sg-chev') ? 18 : 19); });
+document.querySelectorAll('#dlg-settings details.sg').forEach(d => d.addEventListener('toggle', () => {
+  if (d.open) document.querySelectorAll('#dlg-settings details.sg[open]').forEach(o => { if (o !== d) o.open = false; });
+}));
+function openSettingsGroup(id){
+  const d = $('#sg-' + id); if (!d) return;
+  d.open = true; setTimeout(() => d.scrollIntoView({block:'nearest'}), 30);
+}
 function openSettings(focusSync){
   renderLockOpts(); renderTF(); $('#st-clip').value = String(S.vault.settings.clipClear);
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
   renderSyncUI(); renderSyncSetup(); renderNoteSettings(); renderFontSettings(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
+  $('#st-about').textContent = `Notekey ${APP_VERSION} · ${NATIVE ? 'Android' : 'web'}. Dữ liệu được mã hoá ngay trên máy (AES‑256), không gửi đi đâu ngoài Google Drive của anh/chị khi bật đồng bộ.`;
+  document.querySelectorAll('#dlg-settings details.sg').forEach(d => { d.open = false; });
   $('#dlg-settings').showModal();
+  if (typeof focusSync === 'string') openSettingsGroup(focusSync); else if (focusSync) openSettingsGroup('sync');
 }
+function renderLook(){
+  $('#st-surface').innerHTML = SURFACES.map(([id, name, sub, bg]) => `<button type="button" class="acc-it ${UI.surface === id ? 'on' : ''}" data-surf="${id}" role="radio" aria-checked="${UI.surface === id}"><span class="acc-sw" style="background:${bg}"></span><span><b>${name}</b><small>${sub}</small></span></button>`).join('');
+  $('#st-wi').value = UI.wi; $('#st-wi-v').textContent = UI.wi + '%';
+  $('#st-op').value = UI.op; $('#st-op-v').textContent = UI.op === 50 ? 'Vừa' : UI.op < 50 ? `Đục ${Math.round((50 - UI.op) * 2)}%` : `Trong ${Math.round((UI.op - 50) * 2)}%`;
+  const flat = UI.surface !== 'glass';
+  $('#st-wi-row').classList.toggle('off', flat); $('#st-wi').disabled = flat; $('#st-wi-row').title = flat ? 'Chỉ dùng với nền Kính màu' : '';
+}
+$('#st-surface').addEventListener('click', e => {
+  const b = e.target.closest('[data-surf]'); if (!b) return;
+  UI.surface = b.dataset.surf; saveUI();
+  if (UI.surface === 'white') applyTheme('light'); else if (UI.surface === 'black') applyTheme('dark'); else applyLook();
+  renderLook();
+});
+$('#st-wi').addEventListener('input', e => { UI.wi = +e.target.value; saveUI(); applyLook(); renderLook(); });
+$('#st-op').addEventListener('input', e => { UI.op = +e.target.value; saveUI(); applyLook(); renderLook(); });
+$('#st-look-reset').onclick = () => { Object.assign(UI, {surface:'glass', accent:'blue', wi:100, op:50}); saveUI(); applyAccent(); renderAccent(); renderLook(); };
 function renderAccent(){
   $('#st-accent').innerHTML = ACCENTS.map(([id, name, sub, bg]) => `<button type="button" class="acc-it ${UI.accent === id ? 'on' : ''}" data-acc="${id}" role="radio" aria-checked="${UI.accent === id}"><span class="acc-sw" style="background:${bg}"></span><span><b>${name}</b><small>${sub}</small></span></button>`).join('');
 }
 $('#st-accent').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; UI.accent = b.dataset.acc; saveUI(); applyAccent(); renderAccent(); });
 function renderFontSettings(){
-  renderAccent();
+  renderAccent(); renderLook();
   $('#st-fs').value = UI.fs; $('#st-fs-v').textContent = UI.fs + '%';
   document.querySelectorAll('#st-fs-pre [data-fs]').forEach(b => b.classList.toggle('on', +b.dataset.fs === UI.fs));
   $('#st-ff').innerHTML = FONTS.map(([id, name, stack]) => `<button type="button" class="ff-it ${UI.ff === id ? 'on' : ''}" data-ff="${id}" role="radio" aria-checked="${UI.ff === id}" style="font-family:${esc(stack)}"><span class="rad ${UI.ff === id ? 'on' : ''}"></span><span><b>${esc(name)}</b><small>Notekey — chữ tiếng Việt có dấu 123</small></span></button>`).join('');
@@ -3395,7 +3555,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.7.3';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -4625,6 +4785,7 @@ function noteHeadHTML(n){
       <button class="hb ${S.read ? 'on' : ''}" data-nact="read" title="Chế độ đọc">${ic('book', 22)}<span class="cap">Chế độ đọc</span></button>
       <button class="hb" data-nact="insert" title="Chèn" ${S.read ? 'disabled' : ''}>${ic('plus', 22)}<span class="cap">Chèn</span></button>
       <button class="hb" data-nact="more" title="Thêm">${ic('more', 22)}<span class="cap">Thêm</span></button>
+      <button class="hb hb-fold" data-nact="headfold" title="${UI.headMini ? 'Mở rộng phần đầu' : 'Thu gọn phần đầu'}">${ic(UI.headMini ? 'chevsD' : 'chevsU', 22)}<span class="cap">${UI.headMini ? 'Mở rộng' : 'Thu gọn'}</span></button>
     </div>
     <div class="ne-meta">
       <button class="nb-chip" data-nact="folder" style="--c:${nb ? okHex(nb.color, '#9ca3af') : 'var(--muted)'}">${ic('folder', 12)} ${esc(nb ? nb.name : 'Không thuộc thư mục')}</button>
@@ -4633,7 +4794,24 @@ function noteHeadHTML(n){
       ${o.showTime ? `<span class="hint" title="Sửa lần cuối">${ic('clock', 12)} <span id="note-time">${fmtDateTime(n.updated)}</span></span>` : ''}
     </div>`;
 }
-function renderNoteHead(){ const n = curNote(), h = $('#ne-head'); if (n && h) h.innerHTML = noteHeadHTML(n); }
+function renderNoteHead(){ const n = curNote(), h = $('#ne-head'); if (n && h) { h.innerHTML = noteHeadHTML(n); h.classList.toggle('mini', !!UI.headMini); } }
+/* phần đầu ghi chú: nút Thu gọn (UI.headMini, theo thiết bị) + tự ẩn khi cuộn xuống đọc (nset().hideHead) */
+function toggleHeadMini(){ UI.headMini = !UI.headMini; saveUI(); const ed = document.querySelector('.note-ed'); if (ed) ed.classList.remove('head-away'); renderNoteHead(); }
+const HEADSC = {y:0, acc:0};
+document.addEventListener('scroll', e => {
+  const sc = e.target; if (!sc || sc.id !== 'ne-scroll') return;
+  const ed = sc.closest('.note-ed'), h = $('#ne-head'); if (!ed || !h) return;
+  const y = sc.scrollTop, dy = y - HEADSC.y; HEADSC.y = y;
+  if (!S.vault || !nset().hideHead || (document.activeElement && document.activeElement.id === 'note-title') || ($('#ne-find') && !$('#ne-find').hidden)) { ed.classList.remove('head-away'); return; }
+  HEADSC.acc = Math.sign(dy) === Math.sign(HEADSC.acc) ? HEADSC.acc + dy : dy;
+  if (y < 12 || HEADSC.acc < -28) ed.classList.remove('head-away');
+  else if (HEADSC.acc > 36 && y > h.offsetHeight) { ed.style.setProperty('--hh', h.offsetHeight + 'px'); ed.classList.add('head-away'); }
+}, true);
+/* máy tính: rê chuột lên sát mép trên khung ghi chú thì hiện lại phần đầu */
+document.addEventListener('mousemove', e => {
+  const ed = document.querySelector('.note-ed.head-away'); if (!ed) return;
+  const r = ed.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY < r.top + 44) ed.classList.remove('head-away');
+}, {passive:true});
 function renderNoteDetail(){
   const n = curNote(), D = $('#detail');
   if (!n) return renderNotesHome();
@@ -4649,7 +4827,7 @@ function renderNoteDetail(){
   const keepY = D.dataset.nid === n.id && $('#ne-scroll') ? $('#ne-scroll').scrollTop : 0, findOpen = D.dataset.nid === n.id && $('#ne-find') && !$('#ne-find').hidden;
   D.dataset.nid = n.id;
   D.innerHTML = `<div class="note-ed ${S.read ? 'read' : ''} ${o.hideScroll ? 'hide-scroll' : ''}">
-    <div class="ne-head" id="ne-head">${noteHeadHTML(n)}</div>
+    <div class="ne-head ${UI.headMini ? 'mini' : ''}" id="ne-head">${noteHeadHTML(n)}</div>
     <div class="ne-find glass" id="ne-find" hidden>${ic('search', 16)}<input type="search" id="find-q" placeholder="Tìm trong ghi chú" autocomplete="off"><span id="find-n" class="hint"></span>
       <button class="icon-btn" data-find="-1" title="Trước">${ic('chevU', 18)}</button><button class="icon-btn" data-find="1" title="Sau">${ic('chevD', 18)}</button><button class="icon-btn" data-find="x" title="Đóng">${ic('x', 18)}</button></div>
     <div class="ne-scroll" id="ne-scroll">
@@ -5538,7 +5716,7 @@ function openShortcuts(){
 
 /* ---------- cài đặt ghi chú ---------- */
 const NOTE_OPTS = [
-  ['Giao diện', [['showTime', 'Hiển thị thời gian trên ghi chú'], ['hideScroll', 'Ẩn thanh cuộn khi sửa'], ['blockBack', 'Chặn phím Trở về khi đang sửa', 'Phím Trở về (Android) chỉ thoát chế độ sửa / viết tay, không đóng ghi chú.'],
+  ['Giao diện', [['showTime', 'Hiển thị thời gian trên ghi chú'], ['hideHead', 'Ẩn phần đầu ghi chú khi cuộn xuống', 'Tiêu đề và các nút Chế độ đọc / Chèn / Thêm tự ẩn khi cuộn xuống đọc, hiện lại khi cuộn lên.'], ['hideScroll', 'Ẩn thanh cuộn khi sửa'], ['blockBack', 'Chặn phím Trở về khi đang sửa', 'Phím Trở về (Android) chỉ thoát chế độ sửa / viết tay, không đóng ghi chú.'],
     ['hideNav', 'Ẩn thanh điều hướng khi viết tay', 'Chỉ ảnh hưởng đến ghi chú toàn màn hình. Vuốt từ cuối màn hình lên để hiển thị lại.'], ['finger', 'Vẽ bằng ngón tay', 'Tắt để chỉ vẽ bằng bút cảm ứng; ngón tay dùng để cuộn.'], ['math', 'Trình giải toán', 'Gõ phép tính rồi dấu “=” để ra kết quả.']]],
   ['Đối tượng', [['checkBottom', 'Thêm việc cần làm vào dưới cùng'], ['linkPhones', 'Liên kết các số điện thoại'], ['linkUrls', 'Hiển thị liên kết trong ghi chú'], ['linkPreview', 'Hiển thị bản xem trước web', 'Bản xem trước tạo ngay trên máy, không tải trang web về — để không lộ nội dung ghi chú.'], ['spell', 'Cho phép kiểm tra chính tả']]],
 ];
@@ -6576,6 +6754,7 @@ function toggleMode(){ const n = curNote(); if (n && !S.read && !isLockedClosed(
       const n = curNote();
       switch (na.dataset.nact) {
         case 'back': closeNote(); break;
+        case 'headfold': toggleHeadMini(); break;
         case 'read': if (!n) break; flushEditing(); S.read = !S.read; S.tmode = 'text'; INK.sel = null; closeTpop(); renderNoteDetail(); toast(S.read ? 'Chế độ đọc — chạm lại biểu tượng sách để sửa' : 'Đã thoát chế độ đọc', 'book'); break;
         case 'insert': insertMenu(na); break;
         case 'more': moreMenu(na); break;
@@ -6907,6 +7086,7 @@ document.addEventListener('pointerdown', e => {
 function applyTheme(t){
   document.documentElement.dataset.theme = t; localStorage.setItem(THEME, t);
   $('#btn-theme').innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
+  applyLook();
 }
 applyTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
@@ -6928,7 +7108,12 @@ $('#btn-qr-scan').innerHTML = ic('qr', 16) + ' Đăng nhập web bằng QR'; $('
 $('#sync-qr').innerHTML = ic('qr', 16) + ' Quét QR đăng nhập web'; $('#sync-qr').onclick = () => { $('#dlg-settings').close(); qrScan(); };
 $('#qr-login').innerHTML = ic('phone', 16) + ' Đăng nhập bằng điện thoại (mã QR)'; $('#qr-login').onclick = qrLogin;
 $('#btn-lock-mini').innerHTML = ic('lock', 19); $('#btn-lock-mini').onclick = lockNow;
-$('#btn-theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('#btn-theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (UI.surface === 'white' && t === 'dark') { UI.surface = 'black'; saveUI(); }       // nền trắng ↔ tối hoàn toàn đi theo nút sáng/tối
+  else if (UI.surface === 'black' && t === 'light') { UI.surface = 'white'; saveUI(); }
+  applyTheme(t);
+};
 $('#btn-menu').onclick = () => document.body.classList.toggle('nav-open');
 document.querySelectorAll('[data-close]').forEach(b => { if (!b.textContent.trim()) b.innerHTML = ic('x'); });
 document.body.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar, #btn-menu')) document.body.classList.remove('nav-open'); });
