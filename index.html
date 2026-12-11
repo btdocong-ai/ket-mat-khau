@@ -802,7 +802,6 @@ body.resizing .app *{transition:none!important}
   body.side-rail .nav .nav-add .ic{margin:0}
   body.side-rail .sync-box{justify-content:center;padding:12px 0}
   body.side-rail .sync-box .st{display:none}
-  body.side-rail #btn-qr-scan{font-size:0;padding:10px 0;justify-content:center}
   body.side-rail .side-foot{flex-direction:column;align-items:center;gap:6px}
 }
 /* ---- hiệu ứng phát sáng + nảy (rê chuột, chạm) ---- */
@@ -1059,7 +1058,6 @@ dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
     <button class="btn add block ico-only-m" id="btn-new"></button>
     <nav class="nav" id="nav"></nav>
     <button class="sync-box" id="sync-box" style="margin-top:auto" title="Đồng bộ Google Drive"><span class="sd" id="sync-dot"></span><span class="st"><b id="sync-t">Google Drive</b><span id="sync-s">Chưa kết nối</span></span></button>
-    <button class="btn block" id="btn-qr-scan" hidden title="Quét mã QR trên trang web để đăng nhập"></button>
     <div class="side-foot" style="margin-top:0">
       <button class="icon-btn" id="btn-gen" title="Tạo mật khẩu"></button>
       <button class="icon-btn" id="btn-theme" title="Đổi giao diện sáng/tối"></button>
@@ -1676,13 +1674,36 @@ const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' &&
 /* ---------------- state ---------------- */
 /* trạng thái giao diện riêng từng thiết bị (không chứa dữ liệu két) */
 const UI_KEY = 'ketmk-ui';
-const UI = (() => {
-  let u = {}; try { u = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch {}
-  return {side:!!u.side, listHidden:!!u.listHidden, lw:u.lw && typeof u.lw === 'object' ? u.lw : {}, fold:Array.isArray(u.fold) ? u.fold.filter(x => typeof x === 'string').slice(0, 500) : [],
+function normUI(u){
+  u = u && typeof u === 'object' ? u : {};
+  const sysTheme = (() => { try { return localStorage.getItem('ketmk.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch { return 'light'; } })();
+  return {theme:u.theme === 'dark' || u.theme === 'light' ? u.theme : sysTheme, side:!!u.side, listHidden:!!u.listHidden, lw:u.lw && typeof u.lw === 'object' ? u.lw : {}, fold:Array.isArray(u.fold) ? u.fold.filter(x => typeof x === 'string').slice(0, 500) : [],
     toolsHidden:!!u.toolsHidden, headMini:!!u.headMini, accent:u.accent === 'orange' ? 'orange' : 'blue', surface:['white', 'black'].includes(u.surface) ? u.surface : 'glass',
     wi:Number.isFinite(u.wi) ? Math.min(160, Math.max(0, u.wi)) : 100, op:Number.isFinite(u.op) ? Math.min(100, Math.max(0, u.op)) : 50, fs:Number.isFinite(u.fs) ? Math.min(140, Math.max(80, u.fs)) : 100, ff:typeof u.ff === 'string' ? u.ff : 'system'};
-})();
-const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch {} };
+}
+const UI = normUI((() => { try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch { return {}; } })());
+/* Các tuỳ chỉnh này được đồng bộ giữa mọi thiết bị (lưu trong két: settings.ui). Độ rộng danh sách (lw) giữ riêng từng máy vì màn hình khác nhau. */
+const SYNC_UI = ['theme', 'accent', 'surface', 'wi', 'op', 'fs', 'ff', 'toolsHidden', 'headMini', 'side', 'listHidden', 'fold'];
+let UI_PULLING = false, uiSaveT = 0;
+const saveUI = () => {
+  try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch {}
+  if (UI_PULLING || typeof S === 'undefined' || !S.vault) return;
+  uiToVault(); clearTimeout(uiSaveT); uiSaveT = setTimeout(() => { if (S.vault) save().catch(() => {}); }, 600);
+};
+function vaultToUI(){
+  if (!S.vault) return;
+  const v = S.vault.settings.ui;
+  if (!v || typeof v !== 'object') { uiToVault(); return; }          // két chưa có (bản cũ) → lấy tuỳ chỉnh của máy này
+  const n = normUI(Object.assign({}, UI, v));
+  UI_PULLING = true;
+  try {
+    for (const k of SYNC_UI) UI[k] = n[k];
+    saveUI(); applyTheme(UI.theme); applyAccent(); applyFont(); applyLayout();
+    if (typeof renderTools === 'function' && $('#ntools')) renderTools();
+    if ($('#ne-head')) renderNoteHead();
+  } finally { UI_PULLING = false; }
+}
+function uiToVault(){ const v = {}; for (const k of SYNC_UI) v[k] = JSON.parse(JSON.stringify(UI[k])); S.vault.settings.ui = v; }
 /* cỡ chữ + kiểu chữ cho toàn ứng dụng (Cài đặt → Chữ trong ứng dụng). Chỉ dùng phông có sẵn trên máy, không tải phông từ mạng. */
 const FONTS = [
   ['system', 'Mặc định của máy', 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'],
@@ -1797,8 +1818,27 @@ async function loadBlob(){
   BLOB = validBlob(b) ? b : null;
 }
 let saveChain = Promise.resolve();
+/* Đồng bộ cài đặt: mỗi lần lưu, mục cài đặt nào đổi được đóng dấu thời gian (settings.prefAt);
+   khi gộp với Google Drive, mục nào đổi sau cùng thì thắng — giống cách gộp mật khẩu, ghi chú. */
+function prefMap(st){
+  const o = {};
+  for (const g of ['notes', 'pw', 'ui']) for (const k of Object.keys(st[g] || {})) o[g + '.' + k] = stable(st[g][k]);
+  o.clipClear = stable(st.clipClear);
+  return o;
+}
+function stampPrefs(){
+  if (!S.vault) return false;
+  const st = S.vault.settings, cur = prefMap(st);
+  if (!st.prefAt || typeof st.prefAt !== 'object') st.prefAt = {};
+  if (!S.prefSnap) { S.prefSnap = cur; return false; }
+  let ch = false; const now = Date.now();
+  for (const k of Object.keys(cur)) if (cur[k] !== S.prefSnap[k]) { st.prefAt[k] = now; ch = true; }
+  S.prefSnap = cur; return ch;
+}
 async function save(opts = {}){
   clearTimeout(S.saveTimer); S.saveTimer = null;
+  const prefChanged = stampPrefs();
+  if (prefChanged) opts = Object.assign({}, opts, {sync:true});            // đổi cài đặt → đẩy sang máy khác
   if (opts.sync !== false && S.vault?.settings.sync.on) Sync.dirty = true;
   const sealed = seal(S.key, S.salt, S.iter, S.vault, S.mfa);   // khoá + dữ liệu được chốt ngay lúc gọi
   saveChain = saveChain.catch(() => {}).then(async () => writeBlob(await sealed));
@@ -2066,6 +2106,7 @@ async function pushOnLock(ctx){
 function enterApp(){
   $('#lock').hidden = true; $('#app').hidden = false;
   S.lastAct = Date.now(); S.view = 'notes'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';   // mở app: Tất cả ghi chú
+  vaultToUI(); S.prefSnap = prefMap(S.vault.settings);   // mốc để biết cài đặt nào đổi sau này
   if (purgeOldTrash()) save();
   if (!NATIVE && S.vault.settings.lock.screen) screenWatch(false);
   render(); renderSyncUI();
@@ -2767,6 +2808,20 @@ function mergeVaults(local, remote){
   const out = Object.assign({}, local, {deleted});
   const rl = remote.settings && remote.settings.lock, ll = local.settings && local.settings.lock;
   if (rl && (!ll || (rl.at || 0) > (ll.at || 0))) out.settings = Object.assign({}, local.settings, {lock:Object.assign({}, rl)});
+  const ls = local.settings || {}, rs = remote.settings || {}, la = ls.prefAt || {}, ra = rs.prefAt || {};
+  if (Object.keys(ra).some(k => (ra[k] || 0) > (la[k] || 0))) {
+    const st = JSON.parse(JSON.stringify(out.settings || ls)); st.prefAt = Object.assign({}, la);
+    for (const [k, t] of Object.entries(ra)) {
+      if (!((t || 0) > (la[k] || 0))) continue;
+      const i = k.indexOf('.'), g = i > 0 ? k.slice(0, i) : null, f = i > 0 ? k.slice(i + 1) : k;
+      if (g && !['notes', 'pw', 'ui'].includes(g)) continue;
+      if (!g && k !== 'clipClear') continue;
+      const val = g ? (rs[g] || {})[f] : rs[k]; if (val === undefined) continue;
+      if (g) { st[g] = st[g] && typeof st[g] === 'object' ? st[g] : {}; st[g][f] = JSON.parse(JSON.stringify(val)); } else st[k] = val;
+      st.prefAt[k] = t;
+    }
+    out.settings = st;
+  }
   for (const coll of COLLS) {
     const map = new Map();
     for (const e of [...(remote[coll] || []), ...(local[coll] || [])]) {
@@ -2782,7 +2837,7 @@ const COLLS = ['entries', 'notes', 'notebooks', 'cats', 'pgroups', 'porder'];
 const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
   : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
   : JSON.stringify(v ?? null);
-const canon = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort(), stable(v.settings?.lock || null)]);
+const canon = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort(), stable(v.settings?.lock || null), stable(v.settings?.prefAt || null)]);
 
 async function syncNow(interactive){
   if (!S.vault || !S.vault.settings.sync.on) return;
@@ -2827,7 +2882,7 @@ async function syncNow(interactive){
         else { S.key = r.key; S.salt = r.salt; S.iter = r.iter; S.mfa = r.mfa; S.share = r.share; keyChanged = true; }
       }
       const before = canon(S.vault), merged = mergeVaults(S.vault, remote), m = canon(merged);
-      S.vault = merged;
+      S.vault = merged; normalizeVault(); S.prefSnap = prefMap(S.vault.settings); vaultToUI();
       if (keyChanged || m !== before) await save({sync:false});
       Sync.remoteMod = meta.modifiedTime || '';
       if (m !== canon(remote) || forceUpload) { Sync.remoteMod = (await driveUpload(stored(), meta.id)).modifiedTime || ''; alive(); }
@@ -2865,7 +2920,7 @@ function renderSyncUI(){
   $('#sync-t2').textContent = on ? 'Đã kết nối' + (cfg.email ? ': ' + cfg.email : '') : 'Chưa kết nối';
   $('#sync-s2').textContent = on ? sub : 'Bật để tự động đồng bộ giữa điện thoại và máy tính, và có bản sao an toàn trên Google.';
   $('#sync-connect').hidden = on; $('#sync-now').hidden = !on; $('#sync-off').hidden = !on;
-  $('#sync-qr').hidden = !NATIVE || !on;
+  $('#sync-qr').hidden = !NATIVE;
 }
 async function renderSyncSetup(){
   const steps = (last) => `<ol class="hint" style="font-size:12.5px;padding-left:18px;margin:0 0 10px">
@@ -3555,7 +3610,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.7.3';
+const APP_VERSION = '1.7.4';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -7085,10 +7140,11 @@ document.addEventListener('pointerdown', e => {
 /* ---------------- theme ---------------- */
 function applyTheme(t){
   document.documentElement.dataset.theme = t; localStorage.setItem(THEME, t);
+  if (UI.theme !== t) { UI.theme = t; saveUI(); }
   $('#btn-theme').innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
   applyLook();
 }
-applyTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+applyTheme(UI.theme);
 
 /* ---------------- wiring ---------------- */
 $('#brand-logo').innerHTML = nkLogo(36);
@@ -7104,7 +7160,6 @@ $('#btn-settings').onclick = () => openSettings();
 const lockNow = () => { lock(); toast('Đã khoá két', 'lock'); };
 $('#btn-lock').onclick = lockNow;
 
-$('#btn-qr-scan').innerHTML = ic('qr', 16) + ' Đăng nhập web bằng QR'; $('#btn-qr-scan').onclick = qrScan; $('#btn-qr-scan').hidden = !NATIVE;
 $('#sync-qr').innerHTML = ic('qr', 16) + ' Quét QR đăng nhập web'; $('#sync-qr').onclick = () => { $('#dlg-settings').close(); qrScan(); };
 $('#qr-login').innerHTML = ic('phone', 16) + ' Đăng nhập bằng điện thoại (mã QR)'; $('#qr-login').onclick = qrLogin;
 $('#btn-lock-mini').innerHTML = ic('lock', 19); $('#btn-lock-mini').onclick = lockNow;
