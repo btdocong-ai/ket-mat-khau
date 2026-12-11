@@ -1489,8 +1489,6 @@ body.bd-dragging{user-select:none;-webkit-user-select:none}
 .rh-a{font-size:calc(14.5px * var(--fs,1));color:var(--text)}
 .rh-info small{color:var(--muted);font-size:calc(12.5px * var(--fs,1))}
 .rh-prog{display:flex;align-items:center;gap:8px;font-size:calc(12.5px * var(--fs,1));margin-top:6px}
-.rh-prog i,.rh-goal i{flex:1;height:6px;border-radius:4px;background:var(--hover);overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}
-.rh-prog em,.rh-goal em{display:block;height:100%;background:var(--text);border-radius:4px}
 .rh-st{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0}
 .rh-st>div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .rh-st>div+div{border-left:1px solid var(--border)}
@@ -1524,6 +1522,62 @@ body.bd-dragging{user-select:none;-webkit-user-select:none}
 .bk-rate{display:flex;gap:4px}
 .bk-rate button{border:0;background:transparent;font-size:26px;line-height:1;color:var(--border);cursor:pointer;padding:0 2px}
 .bk-rate button.on{color:#f5a524}
+
+/* 1.9.4 — Reader: hiệu ứng nổi, phát sáng, nảy; thanh tiến độ phát sáng chạy liên tục; nền mờ theo màu bìa */
+@keyframes gbflow{to{background-position:-200% 0}}
+@keyframes gbshine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
+@keyframes gbpulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent),0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 12%,transparent),0 0 20px color-mix(in srgb,var(--accent) 90%,transparent)}}
+@keyframes gbwave{to{-webkit-mask-position:60px 0;mask-position:60px 0}}
+.gbar{position:relative;flex:1;height:7px;border-radius:99px;background:color-mix(in srgb,var(--text) 11%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.gb-fill{position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#fff),var(--accent),color-mix(in srgb,var(--accent) 70%,#8b5cf6),var(--accent));background-size:200% 100%;animation:gbflow 2.6s linear infinite;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 75%,transparent),0 0 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.gb-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);width:45%;animation:gbshine 2s ease-in-out infinite}
+.gbar::before{content:"";position:absolute;left:0;bottom:2px;width:var(--p);height:15px;pointer-events:none;opacity:.55;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 80%,#fff));-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='15'%3E%3Cpath d='M0 15C10 15 12 4 22 4S36 12 44 9 54 2 60 6V15Z' fill='%23000'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='15'%3E%3Cpath d='M0 15C10 15 12 4 22 4S36 12 44 9 54 2 60 6V15Z' fill='%23000'/%3E%3C/svg%3E");-webkit-mask-size:60px 15px;mask-size:60px 15px;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;animation:gbwave 1.8s linear infinite;filter:blur(.4px)}
+.gb-dot{position:absolute;left:var(--p);top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:3px solid var(--accent);animation:gbpulse 1.8s ease-in-out infinite}
+.gbar.sm{height:4px;width:96px;flex:none;margin-top:4px}
+.gbar.sm::before{height:9px;-webkit-mask-size:36px 9px;mask-size:36px 9px}
+.gbar.sm .gb-dot{width:8px;height:8px;margin:-4px 0 0 -4px;border-width:2px}
+.gbar.goal{height:6px}
+.gpct{font-weight:800;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 40%,#fff),color-mix(in srgb,var(--accent) 70%,#8b5cf6),var(--accent));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gbflow 2.6s linear infinite;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 45%,transparent))}
+.rh-prog{gap:10px}
+.rh-goal .gbar{flex:1}
+.cv-b{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#8b5cf6));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.cv-b.ok{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 0 10px rgba(34,197,94,.6)}
+/* bìa như cuốn sách thật: gáy, bóng đổ theo màu bìa */
+.cv{box-shadow:0 2px 4px rgba(0,0,0,.18),0 10px 22px -8px color-mix(in srgb,var(--tint,#555) 70%,transparent);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+.cv::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.18) 3%,rgba(255,255,255,0) 8%,rgba(255,255,255,0) 90%,rgba(0,0,0,.08)),linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 40%)}
+.cv-gen{background:radial-gradient(120% 80% at 20% 10%,hsl(var(--h,210) 70% 62%),transparent 60%),linear-gradient(160deg,hsl(var(--h,210) 58% 46%),hsl(calc(var(--h,210) + 35) 62% 24%));color:#fff;box-shadow:inset 0 0 0 5px rgba(255,255,255,.0),inset 0 0 0 6px rgba(255,255,255,.35)}
+.cv-gen b{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cv-gen small{color:rgba(255,255,255,.85)}
+.cv-gen em{color:#fff;background:rgba(0,0,0,.28);padding:1px 6px;border-radius:6px}
+/* dòng sách, nhóm: thẻ kính có bóng, nền mờ dần theo màu bìa, rê chuột phát sáng + nảy */
+.rbk-row,.rl-g{border:1px solid var(--glass-edge,var(--border));border-bottom:1px solid var(--glass-edge,var(--border));margin:0 0 10px;padding:12px 10px;border-radius:20px;background:radial-gradient(90% 160% at 0% 50%,color-mix(in srgb,var(--tint,#888) 26%,transparent),transparent 65%),var(--glass,var(--panel));box-shadow:var(--glass-hi,none),0 4px 14px -6px rgba(20,30,60,.18);transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
+.rbk-row.cur,.rbk-row.chk{background:radial-gradient(90% 160% at 0% 50%,color-mix(in srgb,var(--tint,#888) 34%,transparent),transparent 65%),var(--accent-soft);box-shadow:var(--glow)}
+.rh-it .cv,.rbk .cv{transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+.rd-tabbar button{transition:transform .2s,box-shadow .2s,background .2s}
+.rd-tabbar button.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(180deg,var(--glass-strong),color-mix(in srgb,var(--accent) 10%,var(--glass-strong)));box-shadow:var(--glow)}
+.rd-tabbar button.on .ic{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 60%,transparent))}
+.rh-ch{border-color:color-mix(in srgb,var(--accent) 35%,transparent);box-shadow:var(--glass-hi,none),0 4px 14px -6px rgba(20,30,60,.2);background:var(--glass)}
+.rh-ch b{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#8b5cf6));color:#fff!important;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 50%,transparent)}
+.rh-ch span{border-left-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.rh-st{border:1px solid var(--glass-edge,var(--border));border-radius:20px;background:var(--glass);box-shadow:var(--glass-hi,none),0 4px 14px -6px rgba(20,30,60,.16)}
+.rh-st>div+div{border-left-color:var(--border)}
+.rh-st b{background:linear-gradient(180deg,var(--text),color-mix(in srgb,var(--text) 55%,var(--accent)));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (hover:hover){
+  .rbk-row:hover,.rl-g:hover{transform:translateY(-2px);box-shadow:var(--glow),0 10px 24px -8px color-mix(in srgb,var(--tint,#888) 55%,transparent);animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}
+  .rbk-row:hover .cv,.rl-g:hover .cv,.rh-it:hover .cv,.rbk:hover .cv,.rh-hero:hover>.cv{transform:translateY(-4px) rotate(-1.5deg) scale(1.03);box-shadow:var(--glow),0 16px 30px -10px color-mix(in srgb,var(--tint,#555) 85%,transparent)}
+  .rd-tabbar button:hover,.rh-ch button:hover,.rh-ch span:hover,.rl-by .chip:hover{box-shadow:var(--glow);animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}
+  .rh-hero:hover{box-shadow:var(--glow),0 18px 40px -14px color-mix(in srgb,var(--tint) 70%,transparent)}
+}
+/* Trang chủ: nền là bìa sách mờ + vầng màu toả dần */
+.rh-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:16px;border:1px solid var(--glass-edge,var(--border));background:var(--glass);box-shadow:var(--glass-hi,none),0 10px 30px -12px color-mix(in srgb,var(--tint,#888) 60%,transparent);transition:box-shadow .25s}
+.rh-bg{position:absolute;inset:-40px;z-index:-2;background:var(--hbg,none) center/cover,radial-gradient(70% 70% at 25% 35%,var(--tint,#888),transparent 75%);filter:blur(34px) saturate(1.5);opacity:.5;transform:scale(1.1);animation:rhbg 14s ease-in-out infinite alternate}
+.rh-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 90% at 12% 30%,color-mix(in srgb,var(--tint,#888) 45%,transparent),transparent 62%),linear-gradient(100deg,transparent 35%,var(--glass-strong) 95%)}
+@keyframes rhbg{to{transform:scale(1.22) translate(3%,-2%)}}
+.rh-hero .cv{box-shadow:0 4px 8px rgba(0,0,0,.25),0 18px 34px -10px color-mix(in srgb,var(--tint,#555) 90%,transparent)}
+.rh-hero.empty{background:var(--glass)}
+.rh-t{color:var(--text)}
+.rh-strip{padding:14px 4px 8px}
+@media (prefers-reduced-motion:reduce){.gb-fill,.gb-fill::after,.gbar::before,.gb-dot,.gpct,.rh-bg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -4480,7 +4534,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng tính', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.9.3';
+const APP_VERSION = '1.9.4';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -8733,7 +8787,7 @@ $('#split').addEventListener('dblclick', () => { delete UI.lw[layoutVars().k]; s
 applyLayout();
 
 /* ---------- hiệu ứng phát sáng + nảy khi chạm / bấm (mọi nền tảng) ---------- */
-const FX_SEL = '.nav button, .item, .nt, .pt, .btn, .icon-btn, .hb, .tb, .nsel-bar button, .stat, .sync-box, .pg-h, .fab, .pop-it, .list-show, .srow, .sw';
+const FX_SEL = '.nav button, .item, .nt, .pt, .btn, .icon-btn, .hb, .tb, .nsel-bar button, .stat, .sync-box, .pg-h, .fab, .pop-it, .list-show, .srow, .sw, .rd-tabbar button, .rbk-row, .rl-g, .rh-it, .rh-hero, .rh-ch button, .rl-by .chip, .bd-card';
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest && e.target.closest(FX_SEL); if (!el || el.disabled) return;
   el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap');
@@ -9197,7 +9251,7 @@ const docPages = n => n.doc.pages || (n.cards.find(c => c.type === 'pdf')?.pages
 function docItem(n){
   const d = n.doc;
   return {key:d.key, name:d.name, title:n.title || stemOf(d.name), author:d.author || '', size:d.size || 0, mtime:d.mtime || n.created, ext:d.ext, note:n, dev:d.dev, dir:d.dir || '',
-    pos:+d.pos || 0, pages:docPages(n), cover:okImgSrc(d.cover) ? d.cover : '', coll:d.coll || '', later:!!d.later, rating:+d.rating || 0, lang:d.lang || '', series:d.series || '',
+    pos:+d.pos || 0, pages:docPages(n), cover:okImgSrc(d.cover) ? d.cover : '', tint:/^#[0-9a-f]{6}$/i.test(d.tint || '') ? d.tint : '', coll:d.coll || '', later:!!d.later, rating:+d.rating || 0, lang:d.lang || '', series:d.series || '',
     opened:d.openedAt || 0, fav:!!n.fav, done:isDone(n), fin:!!d.finished || (+d.pos || 0) >= .98};
 }
 function readerItems(){
@@ -9224,13 +9278,75 @@ function rdGroupKey(x, by){
 }
 const RD_SPECIAL = {all:['Tất cả tài liệu', () => true], done:['Sách đã được ghi chú', x => x.done], fav:['Yêu thích', x => x.fav], later:['Đọc sau', x => x.later && !x.fin]};
 function libMembers(g, xs){ return g.t === 's' ? xs.filter(RD_SPECIAL[g.k][1]) : xs.filter(x => rdGroupKey(x, g.by) === g.k); }
+const hueOf = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const tintOf = x => /^#[0-9a-f]{6}$/i.test(x.tint || '') ? x.tint : `hsl(${hueOf(x.title)} 55% 45%)`;
 function coverHTML(x){
-  const o = rdset(), g = RD_GROUP(x.ext);
-  const inner = x.cover && !o.uniform ? `<img src="${esc(x.cover)}" alt="" loading="lazy" draggable="false">`
-    : `<div class="cv-gen" style="--c:${RD_COLOR[g]}"><b>${esc(x.title.slice(0, 70))}</b><small>${esc(x.author || 'Tác giả không rõ')}</small><em>${esc((x.ext || '').toUpperCase())}</em></div>`;
+  const o = rdset(), cover = x.cover || RCOV.local.get(x.key) || '', h = hueOf(x.title);
+  const inner = cover && !o.uniform ? `<img src="${esc(cover)}" alt="" loading="lazy" draggable="false">`
+    : `<div class="cv-gen" style="--h:${h}"><b>${esc(x.title.slice(0, 70))}</b><small>${esc(x.author || 'Tác giả không rõ')}</small><em>${esc((x.ext || '').toUpperCase())}</em></div>`;
   const badge = o.badge ? (x.fin ? `<i class="cv-b ok">${ic('check', 11)}</i>` : x.pos > 0 ? `<i class="cv-b">${Math.round(x.pos * 100)}%</i>` : '') + (x.pages ? `<i class="cv-p">${x.pages} P.</i>` : '') : '';
-  return `<div class="cv ${o.round ? 'rnd' : ''} ${o.dimDone && x.fin ? 'dim' : ''}">${inner}${badge}</div>`;
+  return `<div class="cv ${o.round ? 'rnd' : ''} ${o.dimDone && x.fin ? 'dim' : ''}" style="--tint:${tintOf(x)}">${inner}${badge}</div>`;
 }
+/* màu chủ đạo của ảnh bìa (để đổ nền mờ dần theo chủ đề bìa) */
+function coverTint(url){
+  return new Promise(res => {
+    const im = new Image(); im.onerror = () => res('');
+    im.onload = () => {
+      try {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 24; const g = cv.getContext('2d'); g.drawImage(im, 0, 0, 24, 24);
+        const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, b = 0, w = 0;
+        for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), k = .15 + (mx - mn) / 255 * 2 + (mx < 235 ? .3 : 0); r += d[i] * k; gg += d[i + 1] * k; b += d[i + 2] * k; w += k; }
+        res('#' + [r, gg, b].map(v => Math.round(v / w).toString(16).padStart(2, '0')).join(''));
+      } catch { res(''); }
+    };
+    im.src = url;
+  });
+}
+async function epubCover(u8){
+  const es = await unzipEntries(u8), txt = async path => { const e = es.find(x => x.name === path); return e ? decodeText(await e.read()) : ''; };
+  const X = t => new DOMParser().parseFromString(t, 'application/xml');
+  const opfPath = X(await txt('META-INF/container.xml')).getElementsByTagNameNS('*', 'rootfile')[0]?.getAttribute('full-path'); if (!opfPath) return '';
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '', opf = X(await txt(opfPath)), items = [...opf.getElementsByTagNameNS('*', 'item')];
+  const cid = [...opf.getElementsByTagNameNS('*', 'meta')].find(m => m.getAttribute('name') === 'cover')?.getAttribute('content');
+  const ci = items.find(i => /(^|\s)cover-image(\s|$)/.test(i.getAttribute('properties') || '')) || items.find(i => i.getAttribute('id') === cid) || items.find(i => /cover/i.test(i.getAttribute('href') || '') && /^image\//.test(i.getAttribute('media-type') || ''));
+  const e = ci && es.find(x => x.name === normPath(base + decodeURIComponent(ci.getAttribute('href')))); return e ? imgThumb(new Blob([await e.read()])) : '';
+}
+/* tự làm bìa cho sách chưa có (mở từ bản trước, hoặc tệp trong máy chưa mở): trang đầu PDF / ảnh bìa EPUB */
+var RCOV = {busy:false, tried:new Set(), local:new Map(), loaded:false};
+async function coverBackfill(){
+  if (RCOV.busy || !S.vault) return; RCOV.busy = true; let changed = false;
+  try {
+    if (!RCOV.loaded) { RCOV.loaded = true; try { const m = await DB.get('rcov'); if (m && typeof m === 'object') for (const [k, v] of Object.entries(m)) if (okImgSrc(v)) RCOV.local.set(k, v); } catch {} }
+    for (const n of docNotes()) {
+      if (S.view !== 'notes' || S.nb !== '__reader') break;
+      const d = n.doc; if ((d.cover && d.tint) || RCOV.tried.has(d.key)) continue;
+      RCOV.tried.add(d.key);
+      try {
+        if (!d.cover && d.ext === 'pdf') { const doc = await pdfDoc(d.key); if (doc) d.cover = await pdfCover(doc); }
+        else if (!d.cover && d.ext === 'epub' && d.dev != null && NATIVE) d.cover = await epubCover(fromB64((await nat('docRead', {id:d.dev})).data));
+        if (d.cover && !d.tint) d.tint = await coverTint(d.cover);
+        if (d.cover) { if (!d.tint) delete d.tint; n.updated = Date.now(); changed = true; rdRefreshSoon(); } else delete d.cover;
+      } catch {}
+    }
+    if (NATIVE) {   // tệp trong máy chưa mở: bìa chỉ lưu trên máy này
+      const have = new Set(docNotes().map(n => n.doc.key));
+      const fs = (RDR.files || []).filter(f => /^(pdf|epub)$/.test(extOf(f.name)) && f.size < 40e6 && !have.has(docKey(f.name, f.size)) && !RCOV.local.has(docKey(f.name, f.size)) && !RCOV.tried.has(docKey(f.name, f.size))).slice(0, 30);
+      let n0 = 0;
+      for (const f of fs) {
+        if (S.view !== 'notes' || S.nb !== '__reader') break;
+        const k = docKey(f.name, f.size); RCOV.tried.add(k);
+        try {
+          const u8 = fromB64((await nat('docRead', {id:f.id})).data); let c = '';
+          if (extOf(f.name) === 'pdf') { const doc = await pdfOpenBytes(u8); c = await pdfCover(doc); doc.destroy && doc.destroy(); } else c = await epubCover(u8);
+          if (okImgSrc(c)) { RCOV.local.set(k, c); n0++; rdRefreshSoon(); }
+        } catch {}
+      }
+      if (n0) { const o = {}; for (const [k, v] of RCOV.local) o[k] = v; DB.set('rcov', o).catch(() => {}); }
+    }
+  } finally { RCOV.busy = false; if (changed) saveSoon(); }
+}
+let rdRefT = 0;
+function rdRefreshSoon(){ clearTimeout(rdRefT); rdRefT = setTimeout(() => { if (S.view === 'notes' && S.nb === '__reader') { renderNoteList(); if (innerWidth > 860 && !curNote()) renderReaderHome(); } }, 400); }
 function detailBit(x, k){
   const n = x.note;
   switch (k) {
@@ -9252,11 +9368,11 @@ function bookTile(x, view){
   if (view === 'list' || view === 'simple') {
     const on = k => (o.detail.find(d => d[0] === k) || [])[1];
     const det = o.detail.filter(d => d[1] && !['pages', 'prog'].includes(d[0])).map(([k]) => detailBit(x, k)).filter(Boolean);
-    const right = !on('prog') ? '' : x.fin ? `<b>Đã đọc xong</b>` : x.pos > 0 ? `<b>${Math.round(x.pos * 100)}% Đã đọc</b>` : x.later ? `<b class="rb-later">${ic('clock', 13)} Đọc sau</b>` : '';
-    return `<li class="rbk-row ${view} ${sel ? 'chk' : ''} ${cur ? 'cur' : ''}" data-rk="${esc(x.key)}">${mark}${view === 'list' ? coverHTML(x) : ''}<div class="rb-m"><b>${esc(x.title)}</b>${det.length ? `<small>${det.join(' · ')}</small>` : ''}</div>
+    const right = !on('prog') ? '' : x.fin ? `<b class="gpct">Đã đọc xong</b>${gbar(100, 'sm')}` : x.pos > 0 ? `<b><span class="gpct">${Math.round(x.pos * 100)}%</span> Đã đọc</b>${gbar(x.pos * 100, 'sm')}` : x.later ? `<b class="rb-later">${ic('clock', 13)} Đọc sau</b>` : '';
+    return `<li class="rbk-row ${view} ${sel ? 'chk' : ''} ${cur ? 'cur' : ''}" style="--tint:${tintOf(x)}" data-rk="${esc(x.key)}">${mark}${view === 'list' ? coverHTML(x) : ''}<div class="rb-m"><b>${esc(x.title)}</b>${det.length ? `<small>${det.join(' · ')}</small>` : ''}</div>
       <div class="rb-r">${right}${on('pages') && x.pages ? `<small>${x.pages} trang</small>` : ''}</div>${RDR.sel ? '' : `<button type="button" class="icon-btn rb-more" data-rbm="${esc(x.key)}" title="Tuỳ chọn" aria-label="Tuỳ chọn">${ic('more', 17)}</button>`}</li>`;
   }
-  return `<li class="nt tile rbk ${sel ? 'chk' : ''} ${cur ? 'sel' : ''}" data-rk="${esc(x.key)}">${mark}<div class="th rcv">${coverHTML(x)}</div>${o.mTitle ? `<div class="nt-t">${esc(x.title)}</div>` : ''}${o.mAuthor ? `<div class="nt-d">${esc(x.author || 'Không rõ tác giả')}</div>` : ''}</li>`;
+  return `<li class="nt tile rbk ${sel ? 'chk' : ''} ${cur ? 'sel' : ''}" style="--tint:${tintOf(x)}" data-rk="${esc(x.key)}">${mark}<div class="th rcv">${coverHTML(x)}</div>${o.mTitle ? `<div class="nt-t">${esc(x.title)}</div>` : ''}${o.mAuthor ? `<div class="nt-d">${esc(x.author || 'Không rõ tác giả')}</div>` : ''}</li>`;
 }
 /* thống kê đọc (đồng bộ): trang, thời gian mỗi ngày, chuỗi ngày, mục tiêu */
 var RTIME = {s:0, p:0, at:Date.now()};
@@ -9294,6 +9410,7 @@ function docTrack(fresh){
   if (fresh && n.doc.pos > .005) requestAnimationFrame(() => { sc.scrollTop = n.doc.pos * (sc.scrollHeight - sc.clientHeight); });
   let t = 0; sc.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => docProgress(n, readFrac()), 700); }, {passive:true});
 }
+const gbar = (pct, cls = '') => `<div class="gbar ${cls}" style="--p:${clamp(Math.round(pct), 0, 100)}%" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i class="gb-fill"></i><em class="gb-dot"></em></div>`;
 const fmtRead = s => s < 3600 ? Math.floor(s / 60) + 'ph' : Math.floor(s / 3600) + 'g' + pad2(Math.floor(s % 3600 / 60));
 function rdCarTabs(){ return [['recent', 'Gần đây'], ['reading', 'Đang đọc'], ['fav', 'Yêu thích'], ['done', 'Đã ghi chú'], ['later', 'Đọc sau'], ...rdColls().map(c => ['c:' + c, c])]; }
 function rdCarItems(k, xs){
@@ -9305,12 +9422,13 @@ function rdCarItems(k, xs){
 function readerDash(){
   const xs = readerItems(), o = rdset(), cur = xs.filter(x => x.opened).sort((a, b) => b.opened - a.opened)[0], st = rstats(), gp = Math.min(100, Math.round(st.today.p / Math.max(1, o.goal) * 100));
   const tabs = rdCarTabs(), ci = clamp(RDR.car || 0, 0, tabs.length - 1), items = rdCarItems(tabs[ci][0], xs), nx = tabs[(ci + 1) % tabs.length];
-  const hero = cur ? `<div class="rh-hero" data-rk="${esc(cur.key)}">${coverHTML(cur)}<div class="rh-info"><b class="rh-t">${esc(cur.title)}</b><span class="rh-a">${esc(cur.author || 'Tác giả không rõ')}</span>${cur.series || cur.coll ? `<small>${esc(cur.series || cur.coll)}</small>` : ''}
-      <div class="rh-prog"><span>${Math.round(cur.pos * 100)}%</span><i><em style="width:${Math.round(cur.pos * 100)}%"></em></i><span>${cur.pages ? cur.pages + ' trang' : ''}</span></div></div></div>`
+  const hc = cur && (cur.cover || RCOV.local.get(cur.key));
+  const hero = cur ? `<div class="rh-hero" data-rk="${esc(cur.key)}" style="--tint:${tintOf(cur)};${hc && okImgSrc(hc) ? `--hbg:url(${hc})` : ''}"><i class="rh-bg" aria-hidden="true"></i>${coverHTML(cur)}<div class="rh-info"><b class="rh-t">${esc(cur.title)}</b><span class="rh-a">${esc(cur.author || 'Tác giả không rõ')}</span>${cur.series || cur.coll ? `<small>${esc(cur.series || cur.coll)}</small>` : ''}
+      <div class="rh-prog"><span class="gpct">${Math.round(cur.pos * 100)}%</span>${gbar(cur.pos * 100)}<span>${cur.pages ? cur.pages + ' trang' : ''}</span></div></div></div>`
     : `<div class="rh-hero empty">${ic('bookOpen', 40)}<div class="rh-info"><b class="rh-t">Chưa đọc tài liệu nào</b><span class="rh-a">Bấm + màu cam để chọn PDF, EPUB, Word…${NATIVE ? ' hoặc vào Thư viện để xem tài liệu trong máy.' : ''}</span></div></div>`;
   return `${hero}
     <div class="rh-st"><div><b>${Math.floor(st.today.p)}</b><span>Trang hôm nay</span></div><div><b>${fmtRead(st.today.s)}</b><span>Đọc hôm nay</span></div><div><b>🔥 ${st.streak}</b><span>Chuỗi ngày</span></div></div>
-    <div class="rh-goal"><span>Hằng ngày</span><i><em style="width:${gp}%"></em></i><span>${Math.floor(st.today.p)} / ${o.goal} trang (${gp}%)</span></div>
+    <div class="rh-goal"><span>Hằng ngày</span>${gbar(gp, 'goal')}<span>${Math.floor(st.today.p)} / ${o.goal} trang (<b class="gpct">${gp}%</b>)</span></div>
     <div class="rh-car"><div class="rh-ch"><button type="button" data-rcar="-1" aria-label="Trước">${ic('chevL', 17)}</button><b>${esc(tabs[ci][1])}</b><button type="button" data-rsearch aria-label="Tìm">${ic('search', 17)}</button><span data-rcar="1">${esc(nx[1])}</span><button type="button" data-rcar="1" aria-label="Sau">${ic('chevR', 17)}</button></div>
       <div class="rh-strip">${items.length ? items.map(x => `<button type="button" class="rh-it" data-rk="${esc(x.key)}">${coverHTML(x)}<span>${esc(x.title)}</span></button>`).join('') : `<p class="rh-none">Chưa có tài liệu trong mục này.</p>`}</div>
       <div class="rh-dots">${Array.from({length:Math.max(1, Math.ceil(items.length / 5))}, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`;
@@ -9342,7 +9460,7 @@ function renderReader(L){
   } else {
     const by = RD_LIB.some(g => g[0] === RDR.by) ? RDR.by : o.lib, m = new Map();
     for (const x of xs) { const k = rdGroupKey(x, by); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
-    const row = (attr, name, arr, sub) => `<li class="rl-g" ${attr}><div class="rl-cv">${arr[0] ? coverHTML(rdSort(arr.slice())[0]) : `<div class="cv rnd"><div class="cv-gen" style="--c:#868e96"><b>${esc(name)}</b></div></div>`}</div><b>${esc(name)}</b><span>${sub || arr.length + ' Sách'}</span></li>`;
+    const row = (attr, name, arr, sub) => `<li class="rl-g" ${attr} style="--tint:${arr[0] ? tintOf(rdSort(arr.slice())[0]) : '#888'}"><div class="rl-cv">${arr[0] ? coverHTML(rdSort(arr.slice())[0]) : `<div class="cv rnd"><div class="cv-gen" style="--c:#868e96"><b>${esc(name)}</b></div></div>`}</div><b>${esc(name)}</b><span>${sub || arr.length + ' Sách'}</span></li>`;
     const sp = Object.entries(RD_SPECIAL).map(([k, [name, f]]) => { const arr = xs.filter(f); return k === 'all' || arr.length ? row(`data-rg="s|${k}"`, name, arr, k === 'done' ? `${new Set(arr.map(x => rdGroupKey(x, by))).size} ${{author:'Tác giả', coll:'Bộ sưu tập', type:'Loại', folder:'Thư mục', status:'Trạng thái'}[by]}<br>${arr.length} Sách` : '') : ''; }).join('');
     body = `<li class="rl-by"><span>Nhóm theo</span>${RD_LIB.map(([k, l]) => `<button type="button" class="chip ${k === by ? 'on' : ''}" data-rlby="${k}">${l}</button>`).join('')}</li>`
       + (xs.length ? sp + `<li class="grp"><h5>${RD_LIB.find(g => g[0] === by)[1]}</h5></li>` + [...m.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'vi')).map(([k, arr]) => row(`data-rg="g|${esc(k)}"`, k, arr)).join('')
@@ -9361,6 +9479,7 @@ function renderReader(L){
   if (view === 'gridC' && cls.startsWith('v-')) requestAnimationFrame(gridCSize);
   rdDots(L);
   if (NATIVE && RDR.files === null && !RDR.scanning) readerScan(false);
+  setTimeout(coverBackfill, 250);
 }
 async function readerScan(ask){
   if (!NATIVE) return;
@@ -9557,9 +9676,10 @@ async function readerOpen(f, open = true){
     cards = [{id:uid(), type:'pdf', key, pages}]; kind = 'pdf';
     try { const md = await doc.getMetadata(), inf = md && md.info || {}; if (inf.Author) meta.author = String(inf.Author).trim().slice(0, 120); if (inf.Title && String(inf.Title).trim().length > 2 && !/^(microsoft|untitled|document)/i.test(inf.Title)) title = String(inf.Title).trim().slice(0, 200); } catch {}
     try { meta.cover = await pdfCover(doc); } catch {}
+    try { if (meta.cover) meta.tint = await coverTint(meta.cover); } catch {}
     PDF_DOCS.set(key, Promise.resolve(doc));
     if (f.dev == null) await rdCachePut(key, u8);
-  } else if (ext === 'epub') { const r = await parseEpub(u8, f.name); cards = r.cards; title = r.title || title; Object.assign(meta, {author:r.author, lang:r.lang, series:r.series, cover:r.cover}); }
+  } else if (ext === 'epub') { const r = await parseEpub(u8, f.name); cards = r.cards; title = r.title || title; Object.assign(meta, {author:r.author, lang:r.lang, series:r.series, cover:r.cover}); if (r.cover) meta.tint = await coverTint(r.cover).catch(() => ''); }
   else if (ext === 'xlsx') cards = await parseXlsx(u8);
   else { IMP.warns = []; const ds = await parseOne(f.name, u8); cards = []; for (const d of ds) { if (d.title && ds.length > 1) cards.push({id:uid(), type:'text', html:`<h3>${esc(d.title)}</h3>`}); for (const c of d.cards || []) cards.push(Object.assign({id:uid()}, c)); } }
   if (!cards.length) throw new Error('Tệp trống hoặc không đọc được nội dung');
@@ -9569,7 +9689,7 @@ async function readerOpen(f, open = true){
   n.title = n.title || title; n.cards = cards; n.updated = now;
   const old = n.doc || {};
   n.doc = Object.assign({}, old, {key, name:f.name, ext, size:f.size || u8.length, mtime:f.mtime || 0, kind, openedAt:now, pages:kind === 'pdf' ? cards[0].pages.length : Math.max(1, Math.round(chars / 1800))}, f.dev != null ? {dev:f.dev} : {}, f.dir ? {dir:f.dir} : {}, f.drive ? {drive:f.drive} : {});
-  for (const k of ['author', 'lang', 'series', 'cover']) if (meta[k] && !old[k]) n.doc[k] = meta[k];
+  for (const k of ['author', 'lang', 'series', 'cover', 'tint']) if (meta[k] && !old[k]) n.doc[k] = meta[k];
   delete n.doc.stub;
   await save(); renderNav(analyze());
   if (open) openNote(n.id); else renderNoteList();
@@ -9655,6 +9775,7 @@ function bookMenu(anchor, key){
     {label:x.fin ? 'Đánh dấu chưa đọc xong' : 'Đánh dấu đã đọc xong', icon:'check', run:() => rdApply([x], d => { if (x.fin) { delete d.finished; if ((+d.pos || 0) >= .98) d.pos = .97; } else d.finished = true; })},
     {label:'Thêm vào bộ sưu tập…', icon:'layers', run:() => collPick(anchor, [x])},
     {label:'Thông tin sách…', sub:'Tên, tác giả, bộ sưu tập, xếp hạng', icon:'edit', run:() => bookInfo(x)},
+    {label:'Đổi ảnh bìa…', sub:'Chọn ảnh từ máy', icon:'image', run:async () => { const f = await pickFile('image/*'); if (!f) return; try { const c = await imgThumb(f), t = await coverTint(c); rdApply([x], d => { d.cover = c; if (t) d.tint = t; }, 'Đã đổi ảnh bìa'); } catch { toast('Không đọc được ảnh', 'alert'); } }},
     '-',
     {label:'Xoá khỏi thư viện', icon:'trash', danger:true, run:() => rdRemove([x])},
   ]);
