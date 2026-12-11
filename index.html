@@ -1008,6 +1008,31 @@ dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
 #sg-danger .sg-t b{color:var(--danger)}
 @media (max-width:860px){.sg-t small{white-space:normal}}
 @media (prefers-reduced-motion:reduce){.sg-chev,.sg-body{transition:none;animation:none}}
+
+/* 1.7.5 — mở khoá bằng mã PIN / hình vẽ */
+.quick-wrap{margin-top:6px}
+.q-dots{display:flex;justify-content:center;gap:14px;margin:4px 0 20px}
+.q-dots i{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 80%,transparent);transition:background .12s,transform .12s,border-color .12s}
+.q-dots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.12)}
+.q-dots.shake{animation:qshake .36s}
+@keyframes qshake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.q-pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 24px;justify-content:center}
+.q-key{width:72px;height:72px;border-radius:50%;border:1px solid var(--glass-edge,var(--border));background:var(--panel);font-size:calc(26px * var(--fs,1));font-weight:500;color:var(--text);cursor:pointer;display:grid;place-items:center;box-shadow:var(--glass-hi,none);font-family:inherit;transition:background .12s,transform .12s}
+.q-key:active{background:var(--accent-soft);transform:scale(.94)}
+.q-key.q-del{border-color:transparent;background:transparent;box-shadow:none;color:var(--muted)}
+.busy .q-key,.busy .q-pat{opacity:.5;pointer-events:none}
+.q-pat{width:min(270px,78vw);height:auto;display:block;margin:0 auto;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.q-dot{fill:color-mix(in srgb,var(--muted) 85%,transparent);transition:fill .1s}
+.q-dot.on{fill:var(--accent)}
+.q-ring{fill:transparent;stroke:transparent;stroke-width:2}
+.q-ring.on{stroke:var(--accent);fill:var(--accent-soft)}
+.q-line,.q-cur{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.q-pat.err .q-line{stroke:var(--danger)}
+.q-pat.err .q-dot.on{fill:var(--danger)}
+.q-pat.err .q-ring.on{stroke:var(--danger);fill:var(--danger-soft)}
+.q-links{display:flex;justify-content:center;gap:22px;margin-top:16px;flex-wrap:wrap}
+.q-links .linkish{display:inline-flex;align-items:center;gap:6px}
+#quick-wrap .err{min-height:20px;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -1018,6 +1043,11 @@ dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
     <div class="lock-logo" id="lock-logo"></div>
     <h1 id="lock-title">Note<span class="nk-key">key</span></h1>
     <p class="sub" id="lock-sub"></p>
+    <div id="quick-wrap" class="quick-wrap" hidden>
+      <div id="q-host"></div>
+      <div class="err center" id="q-err"></div>
+      <div class="q-links"><button type="button" class="linkish" id="q-bio" hidden></button><button type="button" class="linkish" id="q-master">Dùng mật khẩu chính</button></div>
+    </div>
     <form id="lock-form" autocomplete="off">
       <div class="field">
         <div class="input-group">
@@ -1034,6 +1064,7 @@ dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
       </div>
       <div class="err" id="lock-err"></div>
       <button class="btn primary block" id="lock-btn" type="submit"></button>
+      <p class="center" style="margin:12px 0 0"><button type="button" class="linkish" id="q-back" hidden></button></p>
       <button class="btn block" id="bio-btn" type="button" hidden style="margin-top:10px"></button>
     </form>
     <div class="note" id="lock-note"></div>
@@ -1206,8 +1237,13 @@ dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
         </div>
       </details>
       <details class="sg" id="sg-lock" data-sg="lock">
-        <summary class="sg-h"><span class="sg-ic" style="--c:#5856d6" data-sgic="lock"></span><span class="sg-t"><b>Khoá & mở khoá</b><small>Vân tay, tự khoá, khoá khi rời app, xoá bộ nhớ tạm</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
+        <summary class="sg-h"><span class="sg-ic" style="--c:#5856d6" data-sgic="lock"></span><span class="sg-t"><b>Khoá & mở khoá</b><small>Mã PIN, hình vẽ, vân tay, tự khoá, khoá khi rời app</small></span><span class="sg-chev" data-sgic="chevR"></span></summary>
         <div class="sg-body">
+      <div class="sect" id="quick-sect" hidden>
+        <h4>Mở khoá bằng mã PIN hoặc hình vẽ</h4>
+        <p class="hint" id="quick-hint"></p>
+        <div class="btn-row"><button type="button" class="btn" id="quick-pin"></button><button type="button" class="btn" id="quick-pat"></button><button type="button" class="btn ghost" id="quick-off" hidden>Tắt</button></div>
+      </div>
       <div class="sect" id="bio-sect" hidden>
         <h4>Mở khoá bằng vân tay</h4>
         <p class="hint" id="bio-hint"></p>
@@ -1396,6 +1432,12 @@ dialog.dlg-set{width:min(640px,calc(100vw - 24px))}
     <header><h3>Quản lý thư mục</h3><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn sm" id="fm-pick">Chọn</button><button type="button" class="icon-btn" data-close></button></div></header>
     <div class="dlg-body"><ul class="fm-list" id="fm-list"></ul></div>
     <footer><button type="button" class="btn" id="fm-del" style="color:var(--danger);margin-right:auto" hidden>Xoá</button><button type="button" class="btn add" id="fm-new"><span class="cm-pl"></span>Tạo thư mục</button></footer>
+  </form>
+</dialog>
+<dialog id="dlg-quick" class="dlg" style="width:min(380px,calc(100vw - 24px))">
+  <form onsubmit="return false">
+    <header><h3 id="qd-title"></h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body"><p class="hint center" id="qd-sub" style="margin:0 0 14px"></p><div id="qd-host"></div><div class="err center" id="qd-err" style="margin-top:10px"></div></div>
   </form>
 </dialog>
 <dialog id="dlg-cats" class="dlg" style="width:min(480px,calc(100vw - 24px))">
@@ -1682,13 +1724,13 @@ function normUI(u){
     wi:Number.isFinite(u.wi) ? Math.min(160, Math.max(0, u.wi)) : 100, op:Number.isFinite(u.op) ? Math.min(100, Math.max(0, u.op)) : 50, fs:Number.isFinite(u.fs) ? Math.min(140, Math.max(80, u.fs)) : 100, ff:typeof u.ff === 'string' ? u.ff : 'system'};
 }
 const UI = normUI((() => { try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch { return {}; } })());
-/* Các tuỳ chỉnh này được đồng bộ giữa mọi thiết bị (lưu trong két: settings.ui). Độ rộng danh sách (lw) giữ riêng từng máy vì màn hình khác nhau. */
-const SYNC_UI = ['theme', 'accent', 'surface', 'wi', 'op', 'fs', 'ff', 'toolsHidden', 'headMini', 'side', 'listHidden', 'fold'];
+/* Mọi tuỳ chỉnh giao diện được đồng bộ giữa mọi thiết bị (lưu trong két: settings.ui). Độ rộng danh sách tự co theo màn hình từng máy. */
+const SYNC_UI = ['theme', 'accent', 'surface', 'wi', 'op', 'fs', 'ff', 'toolsHidden', 'headMini', 'side', 'listHidden', 'fold', 'lw'];
 let UI_PULLING = false, uiSaveT = 0;
 const saveUI = () => {
   try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch {}
   if (UI_PULLING || typeof S === 'undefined' || !S.vault) return;
-  uiToVault(); clearTimeout(uiSaveT); uiSaveT = setTimeout(() => { if (S.vault) save().catch(() => {}); }, 600);
+  uiToVault(); clearTimeout(uiSaveT); uiSaveT = setTimeout(() => { if (S.vault) save().catch(() => {}); }, 300);
 };
 function vaultToUI(){
   if (!S.vault) return;
@@ -1825,6 +1867,13 @@ function prefMap(st){
   for (const g of ['notes', 'pw', 'ui']) for (const k of Object.keys(st[g] || {})) o[g + '.' + k] = stable(st[g][k]);
   o.clipClear = stable(st.clipClear);
   return o;
+}
+/* mục cài đặt chưa từng được đóng dấu (két từ bản cũ) → dấu 1: bản trên Google Drive (nếu có) sẽ được dùng cho mọi máy */
+function adoptPrefs(){
+  const st = S.vault.settings; if (!st.prefAt || typeof st.prefAt !== 'object') st.prefAt = {};
+  if (!st.ui) uiToVault();
+  let n = 0; for (const k of Object.keys(prefMap(st))) if (!st.prefAt[k]) { st.prefAt[k] = 1; n++; }
+  return n > 0;
 }
 function stampPrefs(){
   if (!S.vault) return false;
@@ -2002,11 +2051,12 @@ function showLock(autoBio = false){
   $('#mp1').value = ''; $('#mp2').value = ''; $('#lock-err').textContent = '';
   paintMeter($('#mp-meter'), $('#mp-label'), '');
   updateBioBtn();
+  Quick.useMaster = false; QPAD = null; $('#quick-wrap').hidden = true; $('#lock-form').hidden = false; $('#q-back').hidden = true;
   if (!NATIVE) return setTimeout(() => $('#mp1').focus(), 50);
-  bioRefresh().then(() => {
-    updateBioBtn();
+  Promise.all([bioRefresh(), quickRefresh()]).then(() => {
+    updateBioBtn(); renderQuickLock();
     if (has && Bio.enrolled && Bio.available) { if (autoBio) bioUnlock(); }
-    else setTimeout(() => $('#mp1').focus(), 50);
+    else if (!Quick.mode) setTimeout(() => $('#mp1').focus(), 50);
   });
 }
 $('#mp-eye').innerHTML = ic('eye');
@@ -2053,7 +2103,7 @@ $('#forgot-btn').onclick = async () => {
   const ok = await ask({title:'Quên mật khẩu chính', msg:'Rất tiếc, mật khẩu chính không thể khôi phục vì dữ liệu được mã hoá bằng chính nó. Cách duy nhất là xoá két hiện tại và tạo két mới (toàn bộ mật khẩu đã lưu sẽ mất). Nếu có file sao lưu, bạn có thể khôi phục sau khi tạo két mới.', ok:'Xoá két & tạo mới', danger:true});
   if (!ok) return;
   const sure = await ask({title:'Xác nhận lần cuối', msg:'Gõ XOA để xác nhận xoá vĩnh viễn.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); localStorage.removeItem(GHINT); clearTrust(); toast('Đã xoá két', 'trash'); showLock(); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); await quickClear(); localStorage.removeItem(GTOK); localStorage.removeItem(GHINT); clearTrust(); toast('Đã xoá két', 'trash'); showLock(); }
 };
 
 function lock(){
@@ -2106,7 +2156,8 @@ async function pushOnLock(ctx){
 function enterApp(){
   $('#lock').hidden = true; $('#app').hidden = false;
   S.lastAct = Date.now(); S.view = 'notes'; S.filter = 'all'; S.nb = 'all'; S.query = ''; S.sel = null; $('#q').value = '';   // mở app: Tất cả ghi chú
-  vaultToUI(); S.prefSnap = prefMap(S.vault.settings);   // mốc để biết cài đặt nào đổi sau này
+  const hadUI = !!S.vault.settings.ui, adopted = adoptPrefs(); vaultToUI(); S.prefSnap = prefMap(S.vault.settings);   // mốc để biết cài đặt nào đổi sau này
+  if (!hadUI || adopted) save().catch(() => {});          // ghi ngay phần cài đặt vào két để đưa lên Google Drive
   if (purgeOldTrash()) save();
   if (!NATIVE && S.vault.settings.lock.screen) screenWatch(false);
   render(); renderSyncUI();
@@ -2525,7 +2576,7 @@ function openSettingsGroup(id){
 function openSettings(focusSync){
   renderLockOpts(); renderTF(); $('#st-clip').value = String(S.vault.settings.clipClear);
   ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
-  renderSyncUI(); renderSyncSetup(); renderNoteSettings(); renderFontSettings(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
+  renderSyncUI(); renderSyncSetup(); renderNoteSettings(); renderFontSettings(); bioRefresh().then(renderBioUI); quickRefresh().then(renderQuickUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
   $('#st-about').textContent = `Notekey ${APP_VERSION} · ${NATIVE ? 'Android' : 'web'}. Dữ liệu được mã hoá ngay trên máy (AES‑256), không gửi đi đâu ngoài Google Drive của anh/chị khi bật đồng bộ.`;
   document.querySelectorAll('#dlg-settings details.sg').forEach(d => { d.open = false; });
   $('#dlg-settings').showModal();
@@ -2551,6 +2602,9 @@ function renderAccent(){
   $('#st-accent').innerHTML = ACCENTS.map(([id, name, sub, bg]) => `<button type="button" class="acc-it ${UI.accent === id ? 'on' : ''}" data-acc="${id}" role="radio" aria-checked="${UI.accent === id}"><span class="acc-sw" style="background:${bg}"></span><span><b>${name}</b><small>${sub}</small></span></button>`).join('');
 }
 $('#st-accent').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; UI.accent = b.dataset.acc; saveUI(); applyAccent(); renderAccent(); });
+function refreshSettingsUI(){
+  try { renderFontSettings(); renderNoteSettings(); renderLockOpts(); $('#st-clip').value = String(S.vault.settings.clipClear); } catch {}
+}
 function renderFontSettings(){
   renderAccent(); renderLook();
   $('#st-fs').value = UI.fs; $('#st-fs-v').textContent = UI.fs + '%';
@@ -2678,7 +2732,7 @@ $('#file-csv').onchange = async e => {
 
 $('#wipe-btn').onclick = async () => {
   const sure = await ask({title:'Xoá toàn bộ dữ liệu?', msg:'Toàn bộ mật khẩu sẽ bị xoá vĩnh viễn khỏi trình duyệt này. Gõ XOA để xác nhận.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
-  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); localStorage.removeItem(GTOK); localStorage.removeItem(GHINT); clearTrust(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
+  if (sure && sure.trim().toUpperCase() === 'XOA') { await removeBlob(); await bioDisable(); await quickClear(); localStorage.removeItem(GTOK); localStorage.removeItem(GHINT); clearTrust(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
 };
 
 /* =========================================================
@@ -2809,10 +2863,10 @@ function mergeVaults(local, remote){
   const rl = remote.settings && remote.settings.lock, ll = local.settings && local.settings.lock;
   if (rl && (!ll || (rl.at || 0) > (ll.at || 0))) out.settings = Object.assign({}, local.settings, {lock:Object.assign({}, rl)});
   const ls = local.settings || {}, rs = remote.settings || {}, la = ls.prefAt || {}, ra = rs.prefAt || {};
-  if (Object.keys(ra).some(k => (ra[k] || 0) > (la[k] || 0))) {
+  if (Object.keys(ra).some(k => (ra[k] || 0) > (la[k] || 0) || (ra[k] === 1 && la[k] === 1))) {
     const st = JSON.parse(JSON.stringify(out.settings || ls)); st.prefAt = Object.assign({}, la);
     for (const [k, t] of Object.entries(ra)) {
-      if (!((t || 0) > (la[k] || 0))) continue;
+      if (!((t || 0) > (la[k] || 0) || (t === 1 && la[k] === 1))) continue;   // dấu 1 = chưa ai đổi: theo bản trên Drive
       const i = k.indexOf('.'), g = i > 0 ? k.slice(0, i) : null, f = i > 0 ? k.slice(i + 1) : k;
       if (g && !['notes', 'pw', 'ui'].includes(g)) continue;
       if (!g && k !== 'clipClear') continue;
@@ -2837,12 +2891,13 @@ const COLLS = ['entries', 'notes', 'notebooks', 'cats', 'pgroups', 'porder'];
 const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
   : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
   : JSON.stringify(v ?? null);
+const canonData = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort()]);
 const canon = v => JSON.stringify([...COLLS.map(c => (v[c] || []).map(stable).sort()), Object.keys(v.deleted || {}).sort(), stable(v.settings?.lock || null), stable(v.settings?.prefAt || null)]);
 
-async function syncNow(interactive){
+async function syncNow(interactive, quiet = false){
   if (!S.vault || !S.vault.settings.sync.on) return;
   if (Sync.busy) { Sync.again = true; return; }
-  Sync.busy = true; setSync('busy');
+  Sync.busy = true; if (!quiet) setSync('busy');
   clearTimeout(Sync.timer); Sync.timer = null;
   const wasDirty = Sync.dirty; Sync.dirty = false;
   const alive = () => { if (!S.vault) throw new SyncError('LOCKED', 'Két đã khoá'); };
@@ -2881,12 +2936,13 @@ async function syncNow(interactive){
         if (pushKey) forceUpload = true;
         else { S.key = r.key; S.salt = r.salt; S.iter = r.iter; S.mfa = r.mfa; S.share = r.share; keyChanged = true; }
       }
-      const before = canon(S.vault), merged = mergeVaults(S.vault, remote), m = canon(merged);
+      const before = canon(S.vault), dBefore = canonData(S.vault), merged = mergeVaults(S.vault, remote), m = canon(merged);
       S.vault = merged; normalizeVault(); S.prefSnap = prefMap(S.vault.settings); vaultToUI();
+      if (m !== before && $('#dlg-settings').open) refreshSettingsUI();
       if (keyChanged || m !== before) await save({sync:false});
       Sync.remoteMod = meta.modifiedTime || '';
       if (m !== canon(remote) || forceUpload) { Sync.remoteMod = (await driveUpload(stored(), meta.id)).modifiedTime || ''; alive(); }
-      if (m !== before) { render(); toast('Đã cập nhật dữ liệu từ Google Drive', 'cloud'); }
+      if (m !== before) { render(); if (canonData(merged) !== dBefore) toast('Đã cập nhật dữ liệu từ Google Drive', 'cloud'); }
       if (keyChanged) { toast('Máy này giờ dùng mật khẩu chính của bản trên Google', 'key'); if (Bio.enrolled) await bioEnable('Xác nhận vân tay để dùng với mật khẩu chính mới'); }
     }
     const cfg = S.vault.settings.sync;
@@ -3073,34 +3129,196 @@ async function bioOffer(){
   localStorage.setItem(BIO_ASKED, '1');
   if (await ask({title:'Mở khoá bằng vân tay?', msg:'Lần sau chỉ cần chạm vân tay thay vì gõ mật khẩu chính. Khoá của két được giữ trong phần cứng bảo mật của điện thoại; mật khẩu chính không được lưu lại. Có thể tắt bất cứ lúc nào trong Cài đặt.', ok:'Bật vân tay'})) await bioEnable();
 }
+/* Mở két bằng khoá đã lưu (vân tay / mã PIN / hình vẽ). Trả về true, 'STALE' (mật khẩu chính đã đổi) hoặc câu báo lỗi. */
+async function unlockWithSecret(sec){
+  const blob = stored();
+  if (!blob) return 'Chưa có két trên máy này';
+  if (sec.s !== blob.salt || sec.i !== blob.iter) return 'STALE';
+  let share = null;
+  if (blob.mfa) {   // xác minh 2 lớp: mở khoá nhanh chỉ dùng được khi thiết bị còn trong hạn tin cậy 30 ngày
+    const t = await trustFor(blob.mfa);
+    if (!t) return `Đã quá ${TRUST_DAYS} ngày kể từ lần xác minh 2 lớp trên máy này. Hãy nhập mật khẩu chính rồi phê duyệt qua email + SMS.`;
+    share = fromB64(t.s);
+  }
+  const key = await crypto.subtle.importKey('raw', fromB64(sec.k), {name:'AES-GCM'}, true, ['encrypt','decrypt']);
+  let pt; try { pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, key, fromB64(blob.data)); } catch { return 'STALE'; }
+  Object.assign(S, {key, salt:fromB64(blob.salt), iter:blob.iter, vault:JSON.parse(dec.decode(pt)), mfa:blob.mfa || null, share});
+  normalizeVault(); S.fails = 0;
+  enterApp();
+  return true;
+}
+/* chuyển màn khoá sang ô mật khẩu chính (kèm lời nhắn) */
+function showMaster(msg){
+  Quick.useMaster = true; renderQuickLock();
+  $('#lock-err').textContent = msg || ''; setTimeout(() => $('#mp1').focus(), 50);
+}
+
+/* ---------- mở khoá nhanh bằng mã PIN 6 số / hình vẽ (app Android: điện thoại, máy tính bảng) ----------
+   Khoá két được mã hoá bằng khoá suy ra từ PIN / hình vẽ (PBKDF2), rồi phần native bọc thêm bằng khoá Android Keystore
+   và chỉ trả lại khi mã đúng; sai 5 lần thì tự xoá → phải dùng mật khẩu chính. PIN / hình vẽ không được lưu ở đâu. */
+const Quick = {mode:'', salt:'', iter:0, fails:0, max:5, busy:false, useMaster:false};
+const QUICK_ITER = 210000;
+const QUICK_NAME = {pin:'mã PIN', pattern:'hình vẽ'};
+let QPAD = null;
+async function quickRefresh(){
+  if (!NATIVE) { Quick.mode = ''; return; }
+  try { Object.assign(Quick, await nat('quickStatus')); } catch { Quick.mode = ''; }
+}
+async function quickDerive(secret, saltB64, iter){
+  const base = await crypto.subtle.importKey('raw', enc.encode('notekey-quick:' + secret), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt:fromB64(saltB64), iterations:iter, hash:'SHA-256'}, base, 512));
+  return {key:await crypto.subtle.importKey('raw', bits.slice(0, 32), {name:'AES-GCM'}, false, ['encrypt', 'decrypt']), check:toB64(bits.slice(32))};
+}
+async function quickSave(mode, secret){
+  const salt = toB64(rnd(16)), {key, check} = await quickDerive(secret, salt, QUICK_ITER), iv = rnd(12);
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(await bioSecret()));
+  await nat('quickSave', {mode, salt, iter:QUICK_ITER, check, data:JSON.stringify({iv:toB64(iv), ct:toB64(ct)})});
+  await quickRefresh();
+}
+async function quickClear(){ if (!NATIVE) return; await nat('quickClear').catch(() => {}); Quick.mode = ''; }
+async function quickTry(secret){
+  if (Quick.busy || S.vault || !Quick.mode) return;
+  const pad = QPAD; Quick.busy = true; pad && pad.busy(true); $('#q-err').textContent = '';
+  try {
+    const {key, check} = await quickDerive(secret, Quick.salt, Quick.iter);
+    const r = await nat('quickUnlock', {check});
+    if (!r.ok) {
+      if (r.wiped) { const nm = QUICK_NAME[Quick.mode] || 'mã'; Quick.mode = ''; return showMaster(`Sai ${nm} quá ${Quick.max} lần nên mở khoá nhanh đã bị tắt. Hãy nhập mật khẩu chính, rồi đặt lại trong Cài đặt.`); }
+      $('#q-err').textContent = `${Quick.mode === 'pin' ? 'Sai mã PIN' : 'Sai hình vẽ'}. Còn ${r.left} lần thử.`;
+      QPAD && QPAD.error(); return;
+    }
+    const d = JSON.parse(r.data);
+    const sec = JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(d.iv)}, key, fromB64(d.ct))));
+    const res = await unlockWithSecret(sec);
+    if (res === 'STALE') { await quickClear(); showMaster(`Mật khẩu chính đã được đổi nên ${QUICK_NAME[Quick.mode] || 'mã PIN'} không còn dùng được. Hãy nhập mật khẩu chính, rồi đặt lại trong Cài đặt.`); }
+    else if (res !== true) showMaster(res);
+  } catch (e) {
+    if (e.code === 'INVALIDATED' || e.code === 'NOT_SET') { Quick.mode = ''; showMaster(e.message); }
+    else { $('#q-err').textContent = e.message || 'Không mở khoá được'; QPAD && QPAD.error(); }
+  } finally { Quick.busy = false; pad && pad.busy(false); }
+}
+function renderQuickLock(){
+  const has = !!stored(), on = NATIVE && has && !!Quick.mode && !Quick.useMaster;
+  $('#quick-wrap').hidden = !on; $('#lock-form').hidden = on;
+  $('#q-back').hidden = !(NATIVE && has && Quick.mode && Quick.useMaster);
+  $('#q-back').textContent = Quick.mode === 'pattern' ? 'Dùng hình vẽ' : 'Dùng mã PIN';
+  if (!on) { QPAD = null; if (has) $('#lock-sub').textContent = 'Nhập mật khẩu chính để mở két'; return; }
+  $('#lock-sub').textContent = Quick.mode === 'pin' ? 'Nhập mã PIN 6 số để mở két' : 'Vẽ hình mở khoá để mở két';
+  $('#q-err').textContent = Quick.fails ? `Đã nhập sai ${Quick.fails} lần — còn ${Quick.max - Quick.fails} lần thử.` : '';
+  QPAD = Quick.mode === 'pin' ? makePinPad($('#q-host'), quickTry) : makePatternPad($('#q-host'), quickTry, () => { $('#q-err').textContent = 'Hãy nối ít nhất 4 điểm.'; });
+  $('#q-bio').hidden = !(Bio.enrolled && Bio.available); $('#q-bio').innerHTML = ic('finger', 15) + ' Dùng vân tay';
+}
+$('#q-master').onclick = () => showMaster('');
+$('#q-back').onclick = () => { Quick.useMaster = false; $('#lock-err').textContent = ''; renderQuickLock(); };
+$('#q-bio').onclick = () => bioUnlock();
+/* bàn phím số 6 chữ số */
+function makePinPad(host, onDone){
+  host.classList.remove('busy');
+  host.innerHTML = `<div class="q-dots">${'<i></i>'.repeat(6)}</div><div class="q-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => k === '' ? '<span></span>' : `<button type="button" class="q-key ${k === 'del' ? 'q-del' : ''}" data-k="${k}" aria-label="${k === 'del' ? 'Xoá' : k}">${k === 'del' ? ic('back', 22) : k}</button>`).join('')}</div>`;
+  let v = '', busy = false;
+  const dots = host.querySelector('.q-dots'), paint = () => dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < v.length));
+  const press = k => {
+    if (busy) return;
+    if (k === 'del') v = v.slice(0, -1); else if (v.length < 6 && /^\d$/.test(k)) v += k;
+    paint(); if (v.length === 6) { const c = v; setTimeout(() => onDone(c), 90); }
+  };
+  host.querySelector('.q-pad').onclick = e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); };
+  return {press, reset(){ v = ''; paint(); },
+    error(){ dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); try { navigator.vibrate && navigator.vibrate(60); } catch {} v = ''; setTimeout(paint, 200); },
+    busy(b){ busy = b; host.classList.toggle('busy', b); }};
+}
+/* lưới 3×3 để vẽ hình mở khoá (nối ít nhất 4 điểm; đi qua điểm giữa thì tự nối như Android) */
+function makePatternPad(host, onDone, onShort){
+  host.classList.remove('busy');
+  const C = i => [50 + (i % 3) * 100, 50 + Math.floor(i / 3) * 100];
+  host.innerHTML = `<svg class="q-pat" viewBox="0 0 300 300" aria-label="Lưới vẽ hình mở khoá"><polyline class="q-line" points=""/><line class="q-cur" x1="0" y1="0" x2="0" y2="0"/>`
+    + [...Array(9).keys()].map(i => `<circle class="q-ring" data-i="${i}" cx="${C(i)[0]}" cy="${C(i)[1]}" r="27"/><circle class="q-dot" data-i="${i}" cx="${C(i)[0]}" cy="${C(i)[1]}" r="10"/>`).join('') + '</svg>';
+  const svg = host.querySelector('svg'); let seq = [], on = false, busy = false, cur = null;
+  const pt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 300 / r.height]; };
+  const hit = ([x, y]) => { for (let i = 0; i < 9; i++) { const [cx, cy] = C(i); if (Math.hypot(x - cx, y - cy) < 36) return i; } return -1; };
+  const mid = (a, b) => { const ra = a / 3 | 0, ca = a % 3, rb = b / 3 | 0, cb = b % 3; return (ra + rb) % 2 === 0 && (ca + cb) % 2 === 0 ? ((ra + rb) / 2) * 3 + (ca + cb) / 2 : null; };
+  const add = i => { if (seq.includes(i)) return; const l = seq[seq.length - 1]; if (l != null) { const m = mid(l, i); if (m != null && !seq.includes(m)) seq.push(m); } seq.push(i); try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+  const draw = () => {
+    svg.querySelector('.q-line').setAttribute('points', seq.map(i => C(i).join(',')).join(' '));
+    svg.querySelectorAll('[data-i]').forEach(c => c.classList.toggle('on', seq.includes(+c.dataset.i)));
+    const ln = svg.querySelector('.q-cur'), l = seq[seq.length - 1];
+    if (on && cur && l != null) { const [x, y] = C(l); ln.setAttribute('x1', x); ln.setAttribute('y1', y); ln.setAttribute('x2', cur[0]); ln.setAttribute('y2', cur[1]); ln.style.display = ''; } else ln.style.display = 'none';
+  };
+  svg.addEventListener('pointerdown', e => { if (busy) return; e.preventDefault(); svg.classList.remove('err'); seq = []; on = true; cur = pt(e); try { svg.setPointerCapture(e.pointerId); } catch {} const i = hit(cur); if (i >= 0) add(i); draw(); });
+  svg.addEventListener('pointermove', e => { if (!on) return; cur = pt(e); const i = hit(cur); if (i >= 0) add(i); draw(); });
+  const end = () => { if (!on) return; on = false; draw(); if (!seq.length) return; if (seq.length < 4) { onShort && onShort(); api.error(); return; } onDone(seq.join('-')); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  const api = {reset(){ seq = []; svg.classList.remove('err'); draw(); },
+    error(){ svg.classList.add('err'); try { navigator.vibrate && navigator.vibrate(60); } catch {} setTimeout(() => { if (!on) api.reset(); }, 650); },
+    busy(b){ busy = b; host.classList.toggle('busy', b); }, press(){}};
+  draw(); return api;
+}
+/* gõ số bằng bàn phím (máy tính bảng có bàn phím) */
+document.addEventListener('keydown', e => {
+  if (!QPAD || S.vault || $('#quick-wrap').hidden || document.querySelector('dialog[open]')) return;
+  if (/^\d$/.test(e.key)) { e.preventDefault(); QPAD.press(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); QPAD.press('del'); }
+});
+const weakPin = p => /^(\d)\1{5}$/.test(p) || '01234567890123'.includes(p) || '98765432109876'.includes(p) || /^(\d\d)\1\1$/.test(p) || /^(\d\d\d)\1$/.test(p);
+/* Cài đặt: đặt / đổi / tắt mã PIN, hình vẽ */
+function quickAsk(mode, title, sub){
+  return new Promise(res => {
+    const d = $('#dlg-quick'), tok = {}; let done = false;
+    $('#qd-title').textContent = title; $('#qd-sub').textContent = sub; $('#qd-err').textContent = '';
+    d._tok = tok;   // sự kiện "close" của lần mở trước có thể đến muộn → chỉ nhận của lần này
+    const fin = v => { if (done || d._tok !== tok) return; done = true; d._tok = null; d.close(); res(v); };
+    const pad = mode === 'pin' ? makePinPad($('#qd-host'), v => fin(v)) : makePatternPad($('#qd-host'), v => fin(v), () => { $('#qd-err').textContent = 'Hãy nối ít nhất 4 điểm.'; });
+    d.onclose = () => { if (!d.open && d._tok === tok) fin(null); };   // bỏ qua sự kiện đến muộn khi hộp đã mở lại
+    d.onkeydown = e => { if (/^\d$/.test(e.key)) pad.press(e.key); else if (e.key === 'Backspace') pad.press('del'); };
+    if (!d.open) d.showModal();
+  });
+}
+async function quickSetupFlow(mode){
+  if (!NATIVE || !S.vault) return;
+  const name = QUICK_NAME[mode];
+  if (!(await confirmUser(`Xác nhận để đặt ${name}`))) return;
+  for (let tries = 0; tries < 3; tries++) {
+    const a = await quickAsk(mode, mode === 'pin' ? 'Đặt mã PIN 6 số' : 'Đặt hình vẽ mở khoá', mode === 'pin' ? 'Nhập 6 chữ số. Tránh mã dễ đoán như ngày sinh, 123456.' : 'Nối ít nhất 4 điểm. Hình càng nhiều điểm càng khó đoán.');
+    if (a == null) return;
+    if (mode === 'pin' && weakPin(a)) { toast('Mã PIN quá dễ đoán — hãy chọn mã khác', 'alert'); tries--; continue; }
+    const b = await quickAsk(mode, mode === 'pin' ? 'Nhập lại mã PIN' : 'Vẽ lại hình mở khoá', 'Nhập lại một lần nữa để xác nhận.');
+    if (b == null) return;
+    if (a !== b) { toast(`Hai lần ${mode === 'pin' ? 'nhập' : 'vẽ'} không khớp — thử lại`, 'alert'); continue; }
+    try { await quickSave(mode, a); toast(`Đã bật mở khoá bằng ${name}`, mode === 'pin' ? 'key' : 'lock'); }
+    catch (e) { toast(e.message || 'Không lưu được', 'alert'); }
+    return renderQuickUI();
+  }
+}
+function renderQuickUI(){
+  $('#quick-sect').hidden = !NATIVE; if (!NATIVE) return;
+  $('#quick-hint').textContent = Quick.mode
+    ? `Đang dùng ${QUICK_NAME[Quick.mode]} để mở két trên máy này. Sai ${Quick.max} lần liên tiếp thì tự tắt và phải nhập mật khẩu chính. ${QUICK_NAME[Quick.mode][0].toUpperCase() + QUICK_NAME[Quick.mode].slice(1)} chỉ lưu trên máy này, không đồng bộ.`
+    : 'Mở két nhanh bằng mã PIN 6 chữ số hoặc hình vẽ thay cho mật khẩu chính. Khoá két được giữ trong phần cứng bảo mật của máy; mã PIN / hình vẽ không được lưu lại và không đồng bộ sang máy khác.';
+  $('#quick-pin').innerHTML = ic('key', 16) + (Quick.mode === 'pin' ? ' Đổi mã PIN' : ' Đặt mã PIN 6 số');
+  $('#quick-pat').innerHTML = ic('scribble', 16) + (Quick.mode === 'pattern' ? ' Đổi hình vẽ' : ' Đặt hình vẽ');
+  $('#quick-off').hidden = !Quick.mode;
+}
+$('#quick-pin').onclick = () => quickSetupFlow('pin');
+$('#quick-pat').onclick = () => quickSetupFlow('pattern');
+$('#quick-off').onclick = async () => {
+  if (!(await ask({title:`Tắt mở khoá bằng ${QUICK_NAME[Quick.mode] || 'mã PIN'}?`, msg:'Lần sau sẽ mở két bằng mật khẩu chính (hoặc vân tay nếu đang bật).', ok:'Tắt'}))) return;
+  await quickClear(); renderQuickUI(); toast('Đã tắt mở khoá nhanh', 'lock');
+};
 async function bioUnlock(){
   if (Bio.busy || S.vault) return;
   Bio.busy = true; $('#lock-err').textContent = '';
   try {
-    const sec = JSON.parse((await nat('bioUnlock')).secret), blob = stored();
-    if (!blob) throw new Error('Chưa có két trên máy này');
-    if (sec.s !== blob.salt || sec.i !== blob.iter) {
+    const sec = JSON.parse((await nat('bioUnlock')).secret);
+    const r = await unlockWithSecret(sec);
+    if (r === 'STALE') {
       await bioDisable(); Bio.reEnable = true;
-      $('#lock-err').textContent = 'Mật khẩu chính đã được đổi. Hãy nhập mật khẩu chính mới một lần, vân tay sẽ được bật lại.';
-      $('#mp1').focus();
-      return;
-    }
-    let share = null;
-    if (blob.mfa) {   // xác minh 2 lớp: vân tay chỉ dùng được khi thiết bị còn trong hạn tin cậy 30 ngày
-      const t = await trustFor(blob.mfa);
-      if (!t) { $('#lock-err').textContent = `Đã quá ${TRUST_DAYS} ngày kể từ lần xác minh 2 lớp trên máy này. Hãy nhập mật khẩu chính rồi phê duyệt qua email + SMS.`; $('#mp1').focus(); return; }
-      share = fromB64(t.s);
-    }
-    const key = await crypto.subtle.importKey('raw', fromB64(sec.k), {name:'AES-GCM'}, true, ['encrypt','decrypt']);
-    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, key, fromB64(blob.data));
-    Object.assign(S, {key, salt:fromB64(blob.salt), iter:blob.iter, vault:JSON.parse(dec.decode(pt)), mfa:blob.mfa || null, share});
-    normalizeVault(); S.fails = 0;
-    enterApp();
+      showMaster('Mật khẩu chính đã được đổi. Hãy nhập mật khẩu chính mới một lần, vân tay sẽ được bật lại.');
+    } else if (r) showMaster(r);
   } catch (e) {
-    if (e.code === 'CANCELED') { Bio.lastCancel = Date.now(); $('#mp1').focus(); }
+    if (e.code === 'CANCELED') { Bio.lastCancel = Date.now(); if (!Quick.mode || Quick.useMaster) $('#mp1').focus(); }
     else {
       if (e.code === 'INVALIDATED' || e.code === 'NOT_ENROLLED') { Bio.enrolled = false; Bio.reEnable = e.code === 'INVALIDATED'; updateBioBtn(); }
-      $('#lock-err').textContent = e.message || 'Không mở khoá được bằng vân tay';
+      if (Quick.mode && !Quick.useMaster) $('#q-err').textContent = e.message || 'Không mở khoá được bằng vân tay';
+      else $('#lock-err').textContent = e.message || 'Không mở khoá được bằng vân tay';
     }
   } finally { Bio.busy = false; }
 }
@@ -3610,7 +3828,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.7.4';
+const APP_VERSION = '1.7.5';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -7301,13 +7519,14 @@ if (NATIVE) {
   });
 }
 
-/* Nhận thay đổi từ máy khác gần như tức thì: kiểm tra Google Drive mỗi 15 giây khi đang mở két
-   (chỉ hỏi ngày sửa của file; chỉ tải về khi có thay đổi). */
+/* Nhận thay đổi từ máy khác gần như tức thì (dữ liệu + mọi cài đặt, VD đổi theme tối trên web → điện thoại, máy tính bảng đổi theo):
+   khi đang mở két, cứ 4 giây hỏi Google Drive ngày sửa của file (rất nhẹ); chỉ tải về khi có thay đổi. */
+const LIVE_SYNC_MS = 4000;
 setInterval(() => {
   if (!S.vault?.settings.sync.on || document.hidden || Away.gone || Sync.busy || Sync.timer || Sync.state === 'err') return;
-  if (document.querySelector('dialog[open]') || Date.now() - Sync.last < 12000) return;
-  syncNow(false);
-}, 15000);
+  if (document.querySelector('dialog[open]:not(#dlg-settings)') || Date.now() - Sync.last < LIVE_SYNC_MS - 500) return;
+  syncNow(false, true);
+}, LIVE_SYNC_MS);
 /* sync across tabs: if another tab changes the vault, lock this one to avoid overwriting */
 if (chan) chan.onmessage = async () => {
   if (S.vault) { lock(); toast('Két đã thay đổi ở tab khác — vui lòng mở khoá lại', 'lock'); }
