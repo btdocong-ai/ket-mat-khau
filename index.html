@@ -1719,6 +1719,32 @@ button.h2-st{cursor:pointer}
 .rsh-views button.on{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
 .rsh-hint{margin:12px 0 0;font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.rsh,.rsh-scrim{transition:none}}
+
+/* 1.9.7 — menu nhanh khi giữ lâu một cuốn sách */
+.bsh{border-radius:26px 26px 0 0;padding:10px 20px calc(22px + var(--sab))}
+.bsh-top{display:flex;gap:14px;align-items:center;touch-action:none}
+.bsh-cv{position:relative;width:60px;height:88px;flex:none;border-radius:3px 8px 8px 3px;overflow:hidden;background:var(--tint);box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 8px 16px -8px rgba(0,0,0,.45)}
+.bsh-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.bsh-cv .h2-gen{padding:8px 6px 8px 12px}.bsh-cv .h2-gen b{font-size:10px}
+.bsh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bsh-info>b{font-size:17px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bsh-info>span{font-size:13px;color:var(--muted)}
+.bsh-prog{display:flex;align-items:center;gap:8px}
+.bsh-prog i{flex:1;height:5px;border-radius:99px;background:var(--border);overflow:hidden}
+.bsh-prog em{display:block;height:100%;border-radius:99px;background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 60%,transparent)}
+.bsh-prog b{font-size:12px;color:var(--accent)}
+.bsh-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 8px}
+.bsh-quick button{height:72px;border:0;border-radius:16px;background:var(--hover);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:background .2s,color .2s}
+.bsh-quick button.go{background:var(--accent);color:#fff;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+.bsh-quick button.on.fav,.bsh-quick button.on.later{background:#fff4e6;color:#c2410c}
+.bsh-quick button.on.fin{background:#ebfbee;color:#2b8a3e}
+.bsh-list{list-style:none;margin:0;padding:0}
+.bsh-list button{width:100%;height:52px;border:0;background:none;display:flex;align-items:center;gap:14px;padding:0 4px;text-align:left;font:inherit;font-size:15px;color:var(--text);cursor:pointer;border-radius:12px}
+.bsh-list button i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.bsh-list button span{flex:1}
+.bsh-list button small{font-size:12px;color:var(--muted)}
+.bsh-list button.danger{color:#c92a2a;font-weight:600}.bsh-list button.danger i{background:#c92a2a}
+@media (hover:hover){.bsh-quick button:hover{box-shadow:var(--glow);animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}.bsh-list button:hover{background:var(--hover)}}
 </style>
 </head>
 <body>
@@ -2917,7 +2943,7 @@ $('#forgot-btn').onclick = async () => {
 };
 
 function lock(){
-  closeBook(true); closeRdSheet(true);
+  closeBook(true); closeRdSheet(true); closeBookSheet(true);
   if (typeof PDF_DOCS !== 'undefined') { PDF_DOCS.clear(); PDF_IMG.clear(); }
   if (S.vault && S.key && S.saveTimer) flushSave();
   const pending = S.vault && S.key && S.vault.settings.sync.on && (Sync.dirty || Sync.timer || Sync.busy) && !S.vault.settings.sync.pushKey;
@@ -3912,7 +3938,7 @@ $('#sync-box').onclick = () => {
 
 /* ---------------- Android: nút Back ---------------- */
 function onBack(){
-  if (closeRdSheet()) return;
+  if (closeRdSheet() || closeBookSheet()) return;
   if (BK && BK.el) { if (!$('#pop').hidden) return closePop(); if (BK.el.classList.contains('rp-open')) return bookPanel(false); return closeBook(); }
   if (S.read && RD && RD.mob) return readPanel(false);
   const open = [...document.querySelectorAll('dialog[open]')].pop();
@@ -4678,7 +4704,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng tính', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.9.6';
+const APP_VERSION = '1.9.7';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -9681,6 +9707,65 @@ function closeRdSheet(now){
   if (now) { w.remove(); return true; }
   w.classList.remove('in'); setTimeout(() => w.remove(), 220); return true;
 }
+/* ---- Menu nhanh khi giữ lâu một cuốn sách (≈450 ms, rung nhẹ) ---- */
+function openBookSheet(key){
+  const x = readerItems().find(y => y.key === key); if (!x) return;
+  closeRdSheet(true); closeBookSheet(true); closePop();
+  const pct = Math.round(x.pos * 100), w = document.createElement('div'); w.className = 'rsh-wrap bsh-wrap'; w.id = 'bsh';
+  const quick = [['go', x.pos > 0 && !x.fin ? 'Đọc tiếp' : 'Đọc', 'bookOpen', true], ['fav', 'Yêu thích', 'star', x.fav], ['later', 'Đọc sau', 'clock', x.later], ['fin', 'Đã đọc xong', 'check', x.fin]];
+  const rows = [['coll', 'Thêm vào bộ sưu tập', x.coll || ''], ['info', 'Thông tin sách', 'tên, tác giả, xếp hạng'], ['cover', 'Đổi ảnh bìa', ''], ['multi', 'Chọn nhiều sách', '']];
+  w.innerHTML = `<div class="rsh-scrim" data-bshx></div><section class="rsh bsh" role="dialog" aria-label="Menu nhanh của sách"><div class="rsh-grab" aria-hidden="true"></div>
+    <div class="bsh-top"><div class="bsh-cv" style="--tint:${hexTint(x)}">${l3cv(x) || `<div class="h2-gen"><b>${esc(x.title.slice(0, 40))}</b></div>`}</div>
+      <div class="bsh-info"><b>${esc(x.title)}</b><span>${esc([x.author || 'Không rõ tác giả', (x.ext || '').toUpperCase(), x.pages ? x.pages + ' trang' : ''].filter(Boolean).join(' · '))}</span>
+      <div class="bsh-prog"><i><em style="width:${x.fin ? 100 : pct}%"></em></i><b>${x.fin ? 'Xong' : pct + '%'}</b></div></div></div>
+    <div class="bsh-quick">${quick.map(([k, l, i, on]) => `<button type="button" class="${k === 'go' ? 'go' : ''} ${on && k !== 'go' ? 'on ' + k : ''}" aria-pressed="${!!on}" data-bq="${k}">${ic(i, 22, k !== 'go' && on && k === 'fav')}<span>${l}</span></button>`).join('')}</div>
+    <ul class="bsh-list">${rows.map(([k, l, sub]) => `<li><button type="button" data-bq="${k}"><i aria-hidden="true"></i><span>${l}</span><small>${esc(sub)}</small></button></li>`).join('')}
+      <li><button type="button" class="danger" data-bq="del"><i aria-hidden="true"></i><span>Xoá khỏi thư viện</span></button></li></ul></section>`;
+  document.body.append(w); requestAnimationFrame(() => w.classList.add('in'));
+  w.addEventListener('click', async e => {
+    if (e.target.closest('[data-bshx]')) return closeBookSheet();
+    const b = e.target.closest('[data-bq]'); if (!b) return;
+    const k = b.dataset.bq, cur = readerItems().find(y => y.key === key) || x;
+    if (k === 'go') { closeBookSheet(true); return rdOpenItem(cur); }
+    if (k === 'fav' || k === 'later' || k === 'fin') {
+      rdApply([cur], (d, n) => {
+        if (k === 'fav') { if (cur.fav) delete n.fav; else n.fav = true; }
+        if (k === 'later') { if (cur.later) delete d.later; else d.later = true; }
+        if (k === 'fin') { if (cur.fin) { delete d.finished; if ((+d.pos || 0) >= .98) d.pos = .97; } else d.finished = true; }
+      });
+      return openBookSheet(key);   // vẽ lại để nút đổi màu theo trạng thái
+    }
+    closeBookSheet(true);
+    if (k === 'coll') return collPick($('#list-title'), [cur]);
+    if (k === 'info') return bookInfo(cur);
+    if (k === 'cover') { const f = await pickFile('image/*'); if (!f) return; try { const c = await imgThumb(f), t = await coverTint(c); rdApply([cur], d => { d.cover = c; if (t) d.tint = t; }, 'Đã đổi ảnh bìa'); } catch { toast('Không đọc được ảnh', 'alert'); } return; }
+    if (k === 'multi') { RDR.sel = new Set([key]); if (rdTab() === 'home' && innerWidth <= 860) { UI.rtab = 'lib'; RDR.group = {t:'s', k:'all', by:'author', name:RD_SPECIAL.all[0]}; saveUI(); } return renderNoteList(); }
+    if (k === 'del') return rdRemove([cur]);
+  });
+  const sh = w.querySelector('.rsh'); let y0 = null, dy = 0;
+  w.addEventListener('pointerdown', e => { if (e.target.closest('.rsh-grab, .bsh-top') || (e.target.closest('.rsh') && e.pointerType !== 'mouse' && !e.target.closest('button'))) { y0 = e.clientY; dy = 0; } });
+  w.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 == null) return; y0 = null; if (dy > 80) closeBookSheet(); else sh.style.transform = ''; };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+}
+function closeBookSheet(now){
+  const w = $('#bsh'); if (!w) return false;
+  if (now) { w.remove(); return true; }
+  w.classList.remove('in'); setTimeout(() => w.remove(), 220); return true;
+}
+{   // giữ lâu ≈450 ms trên bìa / dòng sách (Trang chủ, Thư viện, khung bên phải trên máy tính)
+  let T = 0, P = null, fired = false;
+  const cancel = () => { clearTimeout(T); T = 0; P = null; };
+  document.addEventListener('pointerdown', e => {
+    if (!S.vault || S.view !== 'notes' || S.nb !== '__reader' || RDR.sel || e.button) return;
+    const t = e.target.closest && e.target.closest('[data-rk]'); if (!t || e.target.closest('[data-rbm], .rsh-wrap')) return;
+    fired = false; P = {x:e.clientX, y:e.clientY, key:t.dataset.rk, id:e.pointerId};
+    T = setTimeout(() => { if (!P) return; fired = true; try { navigator.vibrate && navigator.vibrate(12); } catch {} openBookSheet(P.key); cancel(); }, 450);
+  }, true);
+  addEventListener('pointermove', e => { if (P && e.pointerId === P.id && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 10) cancel(); }, {passive:true});
+  addEventListener('pointerup', cancel); addEventListener('pointercancel', cancel); addEventListener('scroll', cancel, true);
+  document.addEventListener('click', e => { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
 function renderReaderHome(){
   const D = $('#detail'); D.classList.remove('ed'); D.dataset.nid = '';
   D.innerHTML = `<div class="detail-inner rh rh-big">${readerDash()}</div>`;
@@ -10039,7 +10124,7 @@ function rdSortMenu(anchor){
 document.addEventListener('contextmenu', e => {   // chuột phải / giữ lâu trên bìa sách → menu sách
   if (!S.vault || S.view !== 'notes' || S.nb !== '__reader') return;
   const t = e.target.closest && e.target.closest('[data-rk]'); if (!t || RDR.sel) return;
-  e.preventDefault(); bookMenu(t, t.dataset.rk);
+  e.preventDefault(); if (!$('#bsh')) openBookSheet(t.dataset.rk);
 });
 const RD_COVER_OPTS = [['badge', 'Huy hiệu', '% đã đọc, số trang, dấu ✓ trên bìa'], ['uniform', 'Bao bì đồng nhất', 'Dùng bìa chữ cùng kiểu cho mọi tài liệu thay cho ảnh bìa'], ['dimDone', 'Giảm độ sáng sách đã hoàn thành', ''], ['round', 'Góc bo bìa', ''], ['mTitle', 'Hiển thị tiêu đề dưới bìa (lưới)', ''], ['mAuthor', 'Hiển thị tác giả dưới bìa (lưới)', '']];
 function renderReaderSettings(){
