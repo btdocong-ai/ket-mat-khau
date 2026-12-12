@@ -1659,6 +1659,66 @@ button.h2-st{cursor:pointer}
 .h2-none{grid-column:1/-1;color:var(--muted);font-size:13px;text-align:center}
 @media (hover:hover){.h2-go:hover,.h2-st:hover,.h2-addbig:hover{animation:fx-bump .5s cubic-bezier(.3,.7,.4,1);box-shadow:var(--glow)}}
 @media (prefers-reduced-motion:reduce){.h2-stage .h2-cv{animation:none!important;transition:none}}
+
+/* 1.9.6 — Thư viện (bản chốt) + bảng Sắp xếp / Kiểu xem */
+.rd-lib3>li:not(.rd-tabbar){margin-left:4px;margin-right:4px}
+.l3-head{list-style:none;padding:10px 12px 0}
+.l3-head h1{margin:0 0 12px;font-size:22px;font-weight:700}
+.l3-head h1 span{font-size:15px;font-weight:500;color:var(--muted)}
+.l3-search{width:100%;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:14px;background:var(--glass-strong,#fff);border:1px solid var(--glass-edge,#e6e8f0);color:var(--muted);font:inherit;font-size:14px;cursor:text;box-shadow:var(--glass-hi,none)}
+.l3-tiles{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 12px 0}
+.l3-tile{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid var(--glass-edge,#e6e8f0);border-radius:16px;background:var(--glass-strong,#fff);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--glass-hi,none),0 3px 10px -6px rgba(20,30,60,.18)}
+.l3-tile>span:last-child{display:flex;flex-direction:column;min-width:0}
+.l3-tile b{font-size:13px;font-weight:600}.l3-tile small{font-size:12px;color:var(--muted)}
+.l3-ti{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.l3-ti.acc{background:var(--accent-soft);color:var(--accent)}
+.l3-ti.warm{background:#fff4e6;color:#c2410c}
+.l3-ti.ok{background:#ebfbee;color:#2b8a3e}
+.l3-by{list-style:none;position:relative}
+.l3-by::after{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg-solid,var(--panel2,#f4f5fa)))}
+.l3-chips{display:flex;align-items:center;gap:8px;padding:14px 12px 6px;overflow-x:auto;scrollbar-width:none}
+.l3-chips::-webkit-scrollbar{display:none}
+.l3-chips>span{flex:none;font-size:12px;color:var(--muted)}
+.l3-chips button{flex:none;height:32px;min-width:44px;padding:0 12px;border-radius:99px;font:inherit;font-size:12px;font-weight:500;border:1px solid var(--glass-edge,#e6e8f0);background:var(--glass-strong,#fff);color:var(--text);cursor:pointer}
+.l3-chips button.on{border-color:transparent;background:var(--accent);color:#fff;font-weight:600;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+.l3-tools{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px}
+.l3-tools>span{flex:1;font-size:12px;color:var(--muted)}
+.l3-btn{height:44px;padding:0 12px;box-sizing:border-box;display:flex;align-items:center;gap:6px;border:1px solid var(--glass-edge,#e6e8f0);border-radius:12px;background:var(--glass-strong,#fff);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.l3-btn.sq{width:44px;padding:0;justify-content:center;color:var(--accent)}
+.l3-g{list-style:none;display:flex;align-items:center;gap:14px;min-height:76px;padding:0 12px;border-bottom:1px solid var(--border);cursor:pointer;color:var(--muted)}
+.l3-gm{flex:1;min-width:0;display:flex;flex-direction:column;color:var(--text)}
+.l3-gm b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l3-gm span{font-size:12px;color:var(--muted)}
+.l3-stack{position:relative;width:58px;height:60px;flex:none}
+.l3-c{position:absolute;width:38px;height:56px;border-radius:2px 6px 6px 2px;overflow:hidden;background:var(--tint);box-shadow:inset 4px 0 0 rgba(0,0,0,.18),0 4px 10px -4px rgba(0,0,0,.35)}
+.l3-c img{width:100%;height:100%;object-fit:cover;display:block}
+.l3-c.b{left:18px;top:0;filter:brightness(1.15) saturate(.8)}
+.l3-c.f{left:0;top:4px}
+@media (hover:hover){.l3-tile:hover,.l3-btn:hover,.l3-chips button:hover,.l3-search:hover{box-shadow:var(--glow);animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}.l3-g:hover{background:var(--hover)}}
+/* bảng trượt từ đáy */
+.rsh-wrap{position:fixed;inset:0;z-index:70}
+.rsh-scrim{position:absolute;inset:0;background:rgba(20,24,39,.45);opacity:0;transition:opacity .2s}
+.rsh{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;box-sizing:border-box;padding:10px 20px calc(24px + var(--sab));background:var(--panel-solid,var(--bg,#fff));background:color-mix(in srgb,var(--glass-strong) 100%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(20,24,39,.18);transform:translateY(100%);transition:transform .22s cubic-bezier(.3,1,.5,1);font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif;color:var(--text)}
+.rsh-wrap.in .rsh-scrim{opacity:1}.rsh-wrap.in .rsh{transform:none}
+@media (min-width:861px){.rsh{left:50%;right:auto;width:440px;margin-left:-220px}}
+.rsh-grab{width:40px;height:4px;border-radius:4px;background:#d7dae3;margin:0 auto 14px;touch-action:none}
+.rsh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;touch-action:none}
+.rsh h2{margin:0;font-size:16px;font-weight:700}
+.rsh>h2{margin:4px 0 10px}
+.rsh-seg{display:flex;padding:3px;border-radius:12px;background:var(--hover)}
+.rsh-seg button{height:38px;min-width:44px;padding:0 12px;border:0;border-radius:9px;background:none;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer}
+.rsh-seg button.on{background:var(--glass-strong,#fff);box-shadow:0 1px 3px rgba(20,24,39,.12);font-weight:600;color:var(--text)}
+.rsh-sorts{list-style:none;margin:0 0 14px;padding:0}
+.rsh-sorts button{width:100%;height:44px;display:flex;align-items:center;gap:12px;padding:0 4px;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;font-size:14px;text-align:left;color:var(--text);cursor:pointer}
+.rsh-sorts button.on{font-weight:600}
+.rsh-rad{flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #c3c7d3}
+.rsh-sorts button.on .rsh-rad{border:5px solid var(--accent)}
+.rsh-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rsh-views button{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;font:inherit;border:1px solid var(--glass-edge,#e6e8f0);background:var(--glass-strong,#fff);color:var(--muted);font-weight:500;cursor:pointer}
+.rsh-views button span{font-size:11px;line-height:1.25;text-align:center;display:flex;flex-direction:column}
+.rsh-views button small{font-size:10px;opacity:.8}
+.rsh-views button.on{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.rsh-hint{margin:12px 0 0;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.rsh,.rsh-scrim{transition:none}}
 </style>
 </head>
 <body>
@@ -2857,7 +2917,7 @@ $('#forgot-btn').onclick = async () => {
 };
 
 function lock(){
-  closeBook(true);
+  closeBook(true); closeRdSheet(true);
   if (typeof PDF_DOCS !== 'undefined') { PDF_DOCS.clear(); PDF_IMG.clear(); }
   if (S.vault && S.key && S.saveTimer) flushSave();
   const pending = S.vault && S.key && S.vault.settings.sync.on && (Sync.dirty || Sync.timer || Sync.busy) && !S.vault.settings.sync.pushKey;
@@ -3852,6 +3912,7 @@ $('#sync-box').onclick = () => {
 
 /* ---------------- Android: nút Back ---------------- */
 function onBack(){
+  if (closeRdSheet()) return;
   if (BK && BK.el) { if (!$('#pop').hidden) return closePop(); if (BK.el.classList.contains('rp-open')) return bookPanel(false); return closeBook(); }
   if (S.read && RD && RD.mob) return readPanel(false);
   const open = [...document.querySelectorAll('dialog[open]')].pop();
@@ -4617,7 +4678,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng tính', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.9.5';
+const APP_VERSION = '1.9.6';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -5390,6 +5451,7 @@ function listAct(a, el){
   if (a === 'rscan') return readerScan(true);
   if (a === 'rdrive') return readerDrive();
   if (a === 'sview') return popMenu(el, [['overview', 'Tổng quan', 'chart'], ['week', 'Theo tuần (kéo thả)', 'cal'], ['month', 'Theo tháng (kéo thả)', 'cal']].map(([v, l, i]) => ({label:l, icon:i, check:statsMode() === v, run:async () => { nset().statsView = v; await save({sync:false}); renderNoteList(); renderListActs(); if (innerWidth > 860 && !curNote()) statsMain($('#detail')); }})));
+  if (a === 'view' && !pw && S.view === 'notes' && S.nb === '__reader' && innerWidth <= 860) return openRdSheet();
   if (a === 'view') {
     const o = pw ? pset() : S.nb === '__reader' ? rdset() : nset();
     const names = pw ? VIEW_NAMES : [['cards', 'Thẻ màu (so le)'], ...VIEW_NAMES.slice(0, 2), ['gridC', 'Lưới danh sách ghi chú'], ...VIEW_NAMES.slice(2)];
@@ -5409,7 +5471,7 @@ function listAct(a, el){
     ]);
   }
   if (a === 'more' && S.view === 'notes' && S.nb === '__reader') return popMenu(el, [
-    {label:'Sắp xếp theo…', icon:'sort', run:() => rdSortMenu(el)},
+    {label:'Sắp xếp theo…', icon:'sort', run:() => innerWidth <= 860 ? openRdSheet() : rdSortMenu(el)},
     {label:'Chọn tài liệu', icon:'checkSq', run:() => { RDR.sel = new Set(); renderNoteList(); }},
     {label:'Tạo bộ sưu tập', icon:'folderPlus', run:newColl},
     {label:'Quản lý bộ sưu tập', icon:'folder', keep:true, run:() => manageColls(el)},
@@ -9319,8 +9381,9 @@ const RD_DETAIL = {author:'Tác giả', coll:'Bộ sưu tập', tags:'Thẻ', la
 const RSET_DEF = {view:'list', sort:'opened', asc:false, lib:'author', start:'home', goal:100, badge:true, uniform:false, dimDone:true, round:true, mTitle:true, mAuthor:true,
   detail:[['author', 1], ['coll', 1], ['tags', 1], ['lang', 0], ['rating', 1], ['annot', 1], ['notes', 1], ['pages', 1], ['prog', 1], ['type', 0], ['size', 0]]};
 function rdset(){
-  const o = nset(); o.reader = Object.assign({}, RSET_DEF, typeof o.reader === 'object' && o.reader || {});
-  const r = o.reader; if (!Array.isArray(r.detail)) r.detail = RSET_DEF.detail.map(x => x.slice());
+  const o = nset(); if (typeof o.reader !== 'object' || !o.reader || Array.isArray(o.reader)) o.reader = {};
+  const r = o.reader;   // sửa ngay trên đối tượng đang lưu (không tạo bản sao) để mọi thay đổi đều được giữ
+  for (const [k, v] of Object.entries(RSET_DEF)) if (!(k in r)) r[k] = Array.isArray(v) ? v.map(x => Array.isArray(x) ? x.slice() : x) : v; if (!Array.isArray(r.detail)) r.detail = RSET_DEF.detail.map(x => x.slice());
   for (const d of RSET_DEF.detail) if (!r.detail.some(x => x[0] === d[0])) r.detail.push(d.slice());
   r.detail = r.detail.filter(x => RD_DETAIL[x[0]]);
   if (!Array.isArray(r.colls)) r.colls = []; if (!Array.isArray(r.hidden)) r.hidden = []; if (typeof r.days !== 'object' || !r.days) r.days = {};
@@ -9560,6 +9623,64 @@ function heroWire(L){
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 }
+/* ---- Thư viện (≤ 860px): tìm, 4 ô lối tắt, Nhóm theo, Sắp xếp / Kiểu xem ---- */
+const RD_SORTS = [['opened', 'Mở gần đây'], ['name', 'Tên sách'], ['author', 'Tác giả'], ['date', 'Ngày của tệp'], ['size', 'Dung lượng'], ['prog', 'Tiến trình đọc']];
+const RD_ORDER = {opened:['Mới trước', 'Cũ trước'], date:['Mới trước', 'Cũ trước'], name:['A → Z', 'Z → A'], author:['A → Z', 'Z → A'], size:['Lớn trước', 'Nhỏ trước'], prog:['Nhiều trước', 'Ít trước']};
+const RD_VIEWS = [['cards', 'Thẻ màu so le', 'sticky'], ['gridL', 'Lưới lớn', 'gridL'], ['gridS', 'Lưới nhỏ', 'all'], ['gridC', 'Lưới ghi chú', 'table'], ['list', 'Danh sách', 'listV'], ['simple', 'Đơn giản', 'menu']];
+const rdFirstAsc = k => k === 'name' || k === 'author';   // nút trái của công tắc: A → Z (tăng) với tên / tác giả, còn lại Mới / Lớn / Nhiều trước (giảm)
+function l3Tools(label){
+  const o = rdset(), v = RD_VIEWS.find(x => x[0] === o.view) || RD_VIEWS[4];
+  return `<li class="l3-tools"><span>${label}</span><button type="button" class="l3-btn" data-rsheet aria-label="Sắp xếp, đang theo ${(RD_SORTS.find(x => x[0] === o.sort) || RD_SORTS[0])[1]}">${ic('sort', 16)}${(RD_SORTS.find(x => x[0] === o.sort) || RD_SORTS[0])[1]}</button>
+    <button type="button" class="l3-btn sq" data-rsheet aria-label="Kiểu xem, đang là ${v[1]}">${ic(v[2], 18)}</button></li>`;
+}
+function libMobile(xs){
+  const o = rdset(), by = RD_LIB.some(g => g[0] === RDR.by) ? RDR.by : o.lib, m = new Map();
+  for (const x of xs) { const k = rdGroupKey(x, by); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  const cnt = k => xs.filter(RD_SPECIAL[k][1]).length;
+  const tiles = [['all', 'Tất cả', 'books', 'acc'], ['fav', 'Yêu thích', 'star', 'warm'], ['later', 'Đọc sau', 'clock', 'warm'], ['done', 'Có ghi chú', 'edit', 'ok']];
+  const unit = {author:'tác giả', coll:'bộ sưu tập', type:'loại tệp', folder:'thư mục', status:'trạng thái'}[by];
+  const stack = arr => { const a = rdSort(arr.slice()).slice(0, 2); return `<div class="l3-stack" aria-hidden="true">${a[1] ? `<div class="l3-c b" style="--tint:${hexTint(a[1])}">${l3cv(a[1])}</div>` : ''}<div class="l3-c f" style="--tint:${hexTint(a[0])}">${l3cv(a[0])}</div></div>`; };
+  const html = `<li class="l3-head"><h1>Thư viện <span>${xs.length} sách</span></h1><button type="button" class="l3-search" data-rsearch>${ic('search', 18)}<span>Tìm tên sách, tác giả</span></button></li>
+    <li class="l3-tiles">${tiles.map(([k, l, i, c]) => `<button type="button" class="l3-tile" data-rg="s|${k}"><span class="l3-ti ${c}">${ic(i, 18)}</span><span><b>${l}</b><small>${cnt(k)} sách</small></span></button>`).join('')}</li>
+    <li class="l3-by"><div class="l3-chips"><span>Nhóm theo</span>${RD_LIB.map(([k, l]) => `<button type="button" class="${k === by ? 'on' : ''}" aria-pressed="${k === by}" data-rlby="${k}">${l}</button>`).join('')}</div></li>
+    ${l3Tools(m.size + ' ' + unit)}
+    ${xs.length ? [...m.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'vi')).map(([k, arr]) => `<li class="l3-g" data-rg="g|${esc(k)}">${stack(arr)}<div class="l3-gm"><b>${esc(k)}</b><span>${arr.length} sách</span></div>${ic('chevR', 18)}</li>`).join('')
+      : `<li class="empty">${ic('books', 36)}<div>${NATIVE ? (RDR.perm === false ? 'Cần cho phép đọc tài liệu trong máy.' : RDR.scanning ? 'Đang quét tài liệu trong máy…' : 'Không tìm thấy tài liệu.') : 'Thư viện trống. Bấm + màu cam để thêm sách.'}</div></li>`}`;
+  return {html};
+}
+const l3cv = x => { const c = x.cover || RCOV.local.get(x.key) || ''; return c && okImgSrc(c) && !rdset().uniform ? `<img src="${esc(c)}" alt="" draggable="false">` : ''; };
+/* bảng Sắp xếp + Kiểu xem trượt lên từ đáy */
+function openRdSheet(){
+  closeRdSheet(true);
+  const o = rdset(), w = document.createElement('div'); w.className = 'rsh-wrap'; w.id = 'rsh';
+  const paint = () => {
+    const ord = RD_ORDER[o.sort] || RD_ORDER.opened, first = rdFirstAsc(o.sort) ? o.asc : !o.asc;
+    w.innerHTML = `<div class="rsh-scrim" data-rshx></div><section class="rsh" role="dialog" aria-label="Sắp xếp và kiểu xem"><div class="rsh-grab" aria-hidden="true"></div>
+      <div class="rsh-h"><h2>Sắp xếp</h2><div class="rsh-seg" role="group" aria-label="Thứ tự"><button type="button" aria-pressed="${first}" class="${first ? 'on' : ''}" data-rord="1">${ord[0]}</button><button type="button" aria-pressed="${!first}" class="${first ? '' : 'on'}" data-rord="2">${ord[1]}</button></div></div>
+      <ul class="rsh-sorts">${RD_SORTS.map(([k, l]) => `<li><button type="button" aria-pressed="${o.sort === k}" class="${o.sort === k ? 'on' : ''}" data-rsort="${k}"><span class="rsh-rad"></span><span>${l}</span></button></li>`).join('')}</ul>
+      <h2>Kiểu xem</h2><div class="rsh-views">${RD_VIEWS.map(([k, l, i]) => `<button type="button" aria-pressed="${o.view === k}" class="${o.view === k ? 'on' : ''}" data-rview="${k}">${ic(i, 22)}<span>${l}${k === 'gridC' ? `<small>${gridRC().r} × ${gridRC().c}</small>` : ''}</span></button>`).join('')}</div>
+      <p class="rsh-hint">Chạm ra ngoài hoặc kéo xuống để đóng. App nhớ lựa chọn cho lần mở sau.</p></section>`;
+  };
+  paint(); document.body.append(w); requestAnimationFrame(() => w.classList.add('in'));
+  const apply = async () => { await save({sync:false}); paint(); renderNoteList(); };
+  w.addEventListener('click', e => {
+    if (e.target.closest('[data-rshx]')) return closeRdSheet();
+    const so = e.target.closest('[data-rsort]'), od = e.target.closest('[data-rord]'), vw = e.target.closest('[data-rview]');
+    if (so) { o.sort = so.dataset.rsort; o.asc = rdFirstAsc(o.sort); return apply(); }
+    if (od) { const first = od.dataset.rord === '1'; o.asc = rdFirstAsc(o.sort) ? first : !first; return apply(); }
+    if (vw) { o.view = vw.dataset.rview; apply(); if (o.view === 'gridC') { closeRdSheet(); setTimeout(() => gridPicker($('#list-acts [data-la=view]') || $('#list-title')), 60); } }
+  });
+  const sh = w.querySelector('.rsh'); let y0 = null, dy = 0;
+  w.addEventListener('pointerdown', e => { if (e.target.closest('.rsh-grab, .rsh-h h2, .rsh > h2') || (e.target.closest('.rsh') && e.pointerType !== 'mouse' && !e.target.closest('button'))) { y0 = e.clientY; dy = 0; } });
+  w.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); w.querySelector('.rsh').style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 == null) return; y0 = null; const s2 = w.querySelector('.rsh'); if (dy > 80) closeRdSheet(); else if (s2) s2.style.transform = ''; };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+}
+function closeRdSheet(now){
+  const w = $('#rsh'); if (!w) return false;
+  if (now) { w.remove(); return true; }
+  w.classList.remove('in'); setTimeout(() => w.remove(), 220); return true;
+}
 function renderReaderHome(){
   const D = $('#detail'); D.classList.remove('ed'); D.dataset.nid = '';
   D.innerHTML = `<div class="detail-inner rh rh-big">${readerDash()}</div>`;
@@ -9581,9 +9702,10 @@ function renderReader(L){
     if (innerWidth > 860) { const arr = xs.filter(x => x.opened).sort((a, b) => b.opened - a.opened); body = books(arr, 'Gần đây'); count = arr.length; if (!curNote() && S.nb === '__reader') renderReaderHome(); }
     else { body = readerHero(xs); cls = 'rd-homel'; mobHome = true; }
   } else if (tab === 'notes') { const arr = rdSort(xs.filter(x => x.done)); body = books(arr, 'Sách có ghi chú, tô sáng, nét vẽ, dấu trang'); count = arr.length; }
+  else if (!RDR.group && innerWidth <= 860) { const r = libMobile(xs); body = r.html; count = xs.length; cls = 'v-list rd-lib3'; }
   else if (RDR.group) {
     const arr = rdSort(libMembers(RDR.group, xs)); count = arr.length;
-    body = `<li class="rl-back"><button type="button" class="icon-btn" data-rgback aria-label="Quay lại">${ic('chevL', 19)}</button><b>${esc(RDR.group.name)}</b><span>${arr.length} sách</span></li>` + books(arr);
+    body = `<li class="rl-back"><button type="button" class="icon-btn" data-rgback aria-label="Quay lại">${ic('chevL', 19)}</button><b>${esc(RDR.group.name)}</b><span>${arr.length} sách</span></li>` + (innerWidth <= 860 ? l3Tools(arr.length + ' sách') : '') + `` + books(arr);
   } else {
     const by = RD_LIB.some(g => g[0] === RDR.by) ? RDR.by : o.lib, m = new Map();
     for (const x of xs) { const k = rdGroupKey(x, by); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
@@ -9979,7 +10101,7 @@ document.addEventListener('click', async e => {
     await rdCachePut(key, new Uint8Array(await f.arrayBuffer())); PDF_DOCS.delete(key); renderNoteDetail(); return;
   }
   if (S.view !== 'notes' || S.nb !== '__reader') return;
-  const t = e.target.closest('[data-rtb],[data-rlby],[data-rg],[data-rgback],[data-rcar],[data-rsearch],[data-rgoal],[data-rbm],[data-rsel],[data-rdperm],[data-rk]');
+  const t = e.target.closest('[data-rtb],[data-rlby],[data-rg],[data-rgback],[data-rcar],[data-rsearch],[data-rsheet],[data-rgoal],[data-rbm],[data-rsel],[data-rdperm],[data-rk]');
   if (!t || !($('#list').contains(t) || t.closest('.rh'))) return;
   if (t.dataset.rtb) { if (t.dataset.rtb === 'cont') return rdContinue(); UI.rtab = t.dataset.rtb; RDR.group = null; saveUI(); S.query = ''; $('#q').value = ''; $('#list').scrollTop = 0; renderNoteList(); return renderNav(analyze()); }
   if (t.dataset.rlby) { RDR.by = t.dataset.rlby; return renderNoteList(); }
@@ -9987,6 +10109,7 @@ document.addEventListener('click', async e => {
   if (t.hasAttribute('data-rgback')) { RDR.group = null; return renderNoteList(); }
   if (t.dataset.rcar) { const n = rdCarTabs().length; RDR.car = ((RDR.car || 0) + +t.dataset.rcar + n) % n; renderNoteList(); if (innerWidth > 860 && !curNote()) renderReaderHome(); return; }
   if (t.hasAttribute('data-rsearch')) return toggleSearch(true);
+  if (t.hasAttribute('data-rsheet')) return openRdSheet();
   if (t.hasAttribute('data-rgoal')) { const v = await ask({title:'Mục tiêu đọc hằng ngày', msg:'Số trang muốn đọc mỗi ngày', ok:'Lưu', input:true, type:'number', value:String(rdset().goal)}); const g = Math.round(+v); if (g >= 5 && g <= 2000) { rdset().goal = g; await save({sync:false}); renderNoteList(); } return; }
   if (t.dataset.rbm) { e.stopPropagation(); return bookMenu(t, t.dataset.rbm); }
   if (t.dataset.rsel) {
