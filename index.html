@@ -1806,6 +1806,36 @@ button.h2-st{cursor:pointer}
 .book.doc .bk-flow{font-family:var(--rff,"Literata",Georgia,serif)}
 :root:not([data-theme=dark]) .book.doc:not(.eink){--bk-pg:#f7f0e3;--bk-tx:#2b2520}
 .rd-undo{white-space:nowrap}
+
+/* 1.9.9 — Notekey Reader trên máy tính: bước 1 — nền theo bìa, hai tấm kính, nền tối / sáng */
+#rd-bg{display:none}
+@media (min-width:861px){
+  body.rd-desk #rd-bg{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--rb,#1a0b2e);transition:background-color .3s}
+  #rd-bg i{position:absolute;border-radius:50%;filter:blur(115px);opacity:.55;transition:background-color .3s}
+  #rd-bg .g1{width:520px;height:520px;left:8%;top:-8%;background:var(--g1);animation:rdg 12s ease-in-out infinite alternate}
+  #rd-bg .g2{width:460px;height:460px;right:-4%;top:28%;background:var(--g2);filter:blur(120px)}
+  #rd-bg .g3{width:420px;height:420px;left:36%;bottom:-14%;background:var(--g3);filter:blur(110px)}
+  :root[data-theme=light] #rd-bg i{opacity:.32}
+  @keyframes rdg{to{transform:translate(18vw,14vh) scale(1.15)}}
+  body.rd-desk{background:var(--rb,#1a0b2e)}
+  body.rd-desk .app{position:relative;z-index:1;grid-template-columns:var(--rdlw,400px) minmax(0,1fr);gap:18px;padding:18px;background:transparent}
+  body.rd-desk.list-hidden .app,body.rd-desk.list-full .app{grid-template-columns:minmax(0,1fr)}
+  body.rd-desk #split{display:none}
+  body.rd-desk .menu-btn{display:inline-grid}
+  body.rd-desk .sidebar{position:fixed;left:18px;top:18px;bottom:18px;width:280px;z-index:40;transform:translateX(calc(-100% - 30px));transition:transform .25s cubic-bezier(.3,1,.5,1);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+  body.rd-desk.nav-open .sidebar{transform:none}
+  body.rd-desk .listpane,body.rd-desk .detail{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-radius:26px;box-shadow:0 20px 60px -24px rgba(0,0,0,.55)}
+  :root[data-theme=light] body.rd-desk .listpane,:root[data-theme=light] body.rd-desk .detail{background:rgba(255,255,255,.66);border-color:#fff;box-shadow:0 20px 50px -24px rgba(112,72,232,.35)}
+  :root[data-theme=light] body.rd-desk{--text:#1e1238}
+  body.rd-desk .list-head{background:transparent}
+  body.rd-desk .rd-tabbar{background:transparent;border-top-color:rgba(255,255,255,.12)}
+  body.rd-desk .rbk-row,body.rd-desk .rl-g{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+  :root[data-theme=light] body.rd-desk .rbk-row,:root[data-theme=light] body.rd-desk .rl-g{background:rgba(255,255,255,.55);border-color:#fff}
+  body.rd-desk .rdl,body.rd-desk .rd-tabbar,body.rd-desk .list-head,body.rd-desk .rh{font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif}
+}
+@media (min-width:861px) and (max-width:1194px){body.rd-desk{--rdlw:360px}}
+@media (prefers-reduced-motion:reduce){#rd-bg .g1{animation:none}#rd-bg,#rd-bg i{transition:none}}
+.rd-dth{display:inline-flex;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -1984,6 +2014,8 @@ button.h2-st{cursor:pointer}
         <div class="acc-list" id="st-accent" role="radiogroup" aria-label="Màu giao diện"></div>
         <div class="look-row" id="st-wi-row"><span>Cường độ màu</span><input type="range" id="st-wi" min="0" max="160" step="10" aria-label="Cường độ màu"><b id="st-wi-v"></b></div>
         <div class="look-row"><span>Độ trong suốt</span><input type="range" id="st-op" min="0" max="100" step="5" aria-label="Độ trong suốt"><b id="st-op-v"></b></div>
+        <div class="look-h">Nền Notekey Reader trên máy tính</div>
+        <div class="rsh-seg rd-dth" id="st-rdtheme" role="radiogroup" aria-label="Nền Notekey Reader trên máy tính"></div>
         <div class="btn-row" style="margin-top:6px"><button type="button" class="btn sm" id="st-look-reset">Đặt lại giao diện</button></div>
       </div>
       <div class="sect">
@@ -3004,6 +3036,7 @@ $('#forgot-btn').onclick = async () => {
 };
 
 function lock(){
+  setTimeout(rdDeskSync, 0);
   closeBook(true); closeRdSheet(true); closeBookSheet(true);
   if (typeof PDF_DOCS !== 'undefined') { PDF_DOCS.clear(); PDF_IMG.clear(); }
   if (S.vault && S.key && S.saveTimer) flushSave();
@@ -3193,8 +3226,29 @@ function pwTile(e, view, a){
     ${view === 'list' ? `<div class="ex ex-h">${e.locked ? '' : esc(host(e.url))}</div><div class="ex ex-c"><span class="cchip" style="--c:${c.color}">${ic(c.icon, 12)} ${esc(c.name)}</span></div><div class="ex ex-d">${shortDate(e.updated)}</div>` : ''}
     <div class="flags">${flags}</div></li>`;
 }
+/* ---- Notekey Reader trên máy tính (> 860px): nền theo bìa + hai tấm kính ---- */
+const rdDeskOn = () => !!S.vault && S.view === 'notes' && S.nb === '__reader' && innerWidth > 860;
+function rdDeskTheme(){ const v = rdset().dtheme; return v === 'light' ? 'light' : v === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : 'dark'; }
+function rdBgPaint(x){
+  const bg = $('#rd-bg'); if (!bg) return;
+  if (!x) { const xs = readerItems(), n = curNote(); x = (n && n.doc && xs.find(y => y.note === n)) || xs.filter(y => y.opened).sort((a, b) => b.opened - a.opened)[0]; }
+  const t = x ? hexTint(x) : '#7048e8', dark = document.documentElement.dataset.theme === 'dark';
+  bg.style.setProperty('--rb', dark ? hexMix(t, '#000000', .82) : hexMix(t, '#ffffff', .9));
+  bg.style.setProperty('--g1', t); bg.style.setProperty('--g2', hexMix(t, '#ff6ad5', .45)); bg.style.setProperty('--g3', hexMix(t, dark ? '#3b82f6' : '#a5b4fc', .5));
+}
+function rdDeskSync(){
+  const on = rdDeskOn();
+  document.body.classList.toggle('rd-desk', on);
+  if (on && !$('#rd-bg')) { const d = document.createElement('div'); d.id = 'rd-bg'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i class="g1"></i><i class="g2"></i><i class="g3"></i>'; document.body.prepend(d); }
+  const t = on ? rdDeskTheme() : UI.theme;
+  if (document.documentElement.dataset.theme !== t) { document.documentElement.dataset.theme = t; applyLook(); }
+  if (on) rdBgPaint();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => rdDeskSync());
+addEventListener('resize', () => rdDeskSync());
 function renderList(a){
   document.body.classList.remove('rd-home-m');
+  rdDeskSync();
   document.body.classList.toggle('list-full', !!UI.listFull && innerWidth > 860 && S.view === 'notes');
   renderListActs(); renderNTabs();
   if (S.view === 'notes') renderNoteList();
@@ -3510,7 +3564,14 @@ function openSettings(focusSync){
   $('#dlg-settings').showModal();
   if (typeof focusSync === 'string') openSettingsGroup(focusSync); else if (focusSync) openSettingsGroup('sync');
 }
+const RD_DTH = [['dark', 'Tối'], ['light', 'Sáng'], ['auto', 'Theo máy']];
+function renderRdTheme(){ const H = $('#st-rdtheme'); if (!H || !S.vault) return; const v = rdset().dtheme; H.innerHTML = RD_DTH.map(([k, l]) => `<button type="button" role="radio" aria-checked="${v === k}" class="${v === k ? 'on' : ''}" data-rdth="${k}">${l}</button>`).join(''); }
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-rdth]'); if (!b || !S.vault) return;
+  rdset().dtheme = b.dataset.rdth; await save({sync:false}); renderRdTheme(); rdDeskSync();
+});
 function renderLook(){
+  renderRdTheme();
   $('#st-surface').innerHTML = SURFACES.map(([id, name, sub, bg]) => `<button type="button" class="acc-it ${UI.surface === id ? 'on' : ''}" data-surf="${id}" role="radio" aria-checked="${UI.surface === id}"><span class="acc-sw" style="background:${bg}"></span><span><b>${name}</b><small>${sub}</small></span></button>`).join('');
   $('#st-wi').value = UI.wi; $('#st-wi-v').textContent = UI.wi + '%';
   $('#st-op').value = UI.op; $('#st-op-v').textContent = UI.op === 50 ? 'Vừa' : UI.op < 50 ? `Đục ${Math.round((50 - UI.op) * 2)}%` : `Trong ${Math.round((UI.op - 50) * 2)}%`;
@@ -4765,7 +4826,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng tính', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.9.8';
+const APP_VERSION = '1.9.9';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -6477,6 +6538,7 @@ function renderNoteDetail(){
   if (keepY) $('#ne-scroll').scrollTop = keepY;
   $('#ne-scroll').addEventListener('scroll', npClipSoon, {passive:true});
   pdfObserve(); docTrack(!keepY);
+  if (document.body.classList.contains('rd-desk')) rdBgPaint();
   if (S.read) readSetup(n);
   if (findOpen && FIND.q) { $('#ne-find').hidden = false; $('#find-q').value = FIND.q; runFind(); }
 }
@@ -9621,7 +9683,7 @@ var PDF_DOCS = new Map(), PDF_IMG = new Map();
 const RD_TABS = [['home', 'Trang chủ', 'home'], ['lib', 'Thư viện', 'books'], ['notes', 'Ghi chú', 'bmark']];
 const RD_LIB = [['author', 'Tác giả'], ['coll', 'Bộ sưu tập'], ['type', 'Loại tệp'], ['folder', 'Thư mục'], ['status', 'Trạng thái']];
 const RD_DETAIL = {author:'Tác giả', coll:'Bộ sưu tập', tags:'Thẻ', lang:'Ngôn ngữ', rating:'Xếp hạng', annot:'Chú thích', notes:'Ghi chú', pages:'Trang', prog:'Tiến trình', type:'Loại tệp', size:'Dung lượng'};
-const RSET_DEF = {gest:{pinch:true, dbl:true, edge:true, swipe:true, pull:true}, view:'list', sort:'opened', asc:false, lib:'author', start:'home', goal:100, badge:true, uniform:false, dimDone:true, round:true, mTitle:true, mAuthor:true,
+const RSET_DEF = {dtheme:'dark', gest:{pinch:true, dbl:true, edge:true, swipe:true, pull:true}, view:'list', sort:'opened', asc:false, lib:'author', start:'home', goal:100, badge:true, uniform:false, dimDone:true, round:true, mTitle:true, mAuthor:true,
   detail:[['author', 1], ['coll', 1], ['tags', 1], ['lang', 0], ['rating', 1], ['annot', 1], ['notes', 1], ['pages', 1], ['prog', 1], ['type', 0], ['size', 0]]};
 function rdset(){
   const o = nset(); if (typeof o.reader !== 'object' || !o.reader || Array.isArray(o.reader)) o.reader = {};
