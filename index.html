@@ -1745,6 +1745,67 @@ button.h2-st{cursor:pointer}
 .bsh-list button small{font-size:12px;color:var(--muted)}
 .bsh-list button.danger{color:#c92a2a;font-weight:600}.bsh-list button.danger i{background:#c92a2a}
 @media (hover:hover){.bsh-quick button:hover{box-shadow:var(--glow);animation:fx-bump .5s cubic-bezier(.3,.7,.4,1)}.bsh-list button:hover{background:var(--hover)}}
+
+/* 1.9.8 — màn đọc mới + thao tác chạm */
+.note-ed.rd2{background:var(--rd-bg,transparent)}
+:root:not([data-theme=dark]) .note-ed.rd2:not(.eink){--rd-bg:#f7f0e3}
+:root:not([data-theme=dark]) .note-ed.rd2:not(.eink) .npage:not(.tinted){background:#f7f0e3;color:#2b2520;box-shadow:none;border-color:transparent}
+.note-ed.rd2 .ne-head,.note-ed.rd2 #rbar{display:none!important}
+.note-ed.rd2 .ne-scroll{padding-top:60px;padding-bottom:calc(120px + var(--sab))}
+.note-ed.rd2 .ntext{font-family:var(--rff,"Literata",Georgia,serif)}
+.note-ed.rd2 .ntext,.note-ed.rd2 .ntext *{-webkit-user-select:text;user-select:text}
+.rd2-top,.rd2-bot{position:absolute;left:0;right:0;z-index:8;font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif;transition:transform .25s cubic-bezier(.3,1,.5,1),opacity .25s}
+.rd2-top{top:0;display:flex;align-items:center;gap:4px;padding:calc(8px + var(--sat)) 8px 8px;background:color-mix(in srgb,var(--rd-bg,var(--panel)) 96%,transparent);border-bottom:1px solid var(--rd-line,var(--border));transform:translateY(-110%);opacity:0;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+:root:not([data-theme=dark]) .note-ed.rd2:not(.eink){--rd-line:#e7dcc6;--rd-text:#2b2520;--rd-sub:#6b5d4b}
+.rd2-bot{bottom:0;padding:10px 16px calc(14px + var(--sab));background:color-mix(in srgb,var(--rd-bg,var(--panel)) 98%,#fff);border-top:1px solid var(--rd-line,var(--border));border-radius:20px 20px 0 0;transform:translateY(110%);opacity:0;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.rd2-top,.rd2-bot{pointer-events:none}
+.note-ed.rd2.bars .rd2-top,.note-ed.rd2.bars .rd2-bot{transform:none;opacity:1;pointer-events:auto}
+.rd2-b{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;color:var(--rd-text,var(--text));border-radius:12px;cursor:pointer}
+.rd2-b.mk{color:#c2410c}
+.rd2-b.mk.on .ic{fill:currentColor}
+.rd2-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.rd2-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rd-text,var(--text))}
+.rd2-t span{font-size:12px;color:var(--rd-sub,var(--muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-sl{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--rd-sub,var(--muted));font-variant-numeric:tabular-nums}
+.rd2-sl>span{min-width:24px;text-align:center}
+.rd2-track{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none;--f:0%}
+.rd2-track::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;border-radius:99px;background:var(--rd-line,var(--border))}
+.rd2-fill{position:absolute;left:0;top:11px;height:6px;width:var(--f);border-radius:99px;background:linear-gradient(90deg,#e8590c,#ffa94d,#e8590c);background-size:200% 100%;animation:gbflow 2.6s linear infinite;box-shadow:0 0 8px #ffa94d}
+.rd2-knob{position:absolute;left:var(--f);top:5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #e8590c;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .15s}
+.rd2-track.drag .rd2-knob{transform:scale(1.35)}
+.rd2-bub{position:absolute;left:var(--f);bottom:34px;transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:10px;background:#2b2520;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);pointer-events:none}
+.rd2-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+.rd2-btns button{border:0;background:none;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:11px;color:var(--rd-text,var(--text));cursor:pointer;border-radius:12px}
+.rd2-aa{font-size:18px;line-height:22px;font-family:"Literata",Georgia,serif}
+.rd2-hint{position:absolute;left:16px;right:16px;bottom:calc(150px + var(--sab));z-index:7;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:14px;background:#2b2520;color:#fff;font-size:13px;font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.rd2-hint span{flex:1}
+.rd2-hint button{height:36px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:#ffe066;color:#2b2520;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.rd2-hint button.x{background:transparent;color:#fff;padding:0;display:grid;place-items:center}
+.rd2-sel{position:absolute;z-index:9;display:flex;gap:2px;padding:4px;border-radius:14px;background:#2b2520;box-shadow:0 10px 24px -8px rgba(0,0,0,.55)}
+.rd2-sel button{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif}
+.rd2-sel button:first-child{color:#ffe066}
+@media (hover:hover){.rd2-btns button:hover,.rd2-b:hover{background:var(--hover)}}
+/* đọc sách: thanh trên / dưới mới */
+.bk-tt{flex:1;min-width:0;display:flex;flex-direction:column}
+.bk-tt .bk-title{flex:none;padding:0 6px}
+.bk-ch{font-size:12px;opacity:.65;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-top .icon-btn,.bk-bot button{min-width:44px;min-height:44px}
+.bk-mk{color:#c2410c!important}
+.bk-bot{display:block!important;padding:8px 16px calc(12px + var(--sab))!important;border-top:1px solid color-mix(in srgb,var(--bk-tx,#222) 12%,transparent)}
+.bk-bot .rd2-btns button{color:inherit}
+.bk-bot .rd2-sl{color:inherit;opacity:.85}
+/* vuốt dòng sách */
+.rbk-row{touch-action:pan-y;position:relative}
+.rbk-row.swiping{transform:translateX(var(--sx,0));transition:none!important;animation:none!important}
+.rbk-row.swiping::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1}
+.rbk-row.sw-r{box-shadow:-8px 0 0 #c2410c inset,var(--glass-hi,none)}
+.rbk-row.sw-l{box-shadow:8px 0 0 #c2410c inset,var(--glass-hi,none)}
+.rd-undo{position:fixed;left:50%;bottom:calc(100px + var(--sab));transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:14px;background:#141827;color:#fff;font-size:13px;box-shadow:0 10px 26px -8px rgba(0,0,0,.5);animation:pop .16s ease-out;font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif}
+.rd-undo button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#ffd8a8;font:inherit;font-weight:700;cursor:pointer}
+
+.book.doc .bk-flow{font-family:var(--rff,"Literata",Georgia,serif)}
+:root:not([data-theme=dark]) .book.doc:not(.eink){--bk-pg:#f7f0e3;--bk-tx:#2b2520}
+.rd-undo{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4704,7 +4765,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng tính', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.9.7';
+const APP_VERSION = '1.9.8';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -9051,8 +9112,8 @@ function readPanelHTML(n, data){
   else if (tab === 'bm') body = `<button type="button" class="btn sm rp-add" data-rd="mark">${ic('bmarkAdd', 15)} Thêm vị trí đang đọc vào Dấu trang</button>`
     + (bms.length ? bms.map(b => `<div class="rp-bm"><button type="button" class="rp-it" data-rgo="b${esc(b.id)}">${ic('bmark', 15)}<span>${esc(b.t || 'Dấu trang')}</span><small>${Math.round(b.f * 100)}%</small></button><button type="button" class="icon-btn" data-rbdel="${esc(b.id)}" title="Xoá dấu trang">${ic('x', 14)}</button></div>`).join('')
       : '<p class="rp-empty">Chưa có dấu trang. Bấm nút dấu trang để lưu chỗ đang đọc — đồng bộ sang các máy khác.</p>');
-  else body = data.hls.length ? data.hls.map((h, i) => `<button type="button" class="rp-it rp-hl" data-rgo="h${i}"><i class="rp-sw ${h.kind === 'Gạch chân' ? 'u' : ''}" style="${h.col ? (h.kind === 'Tô nền' ? 'background:' : 'background:') + esc(h.col) : ''}"></i><span>${esc(h.t.length > 160 ? h.t.slice(0, 158) + '…' : h.t)}<small>${h.kind}</small></span></button>`).join('')
-    : '<p class="rp-empty">Chưa có đoạn nào được tô nền, đổi màu chữ hay gạch chân. Các đoạn đó sẽ tự gom về đây.</p>';
+  else body = (n.doc && innerWidth <= 860 && !BK.el ? `<button type="button" class="btn sm rp-add" data-r2="edit">${ic('pen', 15)} Viết, vẽ, tô dạ quang lên tài liệu</button>` : '') + (data.hls.length ? data.hls.map((h, i) => `<button type="button" class="rp-it rp-hl" data-rgo="h${i}"><i class="rp-sw ${h.kind === 'Gạch chân' ? 'u' : ''}" style="${h.col ? (h.kind === 'Tô nền' ? 'background:' : 'background:') + esc(h.col) : ''}"></i><span>${esc(h.t.length > 160 ? h.t.slice(0, 158) + '…' : h.t)}<small>${h.kind}</small></span></button>`).join('')
+    : '<p class="rp-empty">Chưa có đoạn nào được tô nền, đổi màu chữ hay gạch chân. Giữ chữ rồi kéo để tô sáng, các đoạn đó sẽ tự gom về đây.</p>');
   return `<div class="rp-head"><div class="rp-tabs">${tabs.map(([k, l, i, c]) => `<button type="button" data-rtab="${k}" class="${k === tab ? 'on' : ''}" title="${l}">${ic(i, 16)}<span>${l}</span>${c !== '' && c ? `<em>${c}</em>` : ''}</button>`).join('')}</div>
     <button type="button" class="icon-btn rp-x" data-rd="panel" title="Thu gọn">${ic('chevR', 18)}</button></div><div class="rp-body">${body}</div>`;
 }
@@ -9069,6 +9130,136 @@ function readSetup(n){
     <div class="rd-scrim" data-rd="panel"></div><aside class="rdpanel glass" id="rdpanel" aria-label="Mục lục, dấu trang, ghi chú"></aside>`);
   readPanelFill();
   const sc = $('#ne-scroll'); sc.addEventListener('scroll', readPanelPos, {passive:true}); readPanelPos();
+  if (n.doc && innerWidth <= 860) rd2Setup(n, E, sc);
+}
+/* ===== Màn đọc mới (bản chốt): thanh trên / dưới ẩn khi đọc, vùng chạm, kéo tiến độ, chụm 2 ngón, tô sáng ===== */
+const RD_GEST = [['pinch', 'Chụm hai ngón', 'Đổi cỡ chữ (EPUB, Word…) hoặc phóng to PDF'], ['dbl', 'Chạm 2 lần góc trên bên phải', 'Thêm / bỏ dấu trang'], ['edge', 'Vuốt từ mép trái vào', 'Mở Mục lục (chừa 24px sát mép cho nút Quay lại của Android)'], ['swipe', 'Vuốt dòng sách trong danh sách', 'Sang phải: Yêu thích · sang trái: Đọc sau'], ['pull', 'Vuốt xuống ở đầu trang sách', 'Về Thư viện (chỉ khi đọc lật trang ngang)']];
+const gestOn = k => rdset().gest[k] !== false;
+function rdReadNow(n){ if (innerWidth > 860 || curNote() !== n || S.read) return; S.read = true; renderNoteDetail(); }
+function rdExit(){ closeBook(true); leaveNote(); S.sel = null; S.reveal = false; document.body.classList.remove('show-detail'); render(); }
+function rdChapter(sc){
+  const top = sc.getBoundingClientRect().top + 90; let ch = '';
+  for (const t of RD.toc) { if (t.el.getBoundingClientRect().top <= top) ch = t.t; else break; }
+  return ch;
+}
+function rdBmAt(n, f){ return (n.bookmarks || []).find(b => Math.abs(b.f - f) < .012); }
+function rd2Upd(){
+  const n = curNote(), E = $('.note-ed.rd2'), sc = $('#ne-scroll'); if (!n || !E || !sc) return;
+  const f = readFrac(), tot = Math.max(1, docPages(n)), cur = Math.min(tot, Math.max(1, Math.round(f * (tot - 1)) + 1));
+  E.querySelector('#rd2-a').textContent = cur; E.querySelector('#rd2-b').textContent = tot;
+  E.querySelector('.rd2-track').style.setProperty('--f', (f * 100).toFixed(2) + '%');
+  const ch = rdChapter(sc); E.querySelector('#rd2-ch').textContent = ch || `Trang ${cur} / ${tot}`;
+  const m = !!rdBmAt(n, f), mb = E.querySelector('[data-r2=mark]'); mb.classList.toggle('on', m); mb.innerHTML = ic(m ? 'bmark' : 'bmarkAdd', 22); mb.setAttribute('aria-label', m ? 'Bỏ dấu trang' : 'Thêm dấu trang');
+}
+function rd2Mark(n, f, text){
+  const b = rdBmAt(n, f);
+  if (b) { bmDel(n, b.id); toast('Đã bỏ dấu trang', 'bmark'); }
+  else { n.bookmarks = [...(n.bookmarks || []), {id:uid(), f:Math.round(f * 1e4) / 1e4, t:text || '', at:Date.now()}].sort((a, c) => a.f - c.f).slice(0, 80); touchNote(n); toast('Đã thêm dấu trang', 'bmark'); }
+}
+function rd2Bars(E, on){ E.classList.toggle('bars', on ?? !E.classList.contains('bars')); clearTimeout(E._bt); }
+/* thanh tiến độ kéo được, số trang nổi trên ngón tay */
+function slideWire(track, total, onMove, onEnd){
+  const bub = track.querySelector('.rd2-bub'); let on = false;
+  const at = e => { const r = track.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
+  const show = f => { const t = total(), pg = Math.min(t, Math.round(f * (t - 1)) + 1); track.style.setProperty('--f', (f * 100).toFixed(2) + '%'); bub.hidden = false; bub.textContent = `Trang ${pg} / ${t}`; onMove(f, pg); };
+  track.addEventListener('pointerdown', e => { on = true; track.setPointerCapture(e.pointerId); track.classList.add('drag'); show(at(e)); e.preventDefault(); });
+  track.addEventListener('pointermove', e => { if (on) show(at(e)); });
+  const up = e => { if (!on) return; on = false; track.classList.remove('drag'); bub.hidden = true; onEnd && onEnd(at(e)); };
+  track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+}
+const rdSlider = () => `<div class="rd2-sl"><span id="rd2-a">1</span><div class="rd2-track" role="slider" aria-label="Kéo để nhảy trang" tabindex="0"><i class="rd2-fill"></i><em class="rd2-knob"></em><b class="rd2-bub" hidden></b></div><span id="rd2-b">1</span></div>`;
+const rdBtns = flip => `<div class="rd2-btns"><button type="button" data-r2="toc">${ic('toc', 22)}<span>Mục lục</span></button><button type="button" data-r2="notes">${ic('hlList', 22)}<span>Ghi chú</span></button><button type="button" data-r2="flip">${ic(flip ? 'text' : 'bookOpen', 22)}<span>${flip ? 'Cuộn dọc' : 'Lật trang'}</span></button><button type="button" data-r2="look"><b class="rd2-aa">Aa</b><span>Giao diện</span></button></div>`;
+function rd2Setup(n, E, sc){
+  E.classList.add('rd2');
+  const text = n.doc.kind !== 'pdf';
+  E.insertAdjacentHTML('beforeend', `<div class="rd2-top" id="rd2-top"><button type="button" class="rd2-b" data-r2="back" aria-label="Về Thư viện">${ic('chevL', 24)}</button><div class="rd2-t"><b>${esc(n.title || n.doc.name)}</b><span id="rd2-ch"></span></div>
+      <button type="button" class="rd2-b mk" data-r2="mark" aria-label="Thêm dấu trang"></button><button type="button" class="rd2-b" data-r2="find" aria-label="Tìm trong sách">${ic('search', 22)}</button></div>
+    <div class="rd2-bot" id="rd2-bot">${rdSlider()}${rdBtns(false)}</div>
+    ${text && !rdset().hintHl ? `<div class="rd2-hint" id="rd2-hint">${ic('marker', 18)}<span>Giữ chữ rồi kéo để tô sáng</span><button type="button" data-r2="notes">Ghi chú</button><button type="button" class="x" data-r2="hintx" aria-label="Ẩn gợi ý">${ic('x', 16)}</button></div>` : ''}
+    <div class="rd2-sel" id="rd2-sel" hidden><button type="button" data-r2s="hl">${ic('marker', 17)}Tô sáng</button><button type="button" data-r2s="ul">${ic('text', 17)}Gạch chân</button><button type="button" data-r2s="note">${ic('hlList', 17)}Ghi chú</button></div>`);
+  rd2Bars(E, true); E._bt = setTimeout(() => E.classList.remove('bars'), 2600);
+  rd2Upd(); let st = 0, lastY = sc.scrollTop;
+  sc.addEventListener('scroll', () => { if (Math.abs(sc.scrollTop - lastY) > 40 && E.classList.contains('bars') && !E.querySelector('.rd2-track.drag')) E.classList.remove('bars'); lastY = sc.scrollTop; cancelAnimationFrame(st); st = requestAnimationFrame(rd2Upd); }, {passive:true});
+  slideWire(E.querySelector('.rd2-track'), () => Math.max(1, docPages(n)), f => { sc.scrollTop = f * (sc.scrollHeight - sc.clientHeight); }, () => rd2Upd());
+  E.addEventListener('click', e => {
+    const b = e.target.closest('[data-r2]'), sb = e.target.closest('[data-r2s]');
+    if (sb) return rd2Markup(sb.dataset.r2s);
+    if (!b) return;
+    const k = b.dataset.r2;
+    if (k === 'back') return rdExit();
+    if (k === 'mark') { const r = sc.getBoundingClientRect(); rd2Mark(n, readFrac(), textAt(r.left + 40, r.top + 60, sc)); readPanelFill(); return rd2Upd(); }
+    if (k === 'find') { E.classList.remove('bars'); return openFind(); }
+    if (k === 'toc' || k === 'notes') { rd2Hint(false); return rsave({tab:k === 'toc' ? 'toc' : 'hl'}).then(() => { readPanelFill(); readPanel(true); }); }
+    if (k === 'flip') return (n.cards.some(c => c.type === 'pdf') ? pdfPrepAll($('#cards')) : Promise.resolve()).then(() => openBook(n));
+    if (k === 'look') return lookMenu(b, kk => { const E2 = $('.note-ed.read'); if (E2) readLook(E2); if (BK.el) { readLook(BK.el); if (kk === 'fs' || kk === 'ff' || !kk) bookRelayout(); } });
+    if (k === 'hintx') return rd2Hint(false);
+    if (k === 'edit') { S.read = false; renderNoteDetail(); }
+  });
+  /* chạm: mép trái / phải lật một màn, giữa hiện / ẩn thanh, 2 lần góc trên phải = dấu trang, vuốt từ mép trái = Mục lục, chụm 2 ngón */
+  const pts = new Map(); let t0 = null, tapT = 0, lastTap = 0, pinch = null;
+  const ta = () => { sc.style.touchAction = !text && (n._pz || 1) > 1.01 ? 'pan-x pan-y' : 'pan-y'; }; ta();
+  sc.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pts.size === 2 && gestOn('pinch')) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y) || 1, fs:rset().fs, z:+(n._pz || 1)}; t0 = null; return; }
+    if (pts.size === 1) t0 = {x:e.clientX, y:e.clientY, t:Date.now()};
+  });
+  sc.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()], k = Math.hypot(a.x - b.x, a.y - b.y) / pinch.d;
+      if (text) { const fs = clamp(Math.round(pinch.fs * k / 5) * 5, 70, 180); E.style.setProperty('--rfs', String(fs / 100)); pinch.v = fs; }
+      else { const z = clamp(pinch.z * k, 1, 3); n._pz = z; $('#npage').style.width = (z * 100) + '%'; $('#npage').style.maxWidth = 'none'; pinch.v = z; }
+    }
+  });
+  const up = e => {
+    const was = pts.has(e.pointerId); pts.delete(e.pointerId); if (!was) return;
+    if (pinch) { if (!pts.size) { if (text && pinch.v) rsave({fs:pinch.v}); if (!text) { layoutPage(); ta(); } pinch = null; } t0 = null; return; }
+    if (!t0 || e.type === 'pointercancel') return;
+    const dx = e.clientX - t0.x, dy = e.clientY - t0.y, r = sc.getBoundingClientRect(), x0 = t0.x - r.left; t0 = null;
+    if (gestOn('edge') && x0 >= 24 && x0 <= 64 && dx > 60 && Math.abs(dy) < 50) { readPanel(true); return; }
+    if (Math.hypot(dx, dy) > 10 || Date.now() - (lastTap || 0) < 0) return;
+    if (e.target.closest('a, button, input, .lnk, .lprev, .ci, .pdf-miss') || String(getSelection()).trim()) return;
+    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    const corner = gestOn('dbl') && fx > .75 && fy < .22, now = Date.now();
+    if (corner && now - lastTap < 320) { clearTimeout(tapT); lastTap = 0; rd2Mark(n, readFrac(), textAt(r.left + 40, r.top + 60, sc)); readPanelFill(); rd2Upd(); return; }
+    lastTap = now;
+    const act = () => { if (fx < .25) sc.scrollBy({top:-(sc.clientHeight - 60), behavior:'smooth'}); else if (fx > .75) sc.scrollBy({top:sc.clientHeight - 60, behavior:'smooth'}); else rd2Bars(E); };
+    if (corner) tapT = setTimeout(act, 320); else act();
+  };
+  sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
+}
+function rd2Hint(show){ const h = $('#rd2-hint'); if (h && !show) { h.remove(); const o = rdset(); if (!o.hintHl) { o.hintHl = true; save({sync:false}); } } }
+/* giữ chữ rồi kéo → thanh nhỏ: Tô sáng, Gạch chân, Ghi chú (lưu thẳng vào tài liệu) */
+let rdSelT = 0;
+document.addEventListener('selectionchange', () => {
+  clearTimeout(rdSelT);
+  rdSelT = setTimeout(() => {
+    const bar = $('#rd2-sel'); if (!bar) return;
+    const sel = getSelection(), ok = sel.rangeCount && !sel.isCollapsed && String(sel).trim().length > 1;
+    const tx = ok && (sel.getRangeAt(0).commonAncestorContainer.nodeType === 1 ? sel.getRangeAt(0).commonAncestorContainer : sel.getRangeAt(0).commonAncestorContainer.parentElement).closest('#cards .ntext');
+    if (!tx) { bar.hidden = true; return; }
+    const r = sel.getRangeAt(0).getBoundingClientRect(), E = $('.note-ed.rd2').getBoundingClientRect();
+    bar.hidden = false; bar.style.left = clamp(r.left + r.width / 2 - E.left - bar.offsetWidth / 2, 8, E.width - bar.offsetWidth - 8) + 'px';
+    bar.style.top = Math.max(8, r.top - E.top - 56) + 'px';
+  }, 220);
+});
+async function rd2Markup(kind){
+  const n = curNote(), sel = getSelection(); if (!n || !sel.rangeCount || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0), base = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+  const tx = base.closest('#cards .ntext'), cid = tx && tx.closest('[data-cid]')?.dataset.cid, c = cid && n.cards.find(x => x.id === cid);
+  if (!c || c.type !== 'text') return;
+  const quote = String(sel).replace(/\s+/g, ' ').trim(), f = readFrac();
+  tx.contentEditable = 'true'; tx.setAttribute('inputmode', 'none');
+  document.execCommand('styleWithCSS', false, true);
+  if (kind === 'ul') document.execCommand('underline'); else document.execCommand('hiliteColor', false, '#ffe066');
+  c.html = sanitizeHTML(tx.innerHTML); tx.contentEditable = 'false'; tx.removeAttribute('inputmode'); sel.removeAllRanges();
+  $('#rd2-sel').hidden = true; rd2Hint(false); touchNote(n);
+  if (kind === 'note') {
+    const v = await ask({title:'Ghi chú cho đoạn này', msg:'“' + quote.slice(0, 140) + (quote.length > 140 ? '…' : '') + '”', ok:'Lưu', input:true, type:'text', placeholder:'Ý nghĩ của anh…', optional:true});
+    if (v !== null && v !== undefined) { n.bookmarks = [...(n.bookmarks || []), {id:uid(), f:Math.round(f * 1e4) / 1e4, t:('📝 ' + (String(v).trim() ? String(v).trim() + ' — ' : '') + '“' + quote.slice(0, 60) + '”').slice(0, 160), at:Date.now()}].sort((a, b) => a.f - b.f); touchNote(n); }
+  }
+  toast(kind === 'ul' ? 'Đã gạch chân' : kind === 'note' ? 'Đã tô sáng và lưu ghi chú' : 'Đã tô sáng', 'marker');
+  readPanelFill();
 }
 function readPanelFill(){
   const n = curNote(), P = $('#rdpanel'); if (!n || !P) return;
@@ -9175,38 +9366,62 @@ function openBook(n){
   if (BK.el) closeBook(true);
   const st = noteStyle(n), bg = okHex(st.bg), cards = $('#cards'); if (!cards) return;
   const f0 = readFrac(), el = document.createElement('div');
-  el.id = 'book'; el.className = 'book'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Đọc sách');
+  el.id = 'book'; el.className = 'book' + (n.doc ? ' doc' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Đọc sách');
   if (bg) { el.style.setProperty('--bk-pg', bg); el.style.setProperty('--bk-tx', pageTextColor(bg)); }
   const body = cards.cloneNode(true); body.removeAttribute('id');
   body.querySelectorAll('.ncard-bar, .ci-add, .cbtn, .sh-rs, script').forEach(x => x.remove());
   body.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   body.querySelectorAll('input, button, textarea, select').forEach(x => { x.disabled = true; x.tabIndex = -1; });
   body.querySelectorAll('[contenteditable]').forEach(x => x.setAttribute('contenteditable', 'false'));
-  el.innerHTML = `<div class="bk-top"><button type="button" class="icon-btn" data-rd="close" title="Đóng (Esc)">${ic('x', 20)}</button><b class="bk-title">${esc(n.title || 'Không tiêu đề')}</b>
-      <button type="button" class="icon-btn" data-rd="panel" title="Mục lục, dấu trang, ghi chú">${ic('toc', 20)}</button>
+  el.innerHTML = `<div class="bk-top"><button type="button" class="icon-btn" data-rd="close" title="Quay lại (Esc)" aria-label="Quay lại">${ic('chevL', 22)}</button><div class="bk-tt"><b class="bk-title">${esc(n.title || 'Không tiêu đề')}</b><span class="bk-ch" id="bk-ch"></span></div>
       <button type="button" class="icon-btn bk-mk" data-rd="mark" title="Thêm trang này vào Dấu trang">${ic('bmarkAdd', 20)}</button>
-      <button type="button" class="icon-btn" data-rd="look" title="Giao diện đọc">${ic('palette', 20)}</button></div>
+      <button type="button" class="icon-btn" data-bk2="find" title="Tìm trong sách" aria-label="Tìm trong sách">${ic('search', 20)}</button></div>
     <div class="bk-view" id="bk-view"><div class="bk-pg"><div class="bk-flow">${body.innerHTML}<span class="bk-end"></span></div></div><i class="bk-ribbon" hidden></i><i class="rd-fx" aria-hidden="true"></i></div>
-    <div class="bk-bot"><input type="range" id="bk-r" min="1" max="1" value="1" aria-label="Trang"><span id="bk-n">1 / 1</span></div>
+    <div class="bk-bot"><input type="range" id="bk-r" min="1" max="1" value="1" aria-label="Trang" hidden><span id="bk-n" hidden>1 / 1</span>${rdSlider()}${rdBtns(true)}</div>
     <div class="rd-scrim" data-rd="panel"></div><aside class="rdpanel glass bk-panel" aria-label="Mục lục, dấu trang, ghi chú"></aside>`;
   document.body.append(el); BK.el = el; BK.n = n; BK.page = 0; BK.busy = false;
   document.body.classList.add('book-open');
   readLook(el);
   const v = el.querySelector('#bk-view');
-  let sx = 0, sy = 0, st0 = 0, down = false;
-  v.addEventListener('pointerdown', e => { if (e.button) return; down = true; sx = e.clientX; sy = e.clientY; st0 = Date.now(); });
+  let sx = 0, sy = 0, st0 = 0, down = false, lastTap = 0, tapT = 0; const bp = new Map(); let pz = null;
+  v.addEventListener('pointerdown', e => {
+    if (e.button) return; bp.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (bp.size === 2 && gestOn('pinch')) { const [a, b] = [...bp.values()]; pz = {d:Math.hypot(a.x - b.x, a.y - b.y) || 1, fs:rset().fs}; down = false; return; }
+    down = true; sx = e.clientX; sy = e.clientY; st0 = Date.now();
+  });
+  v.addEventListener('pointermove', e => {
+    if (!bp.has(e.pointerId)) return; bp.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pz && bp.size >= 2) { const [a, b] = [...bp.values()]; pz.v = clamp(Math.round(pz.fs * Math.hypot(a.x - b.x, a.y - b.y) / pz.d / 5) * 5, 70, 180); el.style.setProperty('--rfs', String(pz.v / 100)); }
+  });
+  v.addEventListener('pointercancel', e => { bp.delete(e.pointerId); if (!bp.size && pz) { if (pz.v) rsave({fs:pz.v}).then(bookRelayout); pz = null; } down = false; });
   v.addEventListener('pointerup', e => {
+    bp.delete(e.pointerId);
+    if (pz) { if (!bp.size) { if (pz.v) rsave({fs:pz.v}).then(bookRelayout); pz = null; } return; }
     if (!down) return; down = false;
     if (e.target.closest('.lnk, .lprev, a')) return;
-    const dx = e.clientX - sx, dy = e.clientY - sy, R = rset(), r = v.getBoundingClientRect();
+    const dx = e.clientX - sx, dy = e.clientY - sy, R = rset(), r = v.getBoundingClientRect(), x0 = sx - r.left;
+    if (gestOn('edge') && x0 >= 24 && x0 <= 64 && dx > 60 && Math.abs(dy) < 50) { bookPanelFill(); return bookPanel(true); }
+    if (gestOn('pull') && R.dir !== 'v' && dy > 90 && Math.abs(dx) < 50 && sy - r.top < r.height * .4) { closeBook(true); return rdExit(); }
     if (Math.max(Math.abs(dx), Math.abs(dy)) > 36) { const d = R.dir === 'v' && Math.abs(dy) > Math.abs(dx) ? dy : Math.abs(dx) >= Math.abs(dy) ? dx : 0; if (d) return bookGo(BK.page + (d < 0 ? 1 : -1)); return; }
     if (Date.now() - st0 > 600) return;
     const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-    const z = R.dir === 'v' ? fy : fx;
-    if (z < 0.3) bookGo(BK.page - 1); else if (z > 0.7) bookGo(BK.page + 1); else el.classList.toggle('bars-off');
+    const z = R.dir === 'v' ? fy : fx, corner = gestOn('dbl') && fx > .75 && fy < .2, now = Date.now();
+    if (corner && now - lastTap < 320) { clearTimeout(tapT); lastTap = 0; const ex = bookMarkHere(); if (ex) bmDel(BK.n, ex.id); else bmAdd(BK.n, BK.pages > 1 ? BK.page / (BK.pages - 1) : 0, bookPageText()); bookPanelFill(); return bookUpd(); }
+    lastTap = now;
+    const act = () => { if (z < 0.25) bookGo(BK.page - 1); else if (z > 0.75) bookGo(BK.page + 1); else el.classList.toggle('bars-off'); };
+    if (corner) tapT = setTimeout(act, 320); else act();
   });
   v.addEventListener('wheel', e => { e.preventDefault(); if (Date.now() - BK.wheelAt < 380 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8) return; BK.wheelAt = Date.now(); bookGo(BK.page + ((e.deltaY || e.deltaX) > 0 ? 1 : -1)); }, {passive:false});
   el.querySelector('#bk-r').addEventListener('input', e => bookGo(+e.target.value - 1, true));
+  slideWire(el.querySelector('.rd2-track'), () => BK.pages, (f, pg) => bookGo(pg - 1, true), () => bookUpd());
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-r2], [data-bk2]'); if (!b) return;
+    const k = b.dataset.r2 || b.dataset.bk2;
+    if (k === 'toc' || k === 'notes') return rsave({tab:k === 'toc' ? 'toc' : 'hl'}).then(() => { bookPanelFill(); bookPanel(true); });
+    if (k === 'flip') return closeBook();
+    if (k === 'look') return lookMenu(b, kk => { readLook(el); if (kk === 'fs' || kk === 'ff' || !kk) bookRelayout(); const E2 = $('.note-ed.read'); if (E2) readLook(E2); });
+    if (k === 'find') { closeBook(); return openFind(); }
+  });
   addEventListener('keydown', bookKey, true); addEventListener('resize', bookRelayout);
   bookLayout(f0); bookPanelFill();
   el.classList.toggle('rp-open', innerWidth > 860 && false);
@@ -9254,6 +9469,8 @@ function bookPageText(){ const v = BK.el.querySelector('#bk-view').getBoundingCl
 function bookUpd(){
   const el = BK.el; if (!el) return;
   el.querySelector('#bk-n').textContent = `${BK.page + 1} / ${BK.pages}`;
+  { const a = el.querySelector('#rd2-a'), b2 = el.querySelector('#rd2-b'), tr = el.querySelector('.rd2-track'); if (a) { a.textContent = BK.page + 1; b2.textContent = BK.pages; if (!tr.classList.contains('drag')) tr.style.setProperty('--f', (BK.pages > 1 ? BK.page / (BK.pages - 1) * 100 : 0).toFixed(2) + '%'); }
+    const ch = el.querySelector('#bk-ch'); if (ch) { let c = ''; for (const t of BK.toc) { if (bookPageOf(t.el) <= BK.page) c = t.t; else break; } ch.textContent = c || `Trang ${BK.page + 1} / ${BK.pages}`; } }
   if (BK.n && BK.n.doc && BK.pages > 1) docProgress(BK.n, BK.page / (BK.pages - 1));
   const r = el.querySelector('#bk-r'); r.max = BK.pages; r.value = BK.page + 1;
   const m = !!bookMarkHere(); el.querySelector('.bk-ribbon').hidden = !m; el.querySelector('.bk-mk').classList.toggle('on', m);
@@ -9404,12 +9621,13 @@ var PDF_DOCS = new Map(), PDF_IMG = new Map();
 const RD_TABS = [['home', 'Trang chủ', 'home'], ['lib', 'Thư viện', 'books'], ['notes', 'Ghi chú', 'bmark']];
 const RD_LIB = [['author', 'Tác giả'], ['coll', 'Bộ sưu tập'], ['type', 'Loại tệp'], ['folder', 'Thư mục'], ['status', 'Trạng thái']];
 const RD_DETAIL = {author:'Tác giả', coll:'Bộ sưu tập', tags:'Thẻ', lang:'Ngôn ngữ', rating:'Xếp hạng', annot:'Chú thích', notes:'Ghi chú', pages:'Trang', prog:'Tiến trình', type:'Loại tệp', size:'Dung lượng'};
-const RSET_DEF = {view:'list', sort:'opened', asc:false, lib:'author', start:'home', goal:100, badge:true, uniform:false, dimDone:true, round:true, mTitle:true, mAuthor:true,
+const RSET_DEF = {gest:{pinch:true, dbl:true, edge:true, swipe:true, pull:true}, view:'list', sort:'opened', asc:false, lib:'author', start:'home', goal:100, badge:true, uniform:false, dimDone:true, round:true, mTitle:true, mAuthor:true,
   detail:[['author', 1], ['coll', 1], ['tags', 1], ['lang', 0], ['rating', 1], ['annot', 1], ['notes', 1], ['pages', 1], ['prog', 1], ['type', 0], ['size', 0]]};
 function rdset(){
   const o = nset(); if (typeof o.reader !== 'object' || !o.reader || Array.isArray(o.reader)) o.reader = {};
   const r = o.reader;   // sửa ngay trên đối tượng đang lưu (không tạo bản sao) để mọi thay đổi đều được giữ
-  for (const [k, v] of Object.entries(RSET_DEF)) if (!(k in r)) r[k] = Array.isArray(v) ? v.map(x => Array.isArray(x) ? x.slice() : x) : v; if (!Array.isArray(r.detail)) r.detail = RSET_DEF.detail.map(x => x.slice());
+  for (const [k, v] of Object.entries(RSET_DEF)) if (!(k in r)) r[k] = Array.isArray(v) ? v.map(x => Array.isArray(x) ? x.slice() : x) : v && typeof v === 'object' ? Object.assign({}, v) : v;
+  if (typeof r.gest !== 'object' || !r.gest) r.gest = {}; if (!Array.isArray(r.detail)) r.detail = RSET_DEF.detail.map(x => x.slice());
   for (const d of RSET_DEF.detail) if (!r.detail.some(x => x[0] === d[0])) r.detail.push(d.slice());
   r.detail = r.detail.filter(x => RD_DETAIL[x[0]]);
   if (!Array.isArray(r.colls)) r.colls = []; if (!Array.isArray(r.hidden)) r.hidden = []; if (typeof r.days !== 'object' || !r.days) r.days = {};
@@ -9766,6 +9984,51 @@ function closeBookSheet(now){
   addEventListener('pointerup', cancel); addEventListener('pointercancel', cancel); addEventListener('scroll', cancel, true);
   document.addEventListener('click', e => { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 }
+function showUndo(msg, undo){
+  let u = $('#rd-undo'); if (u) u.remove();
+  u = document.createElement('div'); u.id = 'rd-undo'; u.className = 'rd-undo'; u.setAttribute('role', 'status');
+  u.innerHTML = `<span>${esc(msg)}</span><button type="button">Hoàn tác</button>`; document.body.append(u);
+  u.querySelector('button').onclick = () => { u.remove(); undo(); };
+  setTimeout(() => u.remove(), 5000);
+}
+{
+  let D = null;
+  document.addEventListener('pointerdown', e => {
+    if (!S.vault || S.view !== 'notes' || S.nb !== '__reader' || RDR.sel || !gestOn('swipe') || e.pointerType === 'mouse') return;
+    const row = e.target.closest && e.target.closest('.rbk-row[data-rk]'); if (!row || e.target.closest('button')) return;
+    D = {row, x:e.clientX, y:e.clientY, id:e.pointerId, on:false};
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!D || e.pointerId !== D.id) return;
+    const dx = e.clientX - D.x, dy = e.clientY - D.y;
+    if (!D.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { D = null; return; } if (Math.abs(dx) > 12) { D.on = true; D.row.classList.add('swiping'); } else return; }
+    D.dx = dx; D.row.style.setProperty('--sx', dx + 'px'); D.row.classList.toggle('sw-r', dx > 80); D.row.classList.toggle('sw-l', dx < -80);
+  }, {passive:true});
+  const end = () => {
+    if (!D) return; const d = D; D = null; if (!d.on) return;
+    d.row.classList.remove('swiping', 'sw-r', 'sw-l'); d.row.style.removeProperty('--sx');
+    S.lpFired = true; setTimeout(() => { S.lpFired = false; }, 60);
+    const x = readerItems().find(y => y.key === d.row.dataset.rk); if (!x || Math.abs(d.dx || 0) < 80) return;
+    const fav = d.dx > 0, was = fav ? x.fav : x.later;
+    rdApply([x], (dd, n) => { if (fav) { if (was) delete n.fav; else n.fav = true; } else { if (was) delete dd.later; else dd.later = true; } });
+    showUndo(fav ? (was ? 'Đã bỏ yêu thích' : 'Đã thêm vào Yêu thích') : (was ? 'Đã bỏ khỏi Đọc sau' : 'Đã thêm vào Đọc sau'), () => rdApply([x], (dd, n) => { if (fav) { if (was) n.fav = true; else delete n.fav; } else { if (was) dd.later = true; else delete dd.later; } }));
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (S.lpFired && e.target.closest && e.target.closest('.rbk-row')) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+{   // giữ nút + để chọn nguồn: tệp trong máy, Google Drive, quét lại máy
+  let T = 0, fired = false;
+  const src = el => popMenu(el, [{label:'Tệp trong máy', sub:'PDF, EPUB, Word, PowerPoint, Excel…', icon:'upload', run:readerPick},
+    NATIVE ? {label:'Quét lại tài liệu trong máy', icon:'refresh', run:() => readerScan(true)} : {label:'Mở từ link Google Drive', icon:'cloud', run:readerDrive}], {cls:'pop-src'});
+  document.addEventListener('pointerdown', e => {
+    if (!S.vault || S.view !== 'notes' || S.nb !== '__reader' || e.button) return;
+    const b = e.target.closest && e.target.closest('#fab-new, [data-la=rpick]'); if (!b) return;
+    fired = false; clearTimeout(T); T = setTimeout(() => { fired = true; try { navigator.vibrate && navigator.vibrate(12); } catch {} src(b); }, 450);
+  }, true);
+  const stop = () => clearTimeout(T);
+  addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+  document.addEventListener('click', e => { if (fired && e.target.closest && e.target.closest('#fab-new, [data-la=rpick]')) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
 function renderReaderHome(){
   const D = $('#detail'); D.classList.remove('ed'); D.dataset.nid = '';
   D.innerHTML = `<div class="detail-inner rh rh-big">${readerDash()}</div>`;
@@ -9999,7 +10262,7 @@ async function readerOpen(f, open = true){
     n.doc.openedAt = now; if (f.dev != null) n.doc.dev = f.dev; if (f.dir && !n.doc.dir) n.doc.dir = f.dir;
     if (!n.doc.cover && n.doc.kind === 'pdf') pdfDoc(key).then(d => d && pdfCover(d)).then(c => { if (c) { n.doc.cover = c; n.updated = Date.now(); saveSoon(); } }).catch(() => {});
     if (n.doc.kind === 'pdf' && (f.file || f.bytes) && f.dev == null) { const u8 = await readerBytes(f); await rdCachePut(key, u8); PDF_DOCS.delete(key); }
-    saveSoon(); if (open) openNote(n.id); return n;
+    saveSoon(); if (open) { openNote(n.id); rdReadNow(n); } return n;
   }
   if (/^(doc|ppt|xls)$/.test(ext)) throw new Error('Định dạng Office cũ (.doc, .ppt, .xls) chưa đọc được. Hãy lưu lại thành .docx, .pptx, .xlsx hoặc PDF');
   if (!RD_OK.test(ext)) throw new Error('Chưa hỗ trợ định dạng .' + ext);
@@ -10028,7 +10291,7 @@ async function readerOpen(f, open = true){
   for (const k of ['author', 'lang', 'series', 'cover', 'tint']) if (meta[k] && !old[k]) n.doc[k] = meta[k];
   delete n.doc.stub;
   await save(); renderNav(analyze());
-  if (open) openNote(n.id); else renderNoteList();
+  if (open) { openNote(n.id); rdReadNow(n); } else renderNoteList();
   return n;
 }
 /* ảnh bìa nhỏ (≈220 px, JPEG) lưu trong ghi chú tài liệu để thư viện hiện bìa ở mọi máy */
@@ -10133,6 +10396,7 @@ function renderReaderSettings(){
   H.innerHTML = `<div class="sect"><h4>Bìa</h4><div class="tgls">${RD_COVER_OPTS.map(([k, l, sub]) => tg(k, l, sub)).join('')}</div></div>
     <div class="sect"><h4>Chi tiết sách</h4><p class="hint">Thông tin hiện dưới tên sách ở kiểu xem Danh sách. Dùng mũi tên để đổi thứ tự.</p>
       <ul class="rd-det">${o.detail.map(([k, on], i) => `<li><span class="rd-mv"><button type="button" class="icon-btn" data-rdmv="${i}|-1" ${i ? '' : 'disabled'} aria-label="Lên">${ic('chevU', 15)}</button><button type="button" class="icon-btn" data-rdmv="${i}|1" ${i < o.detail.length - 1 ? '' : 'disabled'} aria-label="Xuống">${ic('chevD', 15)}</button></span><span class="rd-dn">${RD_DETAIL[k]}</span><label class="tgl" style="border:0;padding:0"><input type="checkbox" data-rddt="${i}" ${on ? 'checked' : ''}><i></i></label></li>`).join('')}</ul></div>
+    <div class="sect"><h4>Thao tác chạm</h4><div class="tgls">${RD_GEST.map(([k, l, sub]) => `<label class="tgl"><span>${l}<small>${sub}</small></span><input type="checkbox" data-rdg="${k}" ${o.gest[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div></div>
     <div class="sect"><h4>Đọc</h4>
       <div class="rl-row"><span>Mục tiêu hằng ngày</span><input type="number" id="rd-goal" min="5" max="2000" step="5" value="${o.goal}" style="width:90px"> <span>trang</span></div>
       <div class="rl-row"><span>Mở Reader vào</span><select id="rd-start"><option value="home" ${o.start === 'home' ? 'selected' : ''}>Trang chủ</option><option value="lib" ${o.start === 'lib' ? 'selected' : ''}>Thư viện</option></select></div>
@@ -10149,6 +10413,7 @@ function renderReaderSettings(){
     if (!H() || !H().contains(e.target) || !S.vault) return;
     const o = rdset(), t = e.target;
     if (t.dataset.rdo) o[t.dataset.rdo] = t.checked;
+    else if (t.dataset.rdg) o.gest[t.dataset.rdg] = t.checked;
     else if (t.dataset.rddt) o.detail[+t.dataset.rddt][1] = t.checked ? 1 : 0;
     else if (t.id === 'rd-goal') o.goal = clamp(Math.round(+t.value) || 100, 5, 2000);
     else if (t.id === 'rd-start') { o.start = t.value; delete UI.rtab; saveUI(); }
