@@ -161,7 +161,7 @@ textarea{resize:vertical;min-height:72px}
 
 /* ---------- dialogs ---------- */
 dialog.dlg{border:1px solid var(--border);border-radius:18px;padding:0;background:var(--panel);color:var(--text);box-shadow:0 24px 64px rgba(0,0,0,.25);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
-dialog.dlg::backdrop{background:rgba(10,13,22,.45);backdrop-filter:blur(3px)}
+dialog.dlg::backdrop{background:rgba(10,13,22,.45)}
 dialog.dlg[open]{animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .dlg form{display:flex;flex-direction:column;max-height:calc(100vh - 34px)}
@@ -403,8 +403,8 @@ input[type=text],input[type=password],input[type=search],input[type=url],input[t
 .item.sel{background:var(--glass-strong);border-color:var(--glass-edge);box-shadow:var(--glass-hi),0 4px 14px rgba(20,40,100,.08)}
 .card,.ncard{background:var(--panel);border:1px solid var(--glass-edge);border-radius:var(--radius);box-shadow:var(--glass-hi),var(--shadow)}
 .ncard-bar{background:transparent;border-bottom:1px solid var(--border)}
-dialog.dlg{border-radius:30px;background:var(--glass-strong)}
-dialog.dlg::backdrop{background:rgba(8,14,32,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog.dlg{border-radius:30px;background:linear-gradient(var(--glass-strong),var(--glass-strong)),var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog.dlg::backdrop{background:rgba(8,14,32,.42)}
 .toast{background:rgba(20,24,40,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.18);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.25)}
 [data-theme=dark] .toast{background:rgba(240,243,252,.82);color:#0b1020;border-color:rgba(255,255,255,.6)}
 .sync-box{border-radius:20px;background:var(--panel2);border:1px solid var(--glass-edge);box-shadow:var(--glass-hi)}
@@ -425,7 +425,7 @@ dialog.dlg::backdrop{background:rgba(8,14,32,.3);-webkit-backdrop-filter:blur(6p
   .app{padding:0;gap:0}
   .listpane,.sidebar,.detail{border-radius:0}
   .listpane{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
-  .sidebar{border-radius:0 30px 30px 0;background:var(--glass-strong)}
+  .sidebar{border-radius:0 30px 30px 0;background:linear-gradient(var(--glass-strong),var(--glass-strong)),var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}   /* ngăn kéo trượt: nền đặc, không kính mờ → mượt */
   .detail{background:var(--wall)}
   .list-head{position:sticky;top:0;z-index:4}
 }
@@ -1471,7 +1471,7 @@ body.rd-resizing .app{transition:none}
 .rs-wrap{position:fixed;inset:0;z-index:95;pointer-events:none}
 .rs-scrim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;transition:opacity .2s;pointer-events:auto}
 .rs-wrap.in .rs-scrim{opacity:1}
-.rs{position:absolute;left:0;right:0;bottom:0;max-height:min(86vh,720px);display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--panel,#fff) 94%,transparent);color:var(--text);box-shadow:0 -20px 50px -20px rgba(0,0,0,.45);transform:translateY(100%);transition:transform .25s cubic-bezier(.3,1,.5,1);pointer-events:auto;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif;padding-bottom:var(--sab,0px)}
+.rs{position:absolute;left:0;right:0;bottom:0;max-height:min(86vh,720px);display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:linear-gradient(var(--panel,#fff),var(--panel,#fff)),var(--bg,#fff);color:var(--text);box-shadow:0 -20px 50px -20px rgba(0,0,0,.45);transform:translateY(100%);transition:transform .25s cubic-bezier(.3,1,.5,1);pointer-events:auto;font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif;padding-bottom:var(--sab,0px)}
 .rs-wrap.in .rs{transform:none}
 .rs-wrap.dsk .rs-scrim{background:transparent}
 .rs-wrap.dsk .rs{left:auto;right:16px;top:64px;bottom:auto;width:400px;max-height:calc(100vh - 90px);border-radius:22px;transform:translateY(-8px) scale(.98);opacity:0;transition:transform .18s,opacity .18s;border:1px solid var(--glass-edge,var(--border));box-shadow:0 30px 70px -24px rgba(0,0,0,.55)}
@@ -1540,6 +1540,7 @@ body:not(.dict-off) .bks-dict{display:inline-flex!important}
 .book.desk .bk-top{grid-column:1/-1;grid-row:1;padding:10px 14px 8px;gap:6px;border-bottom:1px solid color-mix(in srgb,var(--bk-tx,#222) 10%,transparent)}
 .book.desk .bk-title{font-family:Literata,Georgia,serif;font-weight:600;opacity:1;font-size:calc(16px * var(--fs,1))}
 .bk-acts{display:flex;align-items:center;gap:2px}
+.bk-pgs{position:relative}.bk-pgs em{position:absolute;right:3px;bottom:3px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#f76707;color:#fff;font:700 10px/14px "Be Vietnam Pro",system-ui,sans-serif;text-align:center}
 .book.desk .bk-acts .icon-btn{min-width:40px;min-height:40px;border-radius:12px}
 .book.desk .bk-acts .icon-btn:hover{background:color-mix(in srgb,var(--bk-tx,#222) 8%,transparent)}
 .book.desk .bk-acts .icon-btn.on{color:#f76707;background:color-mix(in srgb,#f76707 12%,transparent)}
@@ -2035,9 +2036,9 @@ button.h2-st{cursor:pointer}
 .note-ed.rd2 .ntext{font-family:var(--rff,"Literata",Georgia,serif)}
 .note-ed.rd2 .ntext,.note-ed.rd2 .ntext *{-webkit-user-select:text;user-select:text}
 .rd2-top,.rd2-bot{position:absolute;left:0;right:0;z-index:8;font-family:"Be Vietnam Pro",var(--ff,system-ui),sans-serif;transition:transform .25s cubic-bezier(.3,1,.5,1),opacity .25s}
-.rd2-top{top:0;display:flex;align-items:center;gap:4px;padding:calc(8px + var(--sat)) 8px 8px;background:color-mix(in srgb,var(--rd-bg,var(--panel)) 96%,transparent);border-bottom:1px solid var(--rd-line,var(--border));transform:translateY(-110%);opacity:0;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.rd2-top{top:0;display:flex;align-items:center;gap:4px;padding:calc(8px + var(--sat)) 8px 8px;background:linear-gradient(var(--rd-bg,var(--panel)),var(--rd-bg,var(--panel))),var(--bg);border-bottom:1px solid var(--rd-line,var(--border));transform:translateY(-110%);opacity:0}
 :root:not([data-theme=dark]) .note-ed.rd2:not(.eink){--rd-line:#e7dcc6;--rd-text:#2b2520;--rd-sub:#6b5d4b}
-.rd2-bot{bottom:0;padding:10px 16px calc(14px + var(--sab));background:color-mix(in srgb,var(--rd-bg,var(--panel)) 98%,#fff);border-top:1px solid var(--rd-line,var(--border));border-radius:20px 20px 0 0;transform:translateY(110%);opacity:0;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.rd2-bot{bottom:0;padding:10px 16px calc(14px + var(--sab));background:linear-gradient(var(--rd-bg,var(--panel)),var(--rd-bg,var(--panel))),var(--bg);border-top:1px solid var(--rd-line,var(--border));border-radius:20px 20px 0 0;transform:translateY(110%);opacity:0}
 .rd2-top,.rd2-bot{pointer-events:none}
 .note-ed.rd2.bars .rd2-top,.note-ed.rd2.bars .rd2-bot{transform:none;opacity:1;pointer-events:auto}
 .rd2-b{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;color:var(--rd-text,var(--text));border-radius:12px;cursor:pointer}
@@ -2093,10 +2094,10 @@ button.h2-st{cursor:pointer}
 #rd-bg{display:none}
 @media (min-width:861px){
   body.rd-desk #rd-bg{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--rb,#1a0b2e);transition:background-color .3s}
-  #rd-bg i{position:absolute;border-radius:50%;filter:blur(115px);opacity:var(--rdgo,.55);transition:background-color .3s}
-  #rd-bg .g1{width:520px;height:520px;left:8%;top:-8%;background:var(--g1);animation:rdg 12s ease-in-out infinite alternate}
-  #rd-bg .g2{width:460px;height:460px;right:-4%;top:28%;background:var(--g2);filter:blur(120px)}
-  #rd-bg .g3{width:420px;height:420px;left:36%;bottom:-14%;background:var(--g3);filter:blur(110px)}
+  #rd-bg i{position:absolute;border-radius:50%;opacity:var(--rdgo,.55)}
+  #rd-bg .g1{width:900px;height:900px;left:calc(8% - 190px);top:calc(-8% - 190px);background:radial-gradient(closest-side,var(--g1),color-mix(in srgb,var(--g1) 72%,transparent) 32%,color-mix(in srgb,var(--g1) 26%,transparent) 64%,transparent);animation:rdg 12s ease-in-out infinite alternate}
+  #rd-bg .g2{width:840px;height:840px;right:calc(-4% - 190px);top:calc(28% - 190px);background:radial-gradient(closest-side,var(--g2),color-mix(in srgb,var(--g2) 72%,transparent) 32%,color-mix(in srgb,var(--g2) 26%,transparent) 64%,transparent)}
+  #rd-bg .g3{width:790px;height:790px;left:calc(36% - 185px);bottom:calc(-14% - 185px);background:radial-gradient(closest-side,var(--g3),color-mix(in srgb,var(--g3) 72%,transparent) 32%,color-mix(in srgb,var(--g3) 26%,transparent) 64%,transparent)}
   :root[data-theme=light] #rd-bg i{opacity:calc(var(--rdgo,.55) * .58)}
   @keyframes rdg{to{transform:translate(18vw,14vh) scale(1.15)}}
   body.rd-desk{background:var(--rb,#1a0b2e)}
@@ -2104,9 +2105,9 @@ button.h2-st{cursor:pointer}
   body.rd-desk.list-hidden .app,body.rd-desk.list-full .app{grid-template-columns:minmax(0,1fr)}
   body.rd-desk #split{display:none}
   body.rd-desk .menu-btn{display:inline-grid}
-  body.rd-desk .sidebar{position:fixed;left:18px;top:18px;bottom:18px;width:280px;z-index:40;transform:translateX(calc(-100% - 30px));transition:transform .25s cubic-bezier(.3,1,.5,1);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+  body.rd-desk .sidebar{position:fixed;left:18px;top:18px;bottom:18px;width:280px;z-index:40;transform:translateX(calc(-100% - 30px));transition:transform .25s cubic-bezier(.3,1,.5,1);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);background:linear-gradient(var(--glass-strong),var(--glass-strong)),var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   body.rd-desk.nav-open .sidebar{transform:none}
-  body.rd-desk .listpane,body.rd-desk .detail{background:rgba(255,255,255,var(--rdga,.07));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-radius:26px;box-shadow:0 20px 60px -24px rgba(0,0,0,.55)}
+  body.rd-desk .listpane,body.rd-desk .detail{background:rgba(255,255,255,var(--rdga,.07));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:26px;box-shadow:0 20px 60px -24px rgba(0,0,0,.55)}
   :root[data-theme=light] body.rd-desk .listpane,:root[data-theme=light] body.rd-desk .detail{background:rgba(255,255,255,var(--rdga,.66));border-color:#fff;box-shadow:0 20px 50px -24px rgba(112,72,232,.35)}
   :root[data-theme=light] body.rd-desk{--text:#1e1238}
   body.rd-desk .list-head{background:transparent}
@@ -5379,7 +5380,7 @@ const CARD_TYPES = {
   check:{name:'Việc cần làm', icon:'checklist', key:'C'}, audio:{name:'Ghi âm', icon:'mic'}, draw:{name:'Hình vẽ', icon:'palette', key:'D'}, table:{name:'Bảng tính', icon:'table'},
 };
 const MAX_FILE = 5 * 1024 * 1024;
-const APP_VERSION = '1.12.1';
+const APP_VERSION = '1.12.2';
 const nset = () => S.vault.settings.notes;
 const curNote = () => S.view === 'notes' && S.vault ? S.vault.notes.find(n => n.id === S.sel && !n.trashed) || null : null;
 const bookOf = id => S.vault && S.vault.notebooks.find(b => b.id === id);
@@ -9675,12 +9676,18 @@ const rset = () => Object.assign({}, READ_DEF, typeof nset().read === 'object' &
 var RD = {toc:[], hls:[], mob:false};
 async function rsave(patch){ nset().read = Object.assign(rset(), patch); await save({sync:false}); }
 /* biến giao diện đọc cho 1 khung (trang ở chế độ đọc hoặc khung sách) */
+/* nhiệt độ màu, độ sáng, hạt giấy: chỉ đổi lớp phủ .rd-fx nên kéo thanh trượt không phải tính lại cả cuốn sách */
+function readFx(el, R){
+  const fx = el && el.querySelector('.rd-fx'); if (!fx) return; R = R || rset();
+  const t = clamp(+R.temp || 0, 0, 50);   // 0 = nền nguyên bản, 50 = vàng ấm nhất (giá trị âm của bản cũ coi như 0)
+  fx.style.setProperty('--grain', R.eink ? String(clamp(+R.grain, 0, 100) / 100 * .55) : '0');
+  fx.style.setProperty('--tint', R.eye ? 'rgba(255,168,70,.24)' : t > 0 ? `rgba(255,176,56,${(t / 50 * .46).toFixed(3)})` : 'transparent');
+  fx.style.setProperty('--rdim', String(clamp(+R.dim || 0, 0, 70) / 100));
+}
 function readLook(el){
   const R = rset(); if (!el) return R;
   el.classList.toggle('eink', !!R.eink); el.classList.toggle('rd-bw', !!R.mono);
-  const t = clamp(+R.temp || 0, 0, 50);   // 0 = nền nguyên bản, 50 = vàng ấm nhất (giá trị âm của bản cũ coi như 0)
-  el.style.setProperty('--grain', R.eink ? String(clamp(+R.grain, 0, 100) / 100 * .55) : '0');
-  el.style.setProperty('--tint', t > 0 ? `rgba(255,176,56,${(t / 50 * .46).toFixed(3)})` : 'transparent');
+  readFx(el, R);
   el.style.setProperty('--rfs', String(clamp(+R.fs || 100, 70, 180) / 100));
   if (R.ff && FONT_NAME_RE.test(R.ff)) el.style.setProperty('--rff', fontStack(R.ff)); else el.style.removeProperty('--rff');
   /* gói giao diện + màu nền */
@@ -9699,8 +9706,6 @@ function readLook(el){
   el.classList.toggle('rlh', +R.lh > 0); if (+R.lh > 0) el.style.setProperty('--rlh', String(clamp(+R.lh, 1, 2.6)));
   const mx = clamp(+R.mx, 0, 10), my = clamp(+R.my, 0, 10);
   el.classList.toggle('rmx', mx !== 5 || my !== 4); el.style.setProperty('--rmx', (mx * 4) + 'px'); el.style.setProperty('--rmy', (my * 6) + 'px');
-  el.style.setProperty('--rdim', String(clamp(+R.dim || 0, 0, 70) / 100));
-  if (R.eye) el.style.setProperty('--tint', 'rgba(255,168,70,.24)');
   el.classList.toggle('nochap', R.chap === false);
   return R;
 }
@@ -9946,7 +9951,7 @@ function bmDel(n, id){ n.bookmarks = (n.bookmarks || []).filter(b => b.id !== id
 function lookMenu(btn){ return openReadSet('look', btn); }
 /* ===== Cài đặt đọc: Mục lục · Nghe · Độ sáng · Chữ & nền · Cài đặt (điện thoại, máy tính bảng, máy tính) ===== */
 const RS = {tab:'look', seg:'mode'};
-const rsReadEls = () => [$('.note-ed.read'), BK.el].filter(Boolean);
+const rsReadEls = () => { if (BK.el) { RS.stale = true; return [BK.el]; } return [$('.note-ed.read')].filter(Boolean); };   // đang mở sách: trang cuộn nằm dưới để lúc đóng sách mới chỉnh
 const rsLayoutKeys = /^(fs|ff|bold|lh|mx|my|two|pgs)$/;
 function rsRow(label, input, val, icon){ return `<div class="rs-row">${icon ? `<span class="rs-ico">${icon}</span>` : ''}<span class="rs-l">${label}</span>${input}<b class="rs-v">${val}</b></div>`; }
 const rsRange = (k, min, max, step, v, lbl) => `<input type="range" data-rs="${k}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${lbl}">`;
@@ -9981,7 +9986,7 @@ function bookPgs(R, W, desk){
   if (W == null) { const v = BK.el && BK.el.querySelector('#bk-view'); W = v ? v.clientWidth : innerWidth; desk = BK.el ? BK.el.classList.contains('desk') : innerWidth > 860; }
   return W >= (desk ? 900 : 1000) && R.two !== false ? 2 : 1;
 }
-const bookScroll = R => BK.el ? false : $('.note-ed.rd2') ? true : R.flip === 'scroll' || (R.flip === 'auto' && innerWidth <= 860);
+const bookScroll = R => BK.el ? false : $('.note-ed.read') ? true : R.flip === 'scroll' || (R.flip === 'auto' && innerWidth <= 860);
 const COLWRAP = !!(window.CSS && CSS.supports && CSS.supports('column-wrap', 'wrap') && CSS.supports('column-height', '100px'));   // xếp 2 × 2 cần Chrome / WebView 145 trở lên
 function rsModeHTML(R){
   return `<h5 class="rs-h">Số trang trên màn hình</h5>${rsSeg('pgs', [[1, '1 trang'], [2, '2 trang'], [4, '4 trang']], bookScroll(R) ? '' : bookPgs(R))}
@@ -10050,7 +10055,14 @@ function rsPaint(){
   w.querySelectorAll('[data-rstab]').forEach(b => { const on = b.dataset.rstab === RS.tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
 }
 function closeReadSet(){ const w = $('#rs'); if (!w) return; w.classList.remove('in'); setTimeout(() => { w.remove(); ttsMini(); }, 220); }
-let rsT = 0;
+let rsT = 0, rsFxT = 0, rsLT = 0;
+function rsRelay(ms){
+  clearTimeout(rsLT); rsLT = setTimeout(() => {
+    const f = BK.el && BK.pages > 1 ? BK.page / (BK.pages - 1) : 0;
+    for (const el of rsReadEls()) readLook(el);
+    if (BK.el) { clearTimeout(bookRT); bookLayout(f); bookPanelFill(); }
+  }, ms);
+}
 function rsSet(k, v, repaint){
   const R = rset();
   if (k === 'px') { k = 'fs'; v = clamp(Math.round(+v / 17 * 100), 70, 180); }
@@ -10062,13 +10074,13 @@ function rsSet(k, v, repaint){
   if (k === 'theme') patch.bg = '';
   if (k === 'bg' && R.bg === v) patch.bg = '';
   nset().read = Object.assign(R, patch);
-  for (const el of rsReadEls()) readLook(el);
-  if (rsLayoutKeys.test(k)) bookRelayout();
+  if (/^(temp|dim|grain)$/.test(k)) { if (!rsFxT) rsFxT = requestAnimationFrame(() => { rsFxT = 0; for (const el of rsReadEls()) readFx(el); }); }
+  else if (rsLayoutKeys.test(k)) rsRelay(repaint ? 30 : 180);   // dàn lại trang 1 lần khi ngừng kéo, không dàn theo từng nấc
+  else for (const el of rsReadEls()) readLook(el);
   if (k === 'pgs' || k === 'flip') {   // đổi ngay giữa lật trang và cuộn dọc khi đang đọc
-    const n = curNote(), rd = $('.note-ed.rd2');
-    if (patch.flip === 'scroll' && BK.el && !BK.el.classList.contains('desk')) { closeReadSet(); closeBook(); }
-    else if (patch.flip === 'scroll' && BK.el) toast('Lần mở sách sau sẽ cuộn dọc', 'text');
-    else if (patch.flip === 'page' && rd && !BK.el && n && n.doc) { closeReadSet(); openBook(n); }
+    const n = curNote(), rd = $('.note-ed.read'), sheet = n && /^(xlsx?|xlsm|csv|ods)$/i.test(n.doc && n.doc.ext || '');
+    if (patch.flip === 'scroll' && BK.el) { closeReadSet(); closeBook(); }
+    else if (patch.flip === 'page' && rd && !BK.el && n) { if (sheet) toast('Bảng tính chỉ xem kiểu cuộn', 'bookOpen'); else { closeReadSet(); openBook(n, readFrac()); } }
     if (k === 'pgs' && patch.pgs === 4 && !COLWRAP && innerWidth < 1000) toast('Máy chưa xếp được 4 trang, đang hiện 2 trang. Cập nhật Android System WebView hoặc trình duyệt để dùng', 'bookOpen');
   }
   if (k === 'chap' || k === 'two') { const t = BK.el && BK.el.querySelector('[data-bk2=two]'); if (t) { t.classList.toggle('on', R.two !== false); t.setAttribute('aria-pressed', R.two !== false); } }
@@ -10362,6 +10374,7 @@ function openBook(n, frac){
       <button type="button" class="icon-btn bk-mk" data-rd="mark" title="Dấu trang (B)">${ic('bmarkAdd', 20)}</button>
       <button type="button" class="icon-btn" data-bk2="find" title="Tìm trong sách (Ctrl F)" aria-label="Tìm trong sách">${ic('search', 20)}</button>
       <button type="button" class="icon-btn" data-bk2="tts" title="Nghe đọc sách" aria-label="Nghe đọc sách">${ic('headphones', 20)}</button>
+      <button type="button" class="icon-btn bk-pgs" data-bk2="pgs" title="Số trang trên màn hình: 1, 2, 4 trang" aria-label="Số trang trên màn hình">${ic('bookOpen', 20)}<em>1</em></button>
       <button type="button" class="icon-btn bk-aa" data-bk2="look" title="Cài đặt đọc: chữ, nền, độ sáng, chế độ đọc" aria-label="Cài đặt đọc"><b>Aa</b></button>
       <button type="button" class="icon-btn" data-bk2="side" aria-pressed="false" title="Ghi chú cạnh trang (N)" aria-label="Ghi chú cạnh trang">${ic('hlList', 20)}</button>
       <button type="button" class="icon-btn" data-bk2="edit" title="Viết, vẽ, tô dạ quang lên tài liệu" aria-label="Viết, vẽ lên tài liệu">${ic('pen', 19)}</button>
@@ -10436,6 +10449,7 @@ function closeBook(quiet){
   removeEventListener('keydown', bookKey, true); removeEventListener('resize', bookRelayout);
   const f = BK.pages > 1 ? BK.page / (BK.pages - 1) : 0;
   BK.el.remove(); BK.el = null; BK.n = null; document.body.classList.remove('book-open'); closePop();
+  if (RS.stale) { RS.stale = false; const E = $('.note-ed.read'); if (E) readLook(E); }
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   if (!quiet) { const sc = $('#ne-scroll'); if (sc) sc.scrollTop = f * (sc.scrollHeight - sc.clientHeight); }
   if (TTS.on) ttsStop(); if (RDA.on) rdAutoStop(); closeReadSet(); setTimeout(() => rdScreenSync(), 0);
@@ -10482,6 +10496,7 @@ function bookLayout(frac){
   el.style.setProperty('--bk-pad', pad + 'px'); el.style.setProperty('--bk-pady', padY + 'px'); el.style.setProperty('--bk-h', ch + 'px'); el.style.setProperty('--bk-rg', rg + 'px');
   el.style.setProperty('--bk-w', F + 'px'); el.style.setProperty('--bk-cols', cols); el.style.setProperty('--bk-gap', g + 'px');
   BK.W = W; BK.cols = cols; BK.vert = grid; BK.step = grid ? 2 * (ch + rg) : F + g;   // bước lật = đúng khoảng cách cột (lề hẹp: khe tối thiểu 28px nên bước > bề rộng màn)
+  { const m = el.querySelector('.bk-pgs em'); if (m) m.textContent = P; }
   v.classList.toggle('spread', cols > 1); v.classList.toggle('p4', cols === 4); v.classList.toggle('p22', grid);
   const flow = v.querySelector('.bk-pg .bk-flow'); flow.style.transform = 'none';
   const end = flow.querySelector('.bk-end'), fr = flow.getBoundingClientRect();
@@ -10623,7 +10638,7 @@ function bookZoom(d){   // chữ: đổi cỡ chữ · PDF: phóng to, thu nhỏ
     el.classList.toggle('zoom', BK.z > 1.01); el.style.setProperty('--bkz', BK.z); return toast(BK.z > 1.01 ? `Phóng to ${Math.round(BK.z * 100)}%` : 'Cỡ trang gốc', 'search');
   }
   const R = rset(), fs = d === 0 ? 100 : clamp((R.fs || 100) + d * 10, 70, 180); if (fs === R.fs) return;
-  rsave({fs}).then(() => { readLook(el); const E = $('.note-ed.read'); if (E) readLook(E); bookRelayout(); toast('Cỡ chữ ' + fs + '%', 'text'); if ($('#rs')) rsPaint(); });
+  rsave({fs}).then(() => { readLook(el); RS.stale = true; bookRelayout(); toast('Cỡ chữ ' + fs + '%', 'text'); if ($('#rs')) rsPaint(); });
 }
 /* ---- Màn đọc trên máy tính: thanh trên đủ nút, bảng trái 3 thẻ, ghi chú cạnh trang, thanh tô sáng, xem trước trên thanh tiến độ ---- */
 function rdSecPerPage(){ let p = 0, s = 0; for (const v of Object.values(rdset().days || {})) { if (v && v.p > 0) { p += v.p; s += v.s || 0; } } return p >= 5 && s > 0 ? clamp(s / p, 20, 600) : 90; }
@@ -10633,6 +10648,10 @@ function bookDeskAct(k, b){
     const tab = k === 'toc' ? 'toc' : 'find', open = el.classList.contains('rp-open') && rset().tab === tab;
     rsave({tab}).then(() => { bookPanelFill(); bookPanel(!open || k === 'find'); bookUpd(); if (k === 'find') { const q = el.querySelector('.bkf-q'); if (q) { q.focus(); q.select(); } } bookRelayout(); });
     return true;
+  }
+  if (k === 'pgs') {
+    const cur = bookPgs(rset()), one = P => ({label:P + ' trang', icon:'bookOpen', check:P === cur, run:() => rsSet('pgs', P, true)});
+    popMenu(b, [one(1), one(2), one(4), '-', {label:'Cuộn dọc', icon:'text', run:() => rsSet('scr', true, true)}]); return true;
   }
   if (k === 'side') { bookSide(!el.classList.contains('side-open')); return true; }
   if (k === 'two') { const v = bookPgs(rset()) === 1 ? 2 : 1; rsave({pgs:v}).then(() => { bookRelayout(); toast(v + ' trang trên màn hình', 'bookOpen'); }); return true; }
